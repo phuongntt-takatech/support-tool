@@ -22,7 +22,7 @@
         "enabled": true,
         "alphaThreshold": 8,
         "paddingRatio": 0.04,
-        "minSavingRatio": 0.1
+        "minSavingRatio": 0.4
     },
 
     "duplicate": {
