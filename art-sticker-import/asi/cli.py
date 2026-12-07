@@ -3,6 +3,7 @@ import sys
 
 from . import app_repo
 from .config import Paths, load_config
+from .apply import ApplyError, apply_plan, load_fresh_plan
 from .plan import build_plan, summarize
 from .report import build_report
 
@@ -58,8 +59,46 @@ def cmd_check() -> int:
     return 0
 
 
+def cmd_apply() -> int:
+    config, paths = _paths_or_exit()
+    try:
+        plan = load_fresh_plan(paths)
+    except ApplyError as e:
+        print(f"[LỖI] {e}")
+        return 1
+    s = summarize(plan)
+    print(f"\nSẽ ghi vào {paths.repo}:")
+    for cat in plan["categories"]:
+        accepted = [i for i in cat["items"] if i["staged"]]
+        if not accepted:
+            continue
+        kind = "category MỚI" if cat["isNew"] else f"thêm vào đầu ({cat['oldCount']} sticker cũ)"
+        warns = sum(1 for i in accepted for lv, _ in i["issues"] if lv == "warn")
+        print(f"  - {cat['folder']}: {len(accepted)} sticker, {kind}"
+              + (f", {warns} cảnh báo" if warns else ""))
+        if cat["lostFree"]:
+            print(f"      ! {len(cat['lostFree'])} sticker đang free sẽ thành Pro: {', '.join(cat['lostFree'])}")
+    if s["blocked"]:
+        print(f"  ({s['blocked']} ảnh lỗi sẽ bị bỏ qua)")
+    print(f"Asset pack tăng {s['addedBytes'] / 1024:.1f}KB. Repo app KHÔNG được commit, bạn tự review diff.")
+    if "--yes" not in sys.argv:
+        if input('Gõ "ok" để áp dụng: ').strip().lower() != "ok":
+            print("Đã huỷ, chưa ghi gì.")
+            return 0
+    try:
+        record = apply_plan(plan, paths)
+    except ApplyError as e:
+        print(f"[LỖI] {e}\nĐã hoàn tác, repo app giữ nguyên như trước.")
+        return 1
+    total = sum(len(c["files"]) for c in record["categories"])
+    print(f"\nXong: đã thêm {total} sticker (mã thời gian {record['stamp']}). JSON và asset pack khớp nhau.")
+    print("Folder input đã chuyển vào input/_imported/" + record["stamp"])
+    return 0
+
+
 COMMANDS = {
     "check": (cmd_check, "Kiểm tra folder trong input/ (chưa ghi gì vào app)"),
+    "apply": (cmd_apply, "Áp dụng: ghi sticker vào asset pack + JSON"),
     "audit": (cmd_audit, "Đối chiếu JSON với asset pack"),
 }
 
