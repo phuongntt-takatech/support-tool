@@ -9,6 +9,7 @@ Repository này tập hợp các công cụ hỗ trợ cho quá trình phát tri
 - [1. Search tool — tạo metadata tìm kiếm cho PosterMaker](#1-search-tool--tạo-metadata-tìm-kiếm-cho-postermaker)
 - [2. Bundletool — build và cài ứng dụng Android](#2-bundletool--build-và-cài-ứng-dụng-android)
 - [3. Video Template data tool — tạo data Video Template cho PosterMaker](#3-video-template-data-tool--tạo-data-video-template-cho-postermaker)
+- [4. Art Sticker Import — thêm art sticker cho PosterMaker](#4-art-sticker-import--thêm-art-sticker-cho-postermaker)
 
 ## 1. Search tool — tạo metadata tìm kiếm cho PosterMaker
 
@@ -44,3 +45,11 @@ Xem yêu cầu chuẩn bị và hướng dẫn chi tiết tại [`bundletool/REA
 Thư mục công cụ: [`video-template-data/`](./video-template-data/)
 
 Cài đặt xong thì double-click `video-template-data/menu.bat` để chọn việc bằng số (chép video vào `input/`, kiểm kê, build video mới, soát, đánh dấu). Hướng dẫn chi tiết: [`video-template-data/README.md`](./video-template-data/README.md).
+
+## 4. Art Sticker Import — thêm art sticker cho PosterMaker
+
+`art-sticker-import` là công cụ Python (Pillow) thêm art sticker designer gửi vào app **Poster Maker Android**. Tool kiểm tra ảnh (file hỏng, ảnh động, quá lớn, quá nhỏ, thiếu nền trong suốt, trùng sticker đã có), tự chuyển sang webp, thu nhỏ, cắt viền thừa và nén theo chuẩn sticker hiện có. Sau đó tool đặt tên `<category>_<thời gian>_<stt>.webp`, chèn lên đầu category trong `art_category.json` và chép vào asset pack `asset_resource`. Phần Firebase Storage chỉ được gom sẵn file kèm hướng dẫn, tool không tự upload.
+
+Thư mục công cụ: [`art-sticker-import/`](./art-sticker-import/)
+
+Chép folder sticker vào `art-sticker-import/input/` (tên folder là tên category), double-click `menu.bat`, chạy **Kiểm tra** để soát report rồi **Áp dụng**. Hướng dẫn chi tiết: [`art-sticker-import/README.md`](./art-sticker-import/README.md).
