@@ -1,0 +1,31 @@
+{
+    "posterMakerRepo": "C:/Projects/PosterMaker",
+    "categoryJson": "app/src/main/assets/art_category.json",
+    "assetPackArtDir": "asset_resource/src/main/assets/art",
+    "festivalSource": "app/src/main/java/com/thmobile/postermaker/utils/FestivalDateUtils.kt",
+    "googleServicesJson": "app/google-services.json",
+    "firebaseRoot": "banner_maker",
+
+    "freeCount": 6,
+
+    "image": {
+        "maxSide": 512,
+        "minSide": 300,
+        "maxBytes": 61440,
+        "webpQualityStart": 90,
+        "webpQualityFloor": 60,
+        "webpQualityStep": 5,
+        "lightLumaThreshold": 235
+    },
+
+    "trim": {
+        "enabled": true,
+        "alphaThreshold": 8,
+        "paddingRatio": 0.04,
+        "minSavingRatio": 0.1
+    },
+
+    "duplicate": {
+        "maxHammingDistance": 4
+    }
+}
