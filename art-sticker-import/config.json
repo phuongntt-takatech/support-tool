@@ -26,6 +26,8 @@
     },
 
     "duplicate": {
-        "maxHammingDistance": 4
+        "maxHammingDistance": 10,
+        "maxColorDelta": 24,
+        "maxAspectLogDelta": 0.1
     }
 }
