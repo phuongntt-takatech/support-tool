@@ -4,6 +4,7 @@ import sys
 from . import app_repo
 from .config import Paths, load_config
 from .apply import ApplyError, apply_plan, load_fresh_plan
+from .firebase import latest_guide, stage_upload
 from .plan import build_plan, summarize
 from .report import build_report
 
@@ -93,12 +94,39 @@ def cmd_apply() -> int:
     total = sum(len(c["files"]) for c in record["categories"])
     print(f"\nXong: đã thêm {total} sticker (mã thời gian {record['stamp']}). JSON và asset pack khớp nhau.")
     print("Folder input đã chuyển vào input/_imported/" + record["stamp"])
+    guide = stage_upload(record, paths, config)
+    print(f"Firebase: tool KHÔNG tự upload. Làm theo hướng dẫn: {guide}")
+    _open(guide.parent)
+    _open(guide)
+    return 0
+
+
+def cmd_report() -> int:
+    from .config import REPORT_DIR
+    report = REPORT_DIR / "report.html"
+    if not report.exists():
+        print("Chưa có báo cáo. Chạy bước Kiểm tra trước.")
+        return 1
+    _open(report)
+    return 0
+
+
+def cmd_firebase() -> int:
+    guide = latest_guide()
+    if guide is None:
+        print("Chưa có đợt import nào. Hướng dẫn Firebase được tạo sau bước Áp dụng.")
+        return 1
+    print(f"Hướng dẫn gần nhất: {guide}")
+    _open(guide.parent)
+    _open(guide)
     return 0
 
 
 COMMANDS = {
     "check": (cmd_check, "Kiểm tra folder trong input/ (chưa ghi gì vào app)"),
     "apply": (cmd_apply, "Áp dụng: ghi sticker vào asset pack + JSON"),
+    "report": (cmd_report, "Mở lại báo cáo kiểm tra gần nhất"),
+    "firebase": (cmd_firebase, "Mở hướng dẫn upload Firebase của đợt gần nhất"),
     "audit": (cmd_audit, "Đối chiếu JSON với asset pack"),
 }
 
