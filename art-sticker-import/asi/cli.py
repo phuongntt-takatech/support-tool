@@ -1,7 +1,10 @@
+import os
 import sys
 
 from . import app_repo
 from .config import Paths, load_config
+from .plan import build_plan, summarize
+from .report import build_report
 
 
 def _paths_or_exit() -> tuple[dict, Paths]:
@@ -30,7 +33,33 @@ def cmd_audit() -> int:
     return 1 if errors else 0
 
 
+def _open(path) -> None:
+    if os.name == "nt" and "--no-open" not in sys.argv:
+        os.startfile(path)
+
+
+def cmd_check() -> int:
+    config, paths = _paths_or_exit()
+    format_problems = app_repo.CategoryDocument(paths.category_json).format_problems()
+    if format_problems:
+        for p in format_problems:
+            print(f"[LỖI] {p}")
+        return 1
+    plan = build_plan(config, paths)
+    report = build_report(plan, config)
+    s = summarize(plan)
+    print(f"\nKiểm tra xong: {s['categories']} category ({s['newCategories']} mới), {s['files']} ảnh, "
+          f"sẽ thêm {s['accepted']}, bị loại {s['blocked']}, {s['warnings']} cảnh báo, "
+          f"asset pack tăng {s['addedBytes'] / 1024:.1f}KB.")
+    for err in plan["globalErrors"]:
+        print(f"[LỖI] {err}")
+    print(f"Báo cáo: {report}")
+    _open(report)
+    return 0
+
+
 COMMANDS = {
+    "check": (cmd_check, "Kiểm tra folder trong input/ (chưa ghi gì vào app)"),
     "audit": (cmd_audit, "Đối chiếu JSON với asset pack"),
 }
 
