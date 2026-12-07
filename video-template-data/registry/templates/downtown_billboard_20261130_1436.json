@@ -1,0 +1,170 @@
+{
+  "name": "downtown_billboard_20261130_1436",
+  "createdAt": "2026-11-30T14:36:02+07:00",
+  "source": {
+    "file": "Display_Electronics_720x1280.mp4",
+    "sha256": "9b3e039d1755cde9728bb0aae6ad5ac2b9129c87733f4307e424258dabf8e8ac",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\Display_Electronics_720x1280.mp4"
+  },
+  "titles": {
+    "en": "Downtown Billboard",
+    "am": "የከተማ ማስታወቂያ ሰሌዳ",
+    "ar": "لوحة إعلانات المدينة",
+    "bg": "Градски билборд",
+    "bn": "শহরের বিলবোর্ড",
+    "ca": "Cartellera urbana",
+    "cs": "Městský billboard",
+    "da": "By billboard",
+    "de": "Stadtwandbild",
+    "el": "Αστική πινακίδα",
+    "es": "Cartelera urbana",
+    "fa": "بیلبورد شهری",
+    "fr": "Panneau urbain",
+    "hi": "शहरी बिलबोर्ड",
+    "hr": "Gradski billboard",
+    "hu": "Városi óriásplakát",
+    "in": "Papan iklan kota",
+    "it": "Cartellone urbano",
+    "iw": "שלט חוצות עירוני",
+    "ja": "都心の看板",
+    "ka": "ქალაქის ბილბორდი",
+    "ko": "도심 빌보드",
+    "lt": "Miesto stendas",
+    "mn": "Хотын самбар",
+    "mr": "शहरी बिलबोर्ड",
+    "ms": "Papan iklan bandar",
+    "nl": "Stadsreclamebord",
+    "no": "Bydelsbillboard",
+    "pl": "Miejski billboard",
+    "pt": "Outdoor urbano",
+    "ro": "Panou publicitar urban",
+    "ru": "Городской билборд",
+    "sk": "Mestský billboard",
+    "sl": "Mestni billboard",
+    "sr": "Градски билборд",
+    "sv": "Stadsbillboard",
+    "sw": "Ubao wa matangazo mjini",
+    "ta": "நகர விளம்பர பலகை",
+    "te": "నగర హోర్డింగ్",
+    "th": "ป้ายโฆษณาเมือง",
+    "tr": "Şehir Billboardu",
+    "uk": "Міський білборд",
+    "vi": "Biển quảng cáo đô thị",
+    "zh": "闹市广告牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:04:48+07:00",
+    "group": "B",
+    "frames": 300,
+    "fps": "30/1",
+    "size": [
+      720,
+      1280
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 204,
+    "posterRatio": {
+      "w": 0.62,
+      "h": 1
+    },
+    "posterRatioMeasured": 0.6189,
+    "posterSize": [
+      615,
+      992
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 133.16,
+      "okFrames": 300,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 254.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 991.6
+    },
+    "probe": {
+      "sha256": "9b3e039d1755cde9728bb0aae6ad5ac2b9129c87733f4307e424258dabf8e8ac",
+      "width": 720,
+      "height": 1280,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "30/1",
+      "nb_frames": 300,
+      "duration": 10.0,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 300,
+        "phase": 1,
+        "ratio": 0.983,
+        "share": 0.0,
+        "cycles": 59
+      }
+    },
+    "outputs": {
+      "video.mp4": "b37895472fc75430853de4734b71578499221acc7d252f5e58c5815cc96fc956",
+      "placeholder.json": "1b67485e8503467809e8d3b8cc87f7907ad984545624cdc6e07b9df99e4d5c8d",
+      "thumb.webp": "7b85ba26464cb9a867d51f0c4b7e75e5231dead03f45ed4361432e801e6ce472",
+      "preview.mp4": "f6c3d299b6afb671be59d116bd59727404d8db050d70859eef9fdd3488d1bab2"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 0.619 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

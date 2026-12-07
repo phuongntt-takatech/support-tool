@@ -1,0 +1,194 @@
+{
+  "name": "airport_sign_20261130_1439",
+  "createdAt": "2026-11-30T14:39:07+07:00",
+  "source": {
+    "file": "GettyImages-1299379326.mp41.mp4",
+    "sha256": "d93a7f8cfcde9cc4cc3d912af9c194d4973fc0d1008159dcc18b991ff848013e",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\GettyImages-1299379326.mp41.mp4"
+  },
+  "titles": {
+    "en": "Airport Sign",
+    "am": "የኤርፖርት ምልክት",
+    "ar": "لوحة المطار",
+    "bg": "Летищен знак",
+    "bn": "এয়ারপোর্ট সাইন",
+    "ca": "Rètol d'aeroport",
+    "cs": "Letištní cedule",
+    "da": "Lufthavnsskilt",
+    "de": "Flughafenschild",
+    "el": "Επιγραφή αεροδρομίου",
+    "es": "Letrero de aeropuerto",
+    "fa": "تابلو فرودگاه",
+    "fr": "Panneau d'aéroport",
+    "hi": "एयरपोर्ट साइन",
+    "hr": "Zračna luka znak",
+    "hu": "Repülőtéri tábla",
+    "in": "Tanda Bandara",
+    "it": "Cartello aeroporto",
+    "iw": "שלט שדה תעופה",
+    "ja": "空港の看板",
+    "ka": "აეროპორტის ნიშანი",
+    "ko": "공항 표지판",
+    "lt": "Oro uosto ženklas",
+    "mn": "Нисэх онгоцны буудлын тэмдэг",
+    "mr": "विमानतळ पाटी",
+    "ms": "Papan Lapangan Terbang",
+    "nl": "Luchthavenbord",
+    "no": "Lufthavnskilt",
+    "pl": "Szyld lotniskowy",
+    "pt": "Placa de aeroporto",
+    "ro": "Indicator aeroport",
+    "ru": "Аэропортовый знак",
+    "sk": "Letisková tabula",
+    "sl": "Letališki znak",
+    "sr": "Аеродромски знак",
+    "sv": "Flygplatsskylt",
+    "sw": "Alama ya Uwanja wa Ndege",
+    "ta": "விமான நிலைய பலகை",
+    "te": "విమానాశ్రయ బోర్డు",
+    "th": "ป้ายสนามบิน",
+    "tr": "Havaalanı Tabelası",
+    "uk": "Аеропортовий знак",
+    "vi": "Biển báo sân bay",
+    "zh": "机场标牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:08:00+07:00",
+    "group": "B",
+    "frames": 275,
+    "fps": "25/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 245,
+    "posterRatio": {
+      "w": 3,
+      "h": 4
+    },
+    "posterRatioMeasured": 0.7602,
+    "posterSize": [
+      457,
+      609
+    ],
+    "interpolatedFrames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "stats": {
+      "maxCornerDevPx": 31.18,
+      "okFrames": 270,
+      "blurSamples": [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 254.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 608.6
+    },
+    "probe": {
+      "sha256": "d93a7f8cfcde9cc4cc3d912af9c194d4973fc0d1008159dcc18b991ff848013e",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "25/1",
+      "avg_fps": "25/1",
+      "vfr": false,
+      "target_fps": "25/1",
+      "nb_frames": 275,
+      "duration": 11.0,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "696bd7ee4324dae2eb2af85a5673abf6efb01afd45e48c6fe7a9ba463d809760",
+      "placeholder.json": "7a349670616f8cffc73c2016eeb1b11954b2d8094b37ab1a57d125ddd08fb415",
+      "thumb.webp": "5f404f96e2c52ae65c9b705d56a76ce2b49778e65b226941522ba3e211556f6b",
+      "preview.mp4": "4268d9e282eff87f3b6c48745ca9a54515110dfb5f60b252ac26ed8f15edaaf3"
+    },
+    "warnings": [
+      {
+        "code": "no_green",
+        "message": "5 frame không thấy vùng khung",
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "code": "scene_cut",
+        "message": "Nghi chuyển cảnh ở 1 frame",
+        "frames": [
+          5
+        ]
+      },
+      {
+        "code": "needs_pick",
+        "message": "Dò thất bại frame 0–4: nên chọn tay (lệnh pick)",
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

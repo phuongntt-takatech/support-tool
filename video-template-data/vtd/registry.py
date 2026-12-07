@@ -11,6 +11,7 @@ from .config import INVENTORY_CSV, ORDER_JSON, TEMPLATES_REG, TEMPLATE_FILES, te
 from .util import die, read_json, sha256_file, write_json
 
 DEFAULT_OVERRIDES = {
+    "keyColor": None,       # "green" / "white": ép loại khung (mặc định tự nhận)
     "group": None,          # "A" / "B": ép nhóm
     "previewFrame": None,   # chỉ số frame
     "posterRatio": None,    # {"w": 3, "h": 4}
@@ -62,6 +63,28 @@ def new_record(name: str, source_file: str, sha: str, path: str) -> dict:
     }
 
 
+# ---- ghi đè cho video chưa có template (vd. góc chọn tay khi dò thất bại, ép loại khung) ----
+
+PENDING = TEMPLATES_REG.parent / "pending"
+
+
+def pending_path(sha: str) -> Path:
+    return PENDING / f"{sha[:16]}.json"
+
+
+def load_pending(sha: str) -> dict | None:
+    p = pending_path(sha)
+    return read_json(p) if p.exists() else None
+
+
+def save_pending(sha: str, data: dict) -> None:
+    write_json(pending_path(sha), data)
+
+
+def delete_pending(sha: str) -> None:
+    pending_path(sha).unlink(missing_ok=True)
+
+
 # ---- thứ tự hiển thị ----
 
 def load_order() -> list[str]:
@@ -100,12 +123,13 @@ def review_valid(rec: dict) -> bool:
 
 INV_COLUMNS = [
     "file", "sha256", "width", "height", "fps", "duration_s", "audio", "rotation",
-    "group", "warnings",            # máy điền (inspect)
+    "key", "group", "warnings", "error",  # máy điền (inspect / build)
     "decision", "reason",           # dev điền: Giữ / Bỏ / Để sau
     "source", "source_ref", "license", "license_checked_at", "license_confirmed_by",  # nguồn, giấy phép (L4)
     "status", "name",               # Chưa làm / Đã build / Đã review / Đã publish
 ]
-MACHINE_COLUMNS = {"file", "width", "height", "fps", "duration_s", "audio", "rotation", "group", "warnings"}
+MACHINE_COLUMNS = {"file", "width", "height", "fps", "duration_s", "audio", "rotation", "key", "group", "warnings",
+                   "error"}
 
 
 def load_inventory() -> list[dict]:

@@ -1,0 +1,171 @@
+{
+  "name": "building_wall_sign_20261130_1422",
+  "createdAt": "2026-11-30T14:22:14+07:00",
+  "source": {
+    "file": "0_Prores_4444_Setting_1280x720.mp4",
+    "sha256": "2b2376f5723f50797bcecf000a1cfca106088977557cf01afc41f77db177e271",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Prores_4444_Setting_1280x720.mp4"
+  },
+  "titles": {
+    "en": "Building Wall Sign",
+    "am": "የሕንፃ ግድግዳ ምልክት",
+    "ar": "لافتة جدار المبنى",
+    "bg": "Табела на сграда",
+    "bn": "বিল্ডিং ওয়াল সাইনবোর্ড",
+    "ca": "Cartell de la paret de l'edifici",
+    "cs": "Cedule na zdi budovy",
+    "da": "Bygningsskilt",
+    "de": "Schild an Gebäudewand",
+    "el": "Επιγραφή Τοίχου Κτιρίου",
+    "es": "Cartel de pared de edificio",
+    "fa": "تابلو روی دیوار ساختمان",
+    "fr": "Enseigne sur mur d'immeuble",
+    "hi": "इमारत की दीवार का साइनबोर्ड",
+    "hr": "Natpis na zidu zgrade",
+    "hu": "Épületfali tábla",
+    "in": "Plang Dinding Gedung",
+    "it": "Insegna a parete dell'edificio",
+    "iw": "שלט על קיר בניין",
+    "ja": "ビル壁面の看板",
+    "ka": "შენობის კედლის აბრა",
+    "ko": "건물 벽면 간판",
+    "lt": "Pastato sienos iškaba",
+    "mn": "Барилгын ханын хаяг",
+    "mr": "इमारतीच्या भिंतीवरील पाटी",
+    "ms": "Papan Tanda Dinding Bangunan",
+    "nl": "Bord op gebouwmuur",
+    "no": "Skilt på byggets vegg",
+    "pl": "Szyld na ścianie budynku",
+    "pt": "Placa na parede do edifício",
+    "ro": "Panou pe peretele clădirii",
+    "ru": "Вывеска на стене здания",
+    "sk": "Tabuľa na stene budovy",
+    "sl": "Napis na steni stavbe",
+    "sr": "Табла на зиду зграде",
+    "sv": "Skylt på byggnadsvägg",
+    "sw": "Bango la Ukuta wa Jumba",
+    "ta": "கட்டிடச் சுவர் பலகை",
+    "te": "భవనం గోడ సైన్‌బోర్డు",
+    "th": "ป้ายบนผนังอาคาร",
+    "tr": "Bina Duvarı Tabelası",
+    "uk": "Вивіска на стіні будівлі",
+    "vi": "Biển hiệu tường tòa nhà",
+    "zh": "建筑墙面招牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:57:17+07:00",
+    "group": "B",
+    "frames": 250,
+    "fps": "24/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 56,
+    "posterRatio": {
+      "w": 1.63,
+      "h": 1
+    },
+    "posterRatioMeasured": 1.6283,
+    "posterSize": [
+      693,
+      425
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 32.64,
+      "okFrames": 250,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 254.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 692.0
+    },
+    "probe": {
+      "sha256": "2b2376f5723f50797bcecf000a1cfca106088977557cf01afc41f77db177e271",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 313,
+      "duration": 10.433333,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": true,
+      "pulldown": {
+        "detected": true,
+        "frames": 313,
+        "phase": 1,
+        "ratio": 0.036,
+        "share": 1.0,
+        "cycles": 62
+      }
+    },
+    "outputs": {
+      "video.mp4": "abdaac70f9f3b4667f9da5b94ccba72d2fcb9d0b6135456cd5f8ea8963d16cc1",
+      "placeholder.json": "27bc07c1cb53953511925534009aebbdbfb8910a63fcb248f92fefb3b12b411f",
+      "thumb.webp": "3278c7af3545be6caa843fa669991d89d7e179b98734061323d26d7e1f4266a7",
+      "preview.mp4": "6ca02fc92eba4ce7625261377c8cfaf8e57de099494f83fcc3f1394eb0a8ec71"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 1.628 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

@@ -6,7 +6,9 @@ thumb.webp, preview.mp4 → placeholder.json → AI đặt tên (sau khi ghép, 
 """
 from __future__ import annotations
 
+import os
 import shutil
+import time
 from fractions import Fraction
 from pathlib import Path
 
@@ -23,7 +25,7 @@ from .media import (Encoder, ProbeInfo, count_frames, extract_frame, first_frame
                     require_ffmpeg, stream_durations, transcode)
 from .naming import ai_titles, fallback_title, make_name
 from .posters import build_sample
-from .util import Warn, die, list_videos, log
+from .util import ToolError, Warn, die, error_text, list_videos, log, sha256_file
 
 
 class BuildError(Exception):
@@ -181,9 +183,13 @@ def build_one(video: Path, *, as_new: bool = False, no_ai: bool = False, force: 
     if len(existing) > 1:
         log(f"  Video này có {len(existing)} template; build lại '{rec['name']}'")
 
-    overrides = (rec or {}).get("overrides", {})
+    pending = None if rec else registry.load_pending(info.sha256)  # góc chọn tay / ghi đè trước khi có template
+    src_rec = rec or pending
+    overrides = (src_rec or {}).get("overrides", {})
+    if pending:
+        log(f"  Dùng ghi đè đã lưu cho video này ({len(overrides.get('manualQuads') or {})} frame chọn tay)")
     log("  Lượt 1: dò 4 góc…")
-    an = analyze(info, manual=_manual_quads(rec), overrides=overrides)
+    an = analyze(info, manual=_manual_quads(src_rec), overrides=overrides)
     log(f"  Nhóm {an.group}, {an.n_frames} frame, nới {an.expand_px} px, khử hắt sáng {'bật' if an.despill else 'tắt'}, "
         f"posterRatio {an.poster_ratio[0]}:{an.poster_ratio[1]} (đo {an.ratio_measured:.3f}), previewFrame {an.preview_frame}")
 
@@ -241,12 +247,33 @@ def build_one(video: Path, *, as_new: bool = False, no_ai: bool = False, force: 
         taken = {r["name"] for r in all_recs} | {p.name for p in templates_out().glob("*")}
         name = make_name(titles["en"], taken)
         rec = registry.new_record(name, video.name, info.sha256, str(video))
+        if pending:
+            rec["overrides"].update(pending.get("overrides") or {})
 
     dest = templates_out() / name
-    if dest.exists():
-        shutil.rmtree(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(tmp), str(dest))
+    if dest.exists():
+        # Đổi tên thư mục cũ trước (Windows không cho đổi tên khi có file đang mở, vd. video.mp4 mở trong trình
+        # xem video) → nếu bị khoá thì chờ người dùng đóng, bản cũ vẫn nguyên, không còn cảnh xoá dở.
+        old = dest.with_name(dest.name + ".old")
+        if old.exists():
+            shutil.rmtree(old, ignore_errors=True)
+        waited = 0
+        while True:
+            try:
+                os.rename(dest, old)
+                break
+            except PermissionError:
+                if waited == 0:
+                    log(f"  Có file trong {dest.name}/ đang mở (trình xem video?) — đóng lại để ghi đè, đang chờ…")
+                if waited >= 300:
+                    die(f"{dest.name}/ vẫn đang bị khoá sau 5 phút; bản cũ giữ nguyên, bản mới ở {tmp}")
+                time.sleep(2)
+                waited += 2
+        shutil.move(str(tmp), str(dest))
+        shutil.rmtree(old, ignore_errors=True)
+    else:
+        shutil.move(str(tmp), str(dest))
 
     hashes = registry.outputs_hashes(name)
     rec["source"].update({"file": video.name, "lastPath": str(video)})
@@ -275,31 +302,58 @@ def build_one(video: Path, *, as_new: bool = False, no_ai: bool = False, force: 
     if rec.get("review") and rec["review"].get("outputsHash") != registry.combined_hash(hashes):
         rec["review"] = None  # build lại → dấu "đã soát" tự mất (D7.6)
     registry.save(rec)
+    if pending:
+        registry.delete_pending(info.sha256)  # đã chuyển vào sổ ghi của template
     if name not in registry.load_order():
         registry.order_insert_front(name)
-    registry.upsert_inventory(info.sha256, {"status": "Đã build", "name": name, "file": video.name})
+    registry.upsert_inventory(info.sha256, {"status": "Đã build", "name": name, "file": video.name, "error": ""})
     log(f"  Xong: out/templates/{name}/ ({len(warns)} cảnh báo)")
     review.generate(name)
     return name
 
 
 def run(target: Path, *, as_new: bool, no_ai: bool, force: bool, rebuild: bool = False) -> None:
+    """Build cả lô. Một video lỗi không làm dừng cả lô: ghi lỗi vào sổ kiểm kê (cột error), dọn thư mục tạm,
+    chuyển sang video kế; cuối lô in danh sách video lỗi."""
     require_ffmpeg()
     videos = list_videos(target)
     if not videos:
         log(f"Không có video nào trong {target}")
         return
-    names = []
+    names, errors = [], []
     for v in videos:
-        n = build_one(v, as_new=as_new, no_ai=no_ai, force=force, rebuild=rebuild)
-        if n:
-            names.append(n)
-    log(f"\nTổng: {len(videos)} video, build {len(names)}, bỏ qua {len(videos) - len(names)}.")
+        try:
+            n = build_one(v, as_new=as_new, no_ai=no_ai, force=force, rebuild=rebuild)
+            if n:
+                names.append(n)
+        except KeyboardInterrupt:
+            raise
+        except (ToolError, Exception) as e:  # noqa: BLE001
+            msg = error_text(e)
+            if not isinstance(e, ToolError):
+                log(f"  LỖI: {msg}")
+            log("  → ghi vào sổ kiểm kê, chuyển sang video kế")
+            errors.append((v.name, msg))
+            try:
+                sha = sha256_file(v)
+                shutil.rmtree(OUT / "tmp" / f"build_{sha[:12]}", ignore_errors=True)
+                registry.upsert_inventory(sha, {"file": v.name, "error": f"build: {msg}"}, machine_only=True)
+            except Exception:  # noqa: BLE001
+                pass
+    log(f"\nTổng: {len(videos)} video, build {len(names)}, lỗi {len(errors)}, "
+        f"bỏ qua {len(videos) - len(names) - len(errors)}.")
+    for n, msg in errors:
+        log(f"  ✗ {n}: {msg[:160]}")
     registry.sync_inventory_status()
     for rec in registry.load_all():  # bù trang soát còn thiếu nếu lần trước bị ngắt
         if rec.get("build") and not (review_out() / rec["name"] / "summary.json").exists():
-            review.generate(rec["name"])
-            names.append(rec["name"])
+            try:
+                review.generate(rec["name"])
+                names.append(rec["name"])
+            except (ToolError, Exception) as e:  # noqa: BLE001
+                log(f"  Không tạo được trang soát cho {rec['name']}: {error_text(e)}")
+    from .inspect_cmd import write_report
+    write_report()
     if names:
         review.generate_index()
-        log("Soát: menu mục 3, hoặc lệnh .venv\\Scripts\\python vtd.py review")
+        log("Soát: menu mục 3 (trang soát), mục 10 (báo cáo kiểm kê)")

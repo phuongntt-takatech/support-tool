@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import cfg
+from .config import OUT, cfg
 from .util import die, sha256_file
 
 
@@ -66,6 +66,8 @@ class ProbeInfo:
     color_space: str
     has_audio: bool
     audio_codec: str | None
+    decimate: bool = False   # video 24 fps bị chuyển lên 30 bằng cách lặp 1/5 frame → bỏ frame lặp khi chuẩn hoá
+    pulldown: dict | None = None  # kết quả đo nhịp lặp (để báo cáo)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -109,6 +111,16 @@ def probe(path: Path, *, with_hash: bool = True) -> ProbeInfo:
     else:
         target = r
 
+    # Nhịp lặp 1/5 (24 fps bị chuyển lên 30 bằng cách nhân đôi 1 frame mỗi 5 frame): cả cảnh đứng hình
+    # 6 lần mỗi giây. Phát hiện được thì bỏ frame lặp, đưa về 24 fps gốc (sửa 07/12/2026).
+    pulldown = None
+    decimate = False
+    if not vfr and cfg()["normalize"].get("decimatePulldown", True) and             (abs(float(r) - 30) < 0.05 or abs(float(r) - 30000 / 1001) < 0.01):
+        pulldown = detect_pulldown(path, w, h)
+        if pulldown.get("detected"):
+            decimate = True
+            target = r * Fraction(4, 5)
+
     nb = v.get("nb_frames")
     duration = float(v.get("duration") or data.get("format", {}).get("duration") or 0)
     return ProbeInfo(
@@ -128,7 +140,66 @@ def probe(path: Path, *, with_hash: bool = True) -> ProbeInfo:
         color_space=v.get("color_space", "unknown"),
         has_audio=a is not None,
         audio_codec=a.get("codec_name") if a else None,
+        decimate=decimate,
+        pulldown=pulldown,
     )
+
+
+def detect_pulldown(path: Path, width: int, height: int) -> dict:
+    """Đo độ khác biệt giữa mỗi frame và frame liền trước (giải mã nguyên trạng, thu nhỏ, xám). Nếu có một vị trí
+    trong mỗi chu kỳ 5 frame mà khác biệt gần 0 so với 4 vị trí kia (ở các chu kỳ có chuyển động) → video bị lặp
+    frame theo nhịp 1/5. Lưu đệm theo đường dẫn + dung lượng + thời gian sửa file."""
+    nc = cfg()["normalize"]
+    st = path.stat()
+    cache_key = f"{path.resolve()}|{st.st_size}|{int(st.st_mtime)}"
+    cache_path = OUT / "tmp" / "pulldown_cache.json"
+    cache = {}
+    if cache_path.exists():
+        try:
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+        except ValueError:
+            cache = {}
+    if cache_key in cache:
+        return cache[cache_key]
+    sw, sh = 160, max(2, int(round(160 * height / max(width, 1))) // 2 * 2)
+    cmd = [cfg().ffmpeg, "-v", "error", "-nostdin", "-i", str(path), "-map", "0:v:0", "-an", "-fps_mode", "passthrough",
+           "-vf", f"scale={sw}:{sh}:flags=area,format=gray", "-f", "rawvideo", "-pix_fmt", "gray", "-"]
+    res = subprocess.run(cmd, capture_output=True)
+    size = sw * sh
+    n = len(res.stdout) // size
+    out = {"detected": False, "frames": n}
+    if n >= 30:
+        fr = np.frombuffer(res.stdout[: n * size], np.uint8).reshape(n, sh, sw).astype(np.float32)
+        d = np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2))          # d[k] = khác biệt frame k+1 so với frame k
+        idx = np.arange(1, n)
+        best = None
+        for ph in range(5):
+            dup = d[(idx % 5) == ph]
+            oth = d[(idx % 5) != ph]
+            # chỉ xét các chu kỳ có chuyển động thật (cảnh đứng yên thì frame nào cũng giống nhau)
+            moving = []
+            for c0 in range(0, n - 5, 5):
+                seg_i = np.arange(max(c0, 1), min(c0 + 5, n))
+                segd = d[seg_i - 1]
+                ph_mask = (seg_i % 5) == ph
+                if ph_mask.any() and (~ph_mask).any():
+                    o = np.median(segd[~ph_mask])
+                    if o > nc.get("pulldownMinMotion", 0.3):
+                        moving.append(float(segd[ph_mask][0]) / o)
+            if len(moving) < nc.get("pulldownMinCycles", 8):
+                continue
+            ratio = float(np.median(moving))
+            share = float(np.mean(np.array(moving) < nc.get("pulldownMaxRatio", 0.2)))
+            if best is None or ratio < best[1]:
+                best = (ph, ratio, share, len(moving))
+        if best:
+            ph, ratio, share, cycles = best
+            out.update({"phase": ph, "ratio": round(ratio, 3), "share": round(share, 3), "cycles": cycles,
+                        "detected": ratio < nc.get("pulldownMaxRatio", 0.2) and share >= nc.get("pulldownMinShare", 0.6)})
+    cache[cache_key] = out
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
 
 
 def _in_matrix(info: ProbeInfo) -> str:
@@ -148,6 +219,8 @@ def iter_frames(info: ProbeInfo, *, normalize: bool = True):
     fps = info.target_fraction
     vf = []
     if normalize:
+        if info.decimate:
+            vf.append("decimate=cycle=5")  # bỏ frame giống frame trước nhất trong mỗi chu kỳ 5 frame (frame lặp)
         vf.append("setpts=PTS-STARTPTS")
         vf.append(f"fps=fps={fps.numerator}/{fps.denominator}:round=near")
     vf.append(f"scale=in_color_matrix={_in_matrix(info)}:in_range=tv:flags=bicubic+accurate_rnd+full_chroma_int")

@@ -85,7 +85,7 @@ video gốc (khung xanh) ──► dò 4 góc mỗi frame ──► ghép ảnh 
 | # | Câu hỏi | Khối |
 |---|---|---|
 | O1 | ~~Vật che~~: **đã trả lời 27/11/2026**, video hiện có không có vật che | D2 |
-| O2 | ~~Khung trắng~~: **đã trả lời 27/11/2026**, mọi video hiện có đều là vùng xanh; video khác loại sau này sẽ bị `inspect` cảnh báo | D2 |
+| O2 | ~~Khung trắng~~: **sửa 27/11/2026 sau khi chạy thật:** bộ video có cả **khung trắng / kem**; công cụ tự nhận loại khung (xanh trước, không có thì trắng), xem README mục lịch sử. Ghi chú cũ: "mọi video hiện có đều là vùng xanh; video khác loại sau này sẽ bị `inspect` cảnh báo | D2 |
 | O3 | ~~Tiếng~~: **đã chốt 27/11/2026**, giữ tiếng gốc (có thì giữ, không có thì để không có); giấy phép tiếng đi cùng giấy phép video (L4) | D6 |
 | O4 | ~~`posterRatio`~~: **đã chốt ở D5.2** (đo ở frame ít nghiêng nhất, làm tròn về tỷ lệ chuẩn) | D5 |
 | O5 | ~~Poster mẫu~~: **đã chốt**, ảnh "YOUR POSTER HERE"; **sửa 27/11/2026:** công cụ tự dựng theo tỷ lệ từng khung thay vì ghép Fill (D6.2, D6.3) | D6 |
@@ -213,7 +213,7 @@ Công cụ nằm ở **một repo riêng**, không nằm trong repo app (không 
 |---|---|---|
 | **A** | Đứng yên | Giữ; **1 quad** cho cả video; dùng cho **lô thử đầu tiên** |
 | **B** | Chuyển động (lia, zoom, nghiêng) | Giữ; dò góc từng frame, làm mượt |
-| **I** | Vấn đề kỹ thuật (> 30 fps, VFR, cờ xoay) | Giữ; chuẩn hoá ở D6 |
+| **I** | Vấn đề kỹ thuật (> 30 fps, VFR, cờ xoay; **sửa 07/12/2026:** cả video 24 fps bị chuyển lên 30 bằng lặp 1/5 frame) | Giữ; chuẩn hoá ở D6 (video lặp 1/5 frame: bỏ frame lặp, về 24 fps) |
 | **J** | Thời lượng ngoài 8–12 giây | **Giữ nguyên** cả ngắn hơn 8 giây lẫn dài hơn 12 giây (không cắt, không lặp) |
 | **H** | Nhiều cảnh ghép lại | Chưa thấy; chỉ là cảnh báo cho video sau này |
 
@@ -379,7 +379,7 @@ Dùng làm thumbnail ở màn List (K10.5) và ảnh nền ở Choose Poster / A
 | D5.2 | `posterRatio` | Frame ít nghiêng nhất, làm tròn về tỷ lệ chuẩn nếu lệch dưới khoảng 5%; không khớp thì giữ số đo + cảnh báo; ghi đè được |
 | D5.3 | Khung tỷ lệ lạ | Chấp nhận khoảng trống, không cảnh báo |
 | D5.4 | `previewFrame` | Tự chọn theo 10.2; ghi đè được |
-| D5.5 | `bleedPx` | 2, ghi rõ |
+| D5.5 | `bleedPx` | ~~2~~ ~~sửa 30/11/2026: 1~~ **sửa 07/12/2026: 0**, ghi rõ; tool không nới khung (D4.6 sửa: `fixedExpandPx` 0) để giữ khe đen giữa vùng xanh và khung biển |
 | D5.6 | Ảnh mẫu | Ghép Fill (chi tiết ở D6) |
 
 **Rủi ro:** khung nghiêng mạnh suốt video → đo sai, dev ghi đè; hai tỷ lệ chuẩn gần nhau (3:2 và 4:3) → có thể làm tròn nhầm, cảnh báo khi lưỡng lự, chỉnh ngưỡng sau lô đầu; `previewFrame` tự chọn chưa chắc đẹp về bố cục → soát ở `review`.

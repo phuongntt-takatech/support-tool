@@ -80,8 +80,9 @@ def validate(data: dict, frame_count: int | None = None) -> list[str]:
             errs.append("posterRatio không hợp lý")
     except (KeyError, TypeError, ValueError):
         errs.append("thiếu posterRatio")
-    if data.get("bleedPx") != 2:
-        errs.append("bleedPx phải là 2")
+    from .config import cfg
+    if data.get("bleedPx") != cfg()["bleedPx"]:
+        errs.append(f"bleedPx phải là {cfg()['bleedPx']}")
     quads = data.get("quads")
     if not isinstance(quads, list) or not quads:
         return errs + ["quads rỗng"]

@@ -1,0 +1,167 @@
+{
+  "name": "bedroom_frame_20261130_1413",
+  "createdAt": "2026-11-30T14:13:50+07:00",
+  "source": {
+    "file": "0_Bed_Minimalist_1280x720.mp4",
+    "sha256": "ba78dff21331e029caa34c8a9fc2f756c7bdb594b05510589d2bccf0f022c3ae",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Bed_Minimalist_1280x720.mp4"
+  },
+  "titles": {
+    "en": "Bedroom Frame",
+    "am": "የመኝታ ቤት ፍሬም",
+    "ar": "إطار غرفة النوم",
+    "bg": "Рамка в спалнята",
+    "bn": "বেডরুমের ফ্রেম",
+    "ca": "Marc de dormitori",
+    "cs": "Rám v ložnici",
+    "da": "Soveværelsesramme",
+    "de": "Schlafzimmer-Rahmen",
+    "el": "Κορνίζα υπνοδωματίου",
+    "es": "Marco de dormitorio",
+    "fa": "قاب اتاق خواب",
+    "fr": "Cadre de chambre",
+    "hi": "बेडरूम फ्रेम",
+    "hr": "Okvir u spavaćoj sobi",
+    "hu": "Hálószobai keret",
+    "in": "Bingkai Kamar Tidur",
+    "it": "Cornice da camera",
+    "iw": "מסגרת לחדר שינה",
+    "ja": "ベッドルームのフレーム",
+    "ka": "საძინებლის ჩარჩო",
+    "ko": "침실 프레임",
+    "lt": "Miegamojo rėmelis",
+    "mn": "Унтлагын өрөөний хүрээ",
+    "mr": "बेडरूम फ्रेम",
+    "ms": "Bingkai Bilik Tidur",
+    "nl": "Slaapkamerlijst",
+    "no": "Soveromsramme",
+    "pl": "Rama w sypialni",
+    "pt": "Moldura de quarto",
+    "ro": "Ramă de dormitor",
+    "ru": "Рамка в спальне",
+    "sk": "Rám v spálni",
+    "sl": "Okvir v spalnici",
+    "sr": "Оквир у спаваћој соби",
+    "sv": "Sovrumsram",
+    "sw": "Fremu ya Chumba",
+    "ta": "படுக்கையறை ஃப்ரேம்",
+    "te": "బెడ్‌రూమ్ ఫ్రేమ్",
+    "th": "กรอบรูปห้องนอน",
+    "tr": "Yatak Odası Çerçevesi",
+    "uk": "Рамка в спальні",
+    "vi": "Khung phòng ngủ",
+    "zh": "卧室相框"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:54:52+07:00",
+    "group": "B",
+    "frames": 269,
+    "fps": "30/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 96,
+    "posterRatio": {
+      "w": 1.06,
+      "h": 1
+    },
+    "posterRatioMeasured": 1.0602,
+    "posterSize": [
+      345,
+      325
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 3.07,
+      "okFrames": 269,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 254.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 344.8
+    },
+    "probe": {
+      "sha256": "ba78dff21331e029caa34c8a9fc2f756c7bdb594b05510589d2bccf0f022c3ae",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "30/1",
+      "nb_frames": 269,
+      "duration": 8.966667,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 269
+      }
+    },
+    "outputs": {
+      "video.mp4": "015182c998b84db481d4b84f8f0077a499aa7b8da9f73c128fb417c72629510e",
+      "placeholder.json": "80e74a4349da62467660a40764779ed117df7a422ec6e192e9a44fd4d2c4508a",
+      "thumb.webp": "a65c509c7e5eaae52ef5126e15c013a2abe458bd789c04678c589c324d21a9a0",
+      "preview.mp4": "f345a2a9324113462c79226a9cfac16f1a8500323778d126e3c3cc5898e0eb79"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 1.060 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

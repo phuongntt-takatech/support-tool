@@ -1,0 +1,164 @@
+{
+  "name": "sunset_highway_billboard_20261130_1416",
+  "createdAt": "2026-11-30T14:16:24+07:00",
+  "source": {
+    "file": "0_Billboard_Green_1280x720.mp4",
+    "sha256": "77566d4bf0be46b3ac048d9fe229b6a4e036f8a1ac3d04a1d73ceeebb07541b4",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Billboard_Green_1280x720.mp4"
+  },
+  "titles": {
+    "en": "Sunset Highway Billboard",
+    "am": "የፀሐይ መግቢያ አውራ ጐዳና ማስታወቂያ ሰሌዳ",
+    "ar": "لوحة الطريق السريع عند الغروب",
+    "bg": "Билборд на магистралата при залез",
+    "bn": "সূর্যাস্তের মহাসড়ক বিলবোর্ড",
+    "ca": "Tanca de l'autopista al capvespre",
+    "cs": "Dálniční billboard při západu slunce",
+    "da": "Motorvejsbillboard ved solnedgang",
+    "de": "Autobahn-Plakatwand bei Sonnenuntergang",
+    "el": "Πινακίδα αυτοκινητόδρομου στο ηλιοβασίλεμα",
+    "es": "Valla publicitaria en la autopista al atardecer",
+    "fa": "بیلبورد بزرگراه در غروب",
+    "fr": "Panneau d'autoroute au coucher du soleil",
+    "hi": "सूर्यास्त के समय राजमार्ग होर्डिंग",
+    "hr": "Billboard na autocesti uz zalazak sunca",
+    "hu": "Autópálya óriásplakát naplementekor",
+    "in": "Baliho Jalan Tol Saat Matahari Terbenam",
+    "it": "Cartellone autostradale al tramonto",
+    "iw": "שלוט חוצות בכביש המהיר בשקיעה",
+    "ja": "夕日の高速道路の看板",
+    "ka": "ბილბორდი ავტომაგისტრალზე მზის ჩასვლისას",
+    "ko": "노을 지는 고속도로 전광판",
+    "lt": "Autostrados billboardas saulėlydžio metu",
+    "mn": "Нар жаргах хурдны замын самбар",
+    "mr": "सूर्यास्ताच्या वेळी महामार्गावरील होर्डिंग",
+    "ms": "Papan Iklan Lebuh Raya Senja",
+    "nl": "Snelweg billboard bij zonsondergang",
+    "no": "Motorvei-billboard ved solnedgang",
+    "pl": "Billboard przy autostradzie o zachodzie słońca",
+    "pt": "Outdoor na autoestrada ao pôr do sol",
+    "ro": "Panou publicitar pe autostradă la apus",
+    "ru": "Билборд на шоссе на закате",
+    "sk": "Diaľničný billboard pri západe slnka",
+    "sl": "Plakat na avtocesti ob sončnem zahodu",
+    "sr": "Билборд на ауто-путу у самрак",
+    "sv": "Motorvägsbillboard vid solnedgång",
+    "sw": "Bango la Barabara Kuu la Machweo",
+    "ta": "சூரிய அஸ்தமன நெடுஞ்சாலை விளம்பரப்பலகை",
+    "te": "సూర్యాస్తమయ రహదారి హోర్డింగ్",
+    "th": "ป้ายบิลบอร์ดทางหลวงยามพระอาทิตย์ตก",
+    "tr": "Gün Batımında Otoyol Panosu",
+    "uk": "Білборд на шосе під час заходу сонця",
+    "vi": "Biển quảng cáo xa lộ lúc hoàng hôn",
+    "zh": "日落高速公路广告牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:55:37+07:00",
+    "group": "B",
+    "frames": 192,
+    "fps": "24/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 44,
+    "posterRatio": {
+      "w": 2.2,
+      "h": 1
+    },
+    "posterRatioMeasured": 2.1982,
+    "posterSize": [
+      552,
+      251
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 23.78,
+      "okFrames": 192,
+      "blurSamples": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 60.0,
+        "sat": 240.0,
+        "val": 217.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 551.7
+    },
+    "probe": {
+      "sha256": "77566d4bf0be46b3ac048d9fe229b6a4e036f8a1ac3d04a1d73ceeebb07541b4",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "24/1",
+      "avg_fps": "24/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 192,
+      "duration": 8.0,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "bt709",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "05b856c27b61f7f45e16ca57c8ef3404e70fd28b0c14f3f6d743ef781e84c494",
+      "placeholder.json": "7fba33305d71d8753a98045a5937d220d32addd2a22655e7127e152fae50e4ba",
+      "thumb.webp": "0739afe31543b33d63d56a81fbb39c200e210d8241bd37e94959701f08d76eb9",
+      "preview.mp4": "461d331612e3a0e7b6ed387e62d38c1929a8942bdbc25e16763a95d6f0be1608"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 2.198 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

@@ -13,6 +13,8 @@ import base64
 import json
 import os
 import re
+import socket
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -67,16 +69,34 @@ def _throttle() -> None:
     _State.last_call = time.monotonic()
 
 
-def _post(model: str, payload: dict, key: str) -> tuple[int, str]:
+def _post_raw(model: str, payload: dict, key: str, timeout: float) -> tuple[int, str]:
     req = urllib.request.Request(API.format(model=model), data=json.dumps(payload).encode("utf-8"), method="POST",
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
     try:
-        with urllib.request.urlopen(req, timeout=180) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read().decode("utf-8")
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")
-    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+    except (TimeoutError, socket.timeout):
+        return 0, f"timeout: Gemini không trả lời sau {timeout:.0f} s"
+    except (urllib.error.URLError, ConnectionError, OSError) as e:
+        if "timed out" in str(e):
+            return 0, f"timeout: Gemini không trả lời sau {timeout:.0f} s"
         return 0, f"network: {e}"
+
+
+def _post(model: str, payload: dict, key: str) -> tuple[int, str]:
+    """Gửi yêu cầu; trong lúc chờ in nhịp "vẫn đang chờ" để người dùng biết tool chưa treo."""
+    timeout = float(cfg()["ai"].get("requestTimeoutSec", 60))
+    result: list = []
+    th = threading.Thread(target=lambda: result.append(_post_raw(model, payload, key, timeout)), daemon=True)
+    start = time.monotonic()
+    th.start()
+    while th.is_alive():
+        th.join(15)
+        if th.is_alive():
+            log(f"    … vẫn đang chờ Gemini {model} trả lời ({time.monotonic() - start:.0f} s / tối đa {timeout:.0f} s)")
+    return result[0] if result else (0, "network: không có kết quả")
 
 
 def _short(body: str) -> str:
@@ -110,6 +130,7 @@ def generate_json(images: list[bytes], prompt: str, schema: dict) -> tuple[dict,
     while current_model():
         model = current_model()
         rate_streak = 0
+        overload_streak = 0
         for attempt in range(1, max_attempts + 1):
             _throttle()
             status, body = _post(model, payload, key)
@@ -144,6 +165,15 @@ def generate_json(images: list[bytes], prompt: str, schema: dict) -> tuple[dict,
             if status == 404 or (status == 400 and "model" in body.lower() and "not" in body.lower()):
                 _switch(f"không dùng được ({status}: {_short(body)})")
                 break
+            if status == 503 or "UNAVAILABLE" in body or body.startswith("timeout:"):
+                # Model quá tải / không trả lời: thường kéo dài, chuyển model sớm thay vì chờ lâu.
+                overload_streak += 1
+                if overload_streak >= int(ac.get("overloadSwitchAfter", 2)):
+                    _switch(f"quá tải / không trả lời {overload_streak} lần ({status or 'hết giờ'}: {_short(body)})")
+                    break
+                log(f"    Gemini {model}: quá tải ({status or 'hết giờ chờ'}), thử lại sau 3 s…")
+                time.sleep(3)
+                continue
             if status == 0 or status >= 500:
                 if attempt == max_attempts:
                     _switch(f"lỗi tạm thời lặp lại ({status or 'mạng'}: {_short(body)})")

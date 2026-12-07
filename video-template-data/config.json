@@ -9,10 +9,17 @@
     "rpm": 4,
     "thinkingBudget": null,
     "maxAttempts": 5,
-    "rateLimitSwitchAfter": 3
+    "rateLimitSwitchAfter": 3,
+    "requestTimeoutSec": 60,
+    "overloadSwitchAfter": 2
   },
   "normalize": {
-    "maxFps": 30
+    "maxFps": 30,
+    "decimatePulldown": true,
+    "pulldownMinMotion": 0.3,
+    "pulldownMinCycles": 8,
+    "pulldownMaxRatio": 0.2,
+    "pulldownMinShare": 0.6
   },
   "detect": {
     "learnFrames": 5,
@@ -23,15 +30,36 @@
     "secondRegionFrac": 0.2,
     "cornerExcludeFrac": 0.08,
     "refineRangePx": 4.0,
+    "greenEdgeExcess": true,
+    "refineInPx": 10.0,
+    "refineOutPx": 6.0,
     "maxLineRmsPx": 1.5,
     "minFillRatio": 0.96,
-    "sceneCutDiff": 60.0
+    "sceneCutDiff": 60.0,
+    "lineInlierPx": 1.5,
+    "maxOutlierFrac": 0.6,
+    "whiteMaxSat": 60,
+    "whiteMinVal": 150,
+    "whiteLabTol": 14
   },
   "temporal": {
     "staticPx": 1.0,
     "smoothSigma": 1.0,
     "jumpPx": 8.0,
-    "maxGapFrames": 5
+    "maxGapFrames": 5,
+    "smoothMethod": "trend",
+    "smoothWindowSec": 0.5,
+    "smoothPolyOrder": 2,
+    "cornerTracking": true,
+    "trackFuseWindowSec": 1.0,
+    "trackOutlierPx": 3.0,
+    "despike": true,
+    "spikeMinPx": 1.0,
+    "spikeFactor": 4.0,
+    "trendKnotSec": 0.5,
+    "trendMaxResidPx": 2.5,
+    "trendJoint": false,
+    "trendResidKnotMul": 3.0
   },
   "bleed": {
     "greenExcessThr": 12,
@@ -39,7 +67,8 @@
     "safetyPx": 1,
     "capPx": 6,
     "spreadWarnPx": 2,
-    "sampleFrames": 15
+    "sampleFrames": 15,
+    "fixedExpandPx": 0
   },
   "despill": {
     "bandPx": 6
@@ -63,7 +92,7 @@
     "staticMiddleFrac": 0.3
   },
   "posterMaxPx": 2048,
-  "bleedPx": 2,
+  "bleedPx": 0,
   "samplePoster": {
     "content": "assets/sample_poster_content.png",
     "reference": "assets/sample_poster_reference.jpg",
@@ -107,6 +136,7 @@
     "leakFrac": 0.02,
     "jitterPx": 0.5,
     "nearCapPx": 5,
-    "sheetFrames": 12
+    "sheetFrames": 12,
+    "slipPx": 0.75
   }
 }

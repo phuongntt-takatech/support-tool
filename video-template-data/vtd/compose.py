@@ -21,6 +21,12 @@ def composite(frame: np.ndarray, poster: np.ndarray, quad: np.ndarray) -> np.nda
     ph, pw = poster.shape[:2]
     rect = np.array([[0, 0], [pw, 0], [pw, ph], [0, ph]], dtype=np.float32)
     Hm = cv2.getPerspectiveTransform(quad.astype(np.float32), rect).astype(np.float64)  # video px -> poster px
+    # Sửa 07/12/2026: getPerspectiveTransform chuẩn hoá H[2,2] = 1 nên Z (= w) dương ở gốc ảnh (0,0). Khung nghiêng
+    # phối cảnh mạnh có đường chân trời (Z = 0) nằm giữa gốc ảnh và khung → Z âm trên cả khung → poster bị bỏ hẳn
+    # (vd. airport_lightbox frame 1–16). Đổi dấu cả H cho Z dương tại tâm khung; u, v và đạo hàm không đổi.
+    cx, cy = quad.mean(axis=0)
+    if Hm[2, 0] * cx + Hm[2, 1] * cy + Hm[2, 2] < 0:
+        Hm = -Hm
     x0, y0, x1, y1 = _roi(quad, frame.shape, 2)
     if x1 <= x0 or y1 <= y0:
         return frame

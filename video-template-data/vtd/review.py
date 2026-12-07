@@ -1,6 +1,6 @@
 """D7: kiểm chứng bằng mắt.
 
-Mỗi template: video giả lập app (poster bàn cờ + bleedPx 2, đúng phép toán shader), video viền quad,
+Mỗi template: video giả lập app (poster bàn cờ + bleedPx trong JSON, đúng phép toán shader), video viền quad,
 ảnh tổng hợp ~12 frame (mỗi frame hai bản), ảnh phóng to 4 góc ×4, đồ thị toạ độ góc, báo cáo tổng
 (trang HTML). Có trang mục lục (template có cảnh báo lên đầu). Đánh dấu "đã soát" gắn mã băm file ra.
 """
@@ -26,20 +26,50 @@ ZOOM_HALF = 12
 ZOOM_SCALE = 4
 
 
-def _leak(frame: np.ndarray, quad: np.ndarray, thr: int) -> float:
-    """Tỷ lệ điểm còn ám xanh ở dải 1–3 px ngay ngoài mép poster bàn cờ."""
+def _leak(frame: np.ndarray, quad: np.ndarray, thr: int, key=None) -> float:
+    """Tỷ lệ điểm còn ám màu khung ở dải 1–3 px ngay ngoài mép poster bàn cờ.
+    Khung xanh: độ dư xanh > thr. Khung trắng: giống màu khung (Lab), trừ đi mức nền ở dải 6–9 px
+    (cảnh quanh biển trắng thường cũng sáng, không tính là sót)."""
     H, W = frame.shape[:2]
-    x0, y0 = np.maximum(np.floor(quad.min(axis=0)).astype(int) - 6, 0)
-    x1, y1 = np.minimum(np.ceil(quad.max(axis=0)).astype(int) + 7, [W, H])
-    roi = frame[y0:y1, x0:x1].astype(np.int16)
+    pad = 10
+    x0, y0 = np.maximum(np.floor(quad.min(axis=0)).astype(int) - pad, 0)
+    x1, y1 = np.minimum(np.ceil(quad.max(axis=0)).astype(int) + pad + 1, [W, H])
+    roi = frame[y0:y1, x0:x1]
     inside = np.zeros(roi.shape[:2], np.uint8)
     cv2.fillConvexPoly(inside, np.round((quad - [x0, y0]) * 16).astype(np.int32), 1, shift=4)
     dist = cv2.distanceTransform((1 - inside).astype(np.uint8), cv2.DIST_L2, 5)
     band = (dist >= 1) & (dist <= 3)
     if not band.any():
         return 0.0
-    excess = roi[..., 1] - np.maximum(roi[..., 0], roi[..., 2])
+    if key is not None and key.kind == "white":
+        from .detect import key_map
+        like = key_map(roi, key) >= 0.5
+        ring = (dist >= 6) & (dist <= 9)
+        base = float(np.mean(like[ring])) if ring.any() else 0.0
+        return max(0.0, float(np.mean(like[band])) - base)
+    r16 = roi.astype(np.int16)
+    excess = r16[..., 1] - np.maximum(r16[..., 0], r16[..., 2])
     return float(np.mean(excess[band] > thr))
+
+
+def _slip_per_frame(src: Path, quads: np.ndarray, key) -> np.ndarray:
+    """Độ trượt lớn nhất (4 góc) của quad so với vùng khung thật giữa frame i và i+1, đo trên MẶT NẠ vùng khung
+    của video gốc (không bị nền phía sau đánh lừa khi có thị sai). NaN nếu không đo được."""
+    from .analyze import _track_corner
+    from .detect import key_map
+    info = probe(src, with_hash=False)
+    out, prev = [], None
+    for i, f in enumerate(iter_frames(info)):
+        g = (key_map(f, key) * 255.0).astype(np.float32)
+        if prev is not None and i < len(quads):
+            vals = []
+            for c in range(4):
+                m = _track_corner(prev, g, quads[i - 1, c], half=20, search=10)
+                if m is not None:
+                    vals.append(float(np.linalg.norm(np.array(m) - (quads[i, c] - quads[i - 1, c]))))
+            out.append(max(vals) if vals else np.nan)
+        prev = g
+    return np.array(out[: max(len(quads) - 1, 0)])
 
 
 def _zoom(frame: np.ndarray, quad: np.ndarray) -> np.ndarray:
@@ -104,12 +134,17 @@ def generate(name: str) -> dict:
     n = rec["build"]["frames"]
     rdir = review_out() / name
     rdir.mkdir(parents=True, exist_ok=True)
+    for old in list(rdir.glob("zoom_*.png")) + list(rdir.glob("leak_*.png")):
+        old.unlink()  # ảnh phóng to của lần build trước (số frame có thể đã khác)
 
     pr = data["posterRatio"]
     ratio = float(pr["w"]) / float(pr["h"])
     L = 600
     cw, ch = (L, round(L / ratio)) if ratio >= 1 else (round(L * ratio), L)
     board = checkerboard(cw, ch)
+    from .detect import KeyColor
+    kc = (rec["build"].get("stats") or {}).get("keyColor")
+    key = KeyColor.from_dict(kc) if kc else None
 
     def q_at(i):
         return quads[0] if len(quads) == 1 else quads[min(i, len(quads) - 1)]
@@ -120,11 +155,22 @@ def generate(name: str) -> dict:
     if len(quads) > 1:
         speed = np.linalg.norm(np.diff(quads, axis=0), axis=2).max(axis=1)
         fastest = int(np.argmax(speed)) + 1
-        second = quads[2:] - 2 * quads[1:-1] + quads[:-2]
-        jit = np.linalg.norm(second, axis=2).max(axis=1) / 2
-        jitter_frames = [int(i) + 1 for i in np.nonzero(jit > rc["jitterPx"])[0]]
-        if jitter_frames:
-            warns.append(Warn("jitter", f"Rung > {rc['jitterPx']} px ở {len(jitter_frames)} frame", jitter_frames))
+        src = Path(rec["source"].get("lastPath") or "")
+        if (rec["build"].get("stats") or {}).get("cornerTrackedPct") and src.is_file() and key is not None:
+            # Poster đi theo dao động thật của biển (bám góc) → "rung" không còn là lỗi; thứ mắt thấy là poster
+            # TRƯỢT so với viền thật. Đo: viền thật quanh mỗi góc dịch bao nhiêu (bám mẫu ảnh trên video gốc)
+            # so với quad dịch bao nhiêu giữa 2 frame liền nhau.
+            slip = _slip_per_frame(src, quads, key)
+            jitter_frames = [int(i) + 1 for i in np.nonzero(slip > rc["slipPx"])[0]]
+            if jitter_frames:
+                warns.append(Warn("slip", f"Poster trượt so với viền thật > {rc['slipPx']} px ở {len(jitter_frames)} frame "
+                                          f"(trung bình {float(np.nanmean(slip)):.2f} px)", jitter_frames))
+        else:
+            second = quads[2:] - 2 * quads[1:-1] + quads[:-2]
+            jit = np.linalg.norm(second, axis=2).max(axis=1) / 2
+            jitter_frames = [int(i) + 1 for i in np.nonzero(jit > rc["jitterPx"])[0]]
+            if jitter_frames:
+                warns.append(Warn("jitter", f"Rung > {rc['jitterPx']} px ở {len(jitter_frames)} frame", jitter_frames))
         med_speed = float(np.median(speed)) if len(speed) else 0
         jump_thr = max(c["temporal"]["jumpPx"], 4 * med_speed)
         jump_frames = [int(i) + 1 for i in np.nonzero(speed > jump_thr)[0]]
@@ -150,7 +196,7 @@ def generate(name: str) -> dict:
             q_sim = expand_quad(q, bleed)
             sim = composite(f.copy(), board, q_sim)
             outl = draw_outline(f.copy(), q, f"#{i}")
-            lk = _leak(sim, q_sim, rc["leakExcessThr"])
+            lk = _leak(sim, q_sim, rc["leakExcessThr"], key)
             if lk > rc["leakFrac"]:
                 leak_frames.append(i)
                 if len(leak_zoom) < 4:
@@ -168,7 +214,8 @@ def generate(name: str) -> dict:
         sim_enc.close()
         out_enc.close()
     if leak_frames:
-        warns.append(Warn("green_leak", f"Sót xanh quanh poster ở {len(leak_frames)} frame", leak_frames))
+        warns.append(Warn("green_leak", f"Sót màu khung ({'trắng' if key and key.kind == 'white' else 'xanh'}) "
+                                        f"quanh poster ở {len(leak_frames)} frame", leak_frames))
 
     # Ảnh tổng hợp: 3 cột (mỗi ô = giả lập | viền quad)
     tiles = [t for _, t in sheet_tiles]
@@ -233,6 +280,7 @@ def _write_page(rec, data, rdir: Path, sheet_idx, zoom_files, plots, build_warns
         ("Video nguồn", f"{e(rec['source']['file'])} <span class=muted>({rec['source']['sha256'][:12]})</span>"),
         ("Kích thước / fps / số frame", f"{b['size'][0]}×{b['size'][1]}, {b['fps']} fps, {b['frames']} frame"),
         ("Nhóm", "A (đứng yên, 1 quad)" if b["group"] == "A" else "B (chuyển động, mỗi frame một quad)"),
+        ("Loại khung", {"green": "khung xanh", "white": "khung trắng"}.get(((b.get("stats") or {}).get("keyColor") or {}).get("kind", "green"), "?")),
         ("posterRatio", f"{data['posterRatio']['w']}:{data['posterRatio']['h']} (đo được {b['posterRatioMeasured']})"),
         ("previewFrame", str(data["previewFrame"])),
         ("Nới khung", f"{b['expandPx']} px (viền nhoè đo {b['blurPx'][0]}–{b['blurPx'][1]} px); khử hắt sáng: {'bật' if b['despill'] else 'tắt'}"),

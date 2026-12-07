@@ -1,0 +1,160 @@
+{
+  "name": "skyscraper_billboard_20261130_1433",
+  "createdAt": "2026-11-30T14:33:09+07:00",
+  "source": {
+    "file": "6524332_4k_Ad_1280x720.mp41.mp4",
+    "sha256": "f254f6f2f3fc4abd15cd96bfbfeb9dcf7e222b4fc7bc7951fbc119ad927e125e",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\6524332_4k_Ad_1280x720.mp41.mp4"
+  },
+  "titles": {
+    "en": "Skyscraper Billboard",
+    "am": "የሰማይ ጠቀስ ህንፃ ቢልቦርድ",
+    "ar": "لوحة إعلانات ناطحة سحاب",
+    "bg": "Билборд на небостъргач",
+    "bn": "স্কাইস্ক্রেপার বিলবোর্ড",
+    "ca": "Tanca publicitària de rascacels",
+    "cs": "Billboard na mrakodrapu",
+    "da": "Skyskraber billboard",
+    "de": "Wolkenkratzer-Billboard",
+    "el": "Πινακίδα σε ουρανοξύστη",
+    "es": "Valla publicitaria en rascacielos",
+    "fa": "بیلبورد آسمان‌خراش",
+    "fr": "Panneau de gratte-ciel",
+    "hi": "गगनचुंबी इमारत बिलबोर्ड",
+    "hr": "Billboard na neboderu",
+    "hu": "Felhőkarcoló óriásplakát",
+    "in": "Baliho Pencakar Langit",
+    "it": "Cartellone su grattacielo",
+    "iw": "שלט חוצות על גורד שחקים",
+    "ja": "超高層ビル看板",
+    "ka": "ცათამბჯენის ბილბორდი",
+    "ko": "마천루 빌보드",
+    "lt": "Dangoraižio stendas",
+    "mn": "Тэнгэр баганадсан барилгын самбар",
+    "mr": "गगनचुंबी इमारतीवरील बिलबोर्ड",
+    "ms": "Papan iklan pencakar langit",
+    "nl": "Wolkenkrabber billboard",
+    "no": "Skyskraperbillboard",
+    "pl": "Billboard na drapaczu chmur",
+    "pt": "Outdoor em arranha-céus",
+    "ro": "Panou pe zgârie-nori",
+    "ru": "Билборд на небоскребе",
+    "sk": "Billboard na mrakodrape",
+    "sl": "Plakat na nebotičniku",
+    "sr": "Билборд на небодеру",
+    "sv": "Skyskrapsbillboard",
+    "sw": "Bango la ghorofa ndefu",
+    "ta": "விண்முட்டும் கட்டிட விளம்பரப்பலகை",
+    "te": "స్కైస్క్రేపర్ బిల్‌బోర్డ్",
+    "th": "ป้ายบิลบอร์ดตึกระฟ้า",
+    "tr": "Gökdelen billboardu",
+    "uk": "Білборд на хмарочосі",
+    "vi": "Biển quảng cáo tòa nhà chọc trời",
+    "zh": "摩天大楼广告牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:02:47+07:00",
+    "group": "B",
+    "frames": 251,
+    "fps": "25/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 80,
+    "posterRatio": {
+      "w": 3,
+      "h": 4
+    },
+    "posterRatioMeasured": 0.7402,
+    "posterSize": [
+      411,
+      548
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 27.48,
+      "okFrames": 251,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 54.0,
+        "sat": 254.0,
+        "val": 180.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 547.4
+    },
+    "probe": {
+      "sha256": "f254f6f2f3fc4abd15cd96bfbfeb9dcf7e222b4fc7bc7951fbc119ad927e125e",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "25/1",
+      "avg_fps": "25/1",
+      "vfr": false,
+      "target_fps": "25/1",
+      "nb_frames": 251,
+      "duration": 10.04,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "fb6856cc0f1c0872b5accdd553445b5dc8b86e4fbdfe58d188f217f1824cc89e",
+      "placeholder.json": "3daeb603c4718346429edd00f02eb742472b1f59a3cb68da91a216f3a655f886",
+      "thumb.webp": "6d6890b8d910b8e6dad106cac1dc45c3d7ec110a1887f3901df262cdfdf74bd8",
+      "preview.mp4": "6d271dfaca3e741d5f705fe81a2073af68dcf6ea4870c233e73986f790c30dd3"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

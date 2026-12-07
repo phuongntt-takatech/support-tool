@@ -1,0 +1,171 @@
+{
+  "name": "palm_tree_sign_20261130_1443",
+  "createdAt": "2026-11-30T14:43:25+07:00",
+  "source": {
+    "file": "GettyImages-944048176.mp41.mp4",
+    "sha256": "e76d38d050a9a93c9b679574c920a1d091e6a7f4e1e5f6522a7d20b1dc43de06",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\GettyImages-944048176.mp41.mp4"
+  },
+  "titles": {
+    "en": "Palm Tree Sign",
+    "am": "የዘንባባ ዛፍ ምልክት",
+    "ar": "لفتة شجرة النخيل",
+    "bg": "Табела с палми",
+    "bn": "পাম গাছের সাইন",
+    "ca": "Rètol de palmera",
+    "cs": "Paličková tabule",
+    "da": "Palmetræ skilt",
+    "de": "Palmen Schild",
+    "el": "Επιγραφή με φοίνικα",
+    "es": "Cartel de palmera",
+    "fa": "تابلوی درخت نخل",
+    "fr": "Panneau de palmier",
+    "hi": "पाम ट्री साइन",
+    "hr": "Znak s palmom",
+    "hu": "Pálmafa tábla",
+    "in": "Tanda Pohon Palem",
+    "it": "Insegna con palma",
+    "iw": "שלט עץ דקל",
+    "ja": "ヤシの木の看板",
+    "ka": "პალმის აბრა",
+    "ko": "야자수 표지판",
+    "lt": "Palmių iškaba",
+    "mn": "Наρ модны хаяг",
+    "mr": "पाम ट्री साइन",
+    "ms": "Papan Tanda Pokok Palma",
+    "nl": "Palmbom Bord",
+    "no": "Palmetre skilt",
+    "pl": "Szyld z palmą",
+    "pt": "Placa de palmeira",
+    "ro": "Indicator cu palmier",
+    "ru": "Вывеска с пальмой",
+    "sk": "Tabule s palmou",
+    "sl": "Znak s palmami",
+    "sr": "Тенди са палмом",
+    "sv": "Palmträdsskylt",
+    "sw": "Alama ya Mchikichi",
+    "ta": "பனை மரம் அடையாளம்",
+    "te": "తాటి చెట్టు గుర్తు",
+    "th": "ป้ายต้นปาล์ม",
+    "tr": "Palmiye Tabelası",
+    "uk": "Вивіска з пальмою",
+    "vi": "Biển hiệu cây cọ",
+    "zh": "棕榈树标牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:12:12+07:00",
+    "group": "B",
+    "frames": 316,
+    "fps": "30000/1001",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 275,
+    "posterRatio": {
+      "w": 1,
+      "h": 1
+    },
+    "posterRatioMeasured": 1.0137,
+    "posterSize": [
+      559,
+      559
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 2.38,
+      "okFrames": 316,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 60.0,
+        "sat": 255.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 558.2
+    },
+    "probe": {
+      "sha256": "e76d38d050a9a93c9b679574c920a1d091e6a7f4e1e5f6522a7d20b1dc43de06",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "30000/1001",
+      "avg_fps": "30000/1001",
+      "vfr": false,
+      "target_fps": "30000/1001",
+      "nb_frames": 316,
+      "duration": 10.543867,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 316,
+        "phase": 1,
+        "ratio": 0.713,
+        "share": 0.0,
+        "cycles": 63
+      }
+    },
+    "outputs": {
+      "video.mp4": "92f91e063bd0469b2054eb31455ccd61563354788b6d04e9adef09dd26fb2d4a",
+      "placeholder.json": "0744168663b67a4838af2680abf1aef5f5ea360dc614bc9a90a61c36cfedcece",
+      "thumb.webp": "27a38cbd56dba243d46037336bee47511d1bb79f39a7afa6321b278a24f4c71f",
+      "preview.mp4": "4674d027a425be859349d10d2926d52ba9b842585296c3c544214b36948b22aa"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      },
+      {
+        "code": "preview_size",
+        "message": "preview.mp4 nặng 1.21 MB (> 0.6 MB)"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

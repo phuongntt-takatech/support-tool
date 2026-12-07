@@ -10,7 +10,7 @@ import numpy as np
 from . import placeholder, registry
 from .geometry import is_valid_quad, order_corners, quad_to_dict
 from .media import extract_frame, probe, require_ffmpeg
-from .util import die, log
+from .util import die, log, sha256_file
 
 HELP = "Bấm 4 góc (tl, tr, br, bl) | r: chọn lại | Enter: lưu | s: bỏ qua frame | Esc: thoát"
 
@@ -49,14 +49,29 @@ def _pick_on(frame: np.ndarray, title: str) -> np.ndarray | None:
             raise KeyboardInterrupt
 
 
-def run(name: str, frames: list[int], video: Path | None) -> None:
+def run(target: str, frames: list[int], video: Path | None) -> None:
+    """target: name của template đã build, HOẶC đường dẫn video (kể cả video chưa build được vì dò thất bại).
+    Video chưa có template: góc chọn tay lưu vào registry/pending/<mã băm>.json, lần build sau tự dùng."""
     require_ffmpeg()
-    rec = registry.load(name)
-    if not rec:
-        die(f"Không có template '{name}' trong sổ ghi (build trước một lần, hoặc kiểm tra tên)")
-    src = Path(video) if video else Path(rec["source"]["lastPath"])
+    rec = registry.load(target)
+    pending_sha = None
+    if rec:
+        src = Path(video) if video else Path(rec["source"]["lastPath"])
+    else:
+        src = Path(video) if video else Path(target)
+        if not src.is_file():
+            die(f"'{target}' không phải name template trong sổ ghi, cũng không phải file video")
     if not src.exists():
         die(f"Không thấy video nguồn {src}; chỉ đường dẫn bằng --video")
+    if not rec:
+        sha = sha256_file(src)
+        found = registry.find_by_source(sha)
+        if found:
+            rec = found[0]
+        else:
+            pending_sha = sha
+            rec = registry.load_pending(sha) or {"source": {"file": src.name, "sha256": sha}, "overrides": {}}
+    name = rec.get("name") or src.name
     info = probe(src, with_hash=False)
     # Frame theo nhịp đã chuẩn hoá: đọc bằng iter_frames để đúng chỉ số
     from .media import iter_frames
@@ -81,5 +96,9 @@ def run(name: str, frames: list[int], video: Path | None) -> None:
             log(f"  Frame {fi}: đã lưu")
     except KeyboardInterrupt:
         log("  Dừng chọn tay")
-    registry.save(rec)
-    log(f"Đã lưu {len(manual)} frame mốc vào sổ ghi. Chạy lại: .venv\\Scripts\\python vtd.py build \"{src}\" --rebuild")
+    if pending_sha:
+        registry.save_pending(pending_sha, rec)
+        log(f"Đã lưu {len(manual)} frame mốc (video chưa có template). Build: .venv\\Scripts\\python vtd.py build \"{src}\"")
+    else:
+        registry.save(rec)
+        log(f"Đã lưu {len(manual)} frame mốc vào sổ ghi. Chạy lại: .venv\\Scripts\\python vtd.py build \"{src}\" --rebuild")

@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("--no-open", action="store_true", help="không mở trình duyệt")
 
     sp = sub.add_parser("pick", help="Chọn tay 4 góc ở vài frame mốc (khi dò thất bại)")
-    sp.add_argument("name")
+    sp.add_argument("name", help="name template đã build, hoặc đường dẫn video (kể cả video build lỗi)")
     sp.add_argument("--frames", required=True, help="danh sách frame, ví dụ 0,120,299")
     sp.add_argument("--video", type=Path, help="đường dẫn video nguồn nếu đã chuyển chỗ")
 
@@ -48,6 +48,8 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("--redo", action="store_true", help="cùng names trống: đặt lại cả template đã có tên AI")
 
     sub.add_parser("status", help="Liệt kê template và trạng thái")
+    sp = sub.add_parser("report", help="Tạo / mở báo cáo kiểm kê out/inspect/index.html")
+    sp.add_argument("--no-open", action="store_true", help="không mở trình duyệt")
     sub.add_parser("menu", help="Menu chọn bằng số (mặc định khi không truyền lệnh)")
 
     if argv is None:
@@ -68,6 +70,14 @@ def main(argv: list[str] | None = None) -> None:
         from . import review
         review.run(a.names, do_mark=a.mark, all_built=a.all, note=a.note, regen=a.regen,
                    open_browser=not a.no_open, yes=a.yes)
+    elif a.cmd == "report":
+        from . import inspect_cmd, registry
+        registry.sync_inventory_status()
+        p = inspect_cmd.write_report()
+        print(f"Báo cáo kiểm kê: {p}")
+        if not a.no_open:
+            import webbrowser
+            webbrowser.open(p.resolve().as_uri())
     elif a.cmd == "retitle":
         from . import retitle
         retitle.run(a.names, redo=a.redo)

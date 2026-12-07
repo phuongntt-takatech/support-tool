@@ -1,0 +1,167 @@
+{
+  "name": "city_lightbox_20261130_1417",
+  "createdAt": "2026-11-30T14:17:36+07:00",
+  "source": {
+    "file": "0_Display_Electronics_720x1280.mp4",
+    "sha256": "a72b8f3928c5849c4a3149268a61105ca82db9d4ebe657dce6eeccb1777df78f",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Display_Electronics_720x1280.mp4"
+  },
+  "titles": {
+    "en": "City Lightbox",
+    "am": "የከተማ ብርሃን ሳጥን",
+    "ar": "صندوق إضاءة المدينة",
+    "bg": "Градска светеща кутия",
+    "bn": "শহরের লাইটবক্স",
+    "ca": "Caixó de llum urbà",
+    "cs": "Městský lightbox",
+    "da": "Byens lysboks",
+    "de": "Stadt-Leuchtkasten",
+    "el": "Φωτεινό κουτί πόλης",
+    "es": "Caja de luz urbana",
+    "fa": "لایت باکس شهری",
+    "fr": "Caisson lumineux urbain",
+    "hi": "सिटी लाइटबॉक्स",
+    "hr": "Gradski svjetleći pano",
+    "hu": "Városi világítódoboz",
+    "in": "Lightbox Kota",
+    "it": "Lightbox urbano",
+    "iw": "קופסת תאורה עירונית",
+    "ja": "街のライトボックス",
+    "ka": "ქალაქის ლაითბოქსი",
+    "ko": "도심 라이特박스",
+    "lt": "Miesto šviesdėžė",
+    "mn": "Хотын гэрэлт самбар",
+    "mr": "सिटी लाइटबॉक्स",
+    "ms": "Kotak Lampu Bandar",
+    "nl": "Lichtbak in de stad",
+    "no": "Lyskasse i byen",
+    "pl": "Miejski kaseton świetlny",
+    "pt": "Caixa de luz urbana",
+    "ro": "Casetă luminoasă urbană",
+    "ru": "Городской лайтбокс",
+    "sk": "Mestský lightbox",
+    "sl": "Mestna svetlobna tablica",
+    "sr": "Градски светлећи пано",
+    "sv": "Ljusbox i staden",
+    "sw": "Sanduku la Mwanga la Mjini",
+    "ta": "நகர லைட்பாக்ஸ்",
+    "te": "సిటీ లైట్‌బాక్స్",
+    "th": "กล่องไฟเมือง",
+    "tr": "Şehir Işıklı Pano",
+    "uk": "Міський лайтбокс",
+    "vi": "Hộp đèn thành phố",
+    "zh": "城市灯箱"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:56:01+07:00",
+    "group": "B",
+    "frames": 221,
+    "fps": "24/1",
+    "size": [
+      720,
+      1280
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 23,
+    "posterRatio": {
+      "w": 9,
+      "h": 16
+    },
+    "posterRatioMeasured": 0.5874,
+    "posterSize": [
+      328,
+      584
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 84.71,
+      "okFrames": 221,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 252.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 583.4
+    },
+    "probe": {
+      "sha256": "a72b8f3928c5849c4a3149268a61105ca82db9d4ebe657dce6eeccb1777df78f",
+      "width": 720,
+      "height": 1280,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 277,
+      "duration": 9.233333,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": true,
+      "pulldown": {
+        "detected": true,
+        "frames": 277,
+        "phase": 1,
+        "ratio": 0.014,
+        "share": 0.909,
+        "cycles": 55
+      }
+    },
+    "outputs": {
+      "video.mp4": "a70fc3b1c9131c97e123b8fa423bdd803936842de1b9fe521a4be5ebedd90bc3",
+      "placeholder.json": "f9a7ad3405aca66071328d50221f7feefd341e4e3bcb683df0a3a261c7a443ae",
+      "thumb.webp": "87092ceb85c77435843feb06c75b4e03dbd242eb05d48074d494bde7b1e8dcb6",
+      "preview.mp4": "65a4e786fb2e488de0333214bf422b1e5da1c0f8504e28aefcfb45973cfdaec5"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

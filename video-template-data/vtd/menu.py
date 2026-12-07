@@ -72,10 +72,11 @@ def _choose_many(n: int, prompt: str) -> list[int] | None:
 def do_inspect() -> None:
     from . import inspect_cmd
     if not _input_videos():
-        print(f"Thư mục input/ chưa có video. Chép video phông xanh vào:\n  {INPUT}")
+        print(f"Thư mục input/ chưa có video. Chép video (khung xanh hoặc trắng) vào:\n  {INPUT}")
         return
-    inspect_cmd.run(INPUT)
-    print("\nBước tiếp: (tuỳ chọn) mở registry\\inventory.csv điền Giữ / Bỏ, nguồn, giấy phép; rồi chọn mục 2.")
+    inspect_cmd.run(INPUT, open_browser=True)
+    print("\nĐã mở báo cáo kiểm kê trên trình duyệt (mục 10 để mở lại).")
+    print("Bước tiếp: (tuỳ chọn) điền Giữ / Bỏ, nguồn, giấy phép trong registry\\inventory.csv; rồi chọn mục 2.")
 
 
 def do_build() -> None:
@@ -143,23 +144,32 @@ def do_rebuild() -> None:
 
 def do_pick() -> None:
     from . import pick
-    items = _built_in_input()
-    if not items:
-        print("Trong input/ không có video nào đã có template.")
+    videos = _input_videos()
+    if not videos:
+        print("Thư mục input/ chưa có video.")
         return
-    for i, (v, rec) in enumerate(items, 1):
-        print(f"  {i:>2}. {v.name:<45} → {rec['name']}")
-    idx = _choose_many(len(items), "Chọn 1 video, Enter = huỷ: ")
+    built = {v: rec for v, rec in _built_in_input()}
+    inv = {r.get("file"): r for r in registry.load_inventory()}
+    print("Video trong input/ (kể cả video lỗi, chưa build được):")
+    for i, v in enumerate(videos, 1):
+        rec = built.get(v)
+        state = f"→ {rec['name']}" if rec else ("LỖI: " + (inv.get(v.name, {}).get("error") or "")[:50]
+                                               if inv.get(v.name, {}).get("error") else "chưa build")
+        print(f"  {i:>2}. {v.name:<45} {state}")
+    idx = _choose_many(len(videos), "Chọn 1 video, Enter = huỷ: ")
     if not idx:
         return
-    v, rec = items[idx[0]]
-    frames = _ask("Các frame cần chọn tay (vd: 0 150 299; xem số frame lỗi trong trang soát): ")
+    v = videos[idx[0]]
+    print("Chọn vài frame mốc rải đều (đầu, giữa, cuối; thêm frame ở chỗ khung chuyển động nhanh). "
+          "Tool nội suy giữa các frame mốc.")
+    frames = _ask("Các frame cần chọn tay (vd: 0 150 299): ")
     fl = [int(x) for x in frames.replace(",", " ").split() if x.isdigit()]
     if not fl:
         print("Huỷ.")
         return
-    pick.run(rec["name"], fl, v)
-    if _ask("Build lại ngay với các góc vừa chọn? (y/N): ").lower() == "y":
+    rec = built.get(v)
+    pick.run(rec["name"] if rec else str(v), fl, v)
+    if _ask("Build ngay với các góc vừa chọn? (y/N): ").lower() == "y":
         from . import build, review
         ok, _ = ai_available()
         if build.build_one(v, no_ai=not ok, rebuild=True):
@@ -205,6 +215,13 @@ def do_retitle() -> None:
     retitle.run(names)
 
 
+def do_report() -> None:
+    from . import inspect_cmd
+    registry.sync_inventory_status()
+    p = inspect_cmd.open_report()
+    print(f"Báo cáo kiểm kê: {p}")
+
+
 def do_open_folder() -> None:
     INPUT.mkdir(exist_ok=True)
     os.startfile(str(INPUT))  # noqa: S606 (Windows)
@@ -220,6 +237,7 @@ ITEMS = [
     ("7", "Trạng thái", do_status),
     ("8", "Mở thư mục input/", do_open_folder),
     ("9", "AI đặt tên + dịch cho template đã build (không build lại)", do_retitle),
+    ("10", "Mở báo cáo kiểm kê (mọi video, kể cả video lỗi)", do_report),
 ]
 
 

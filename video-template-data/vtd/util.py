@@ -15,9 +15,22 @@ def log(msg: str) -> None:
     print(msg, flush=True)
 
 
+class ToolError(SystemExit):
+    """Lỗi do tool chủ động báo (die). Vẫn là SystemExit để lệnh đơn lẻ thoát như cũ; khi chạy cả lô,
+    vòng lặp bắt lỗi này cho từng video và chuyển sang video kế."""
+
+    def __init__(self, msg: str, code: int = 1) -> None:
+        super().__init__(code)
+        self.msg = msg
+
+
 def die(msg: str, code: int = 1) -> None:
     print(f"LỖI: {msg}", file=sys.stderr, flush=True)
-    raise SystemExit(code)
+    raise ToolError(msg, code)
+
+
+def error_text(exc: BaseException) -> str:
+    return exc.msg if isinstance(exc, ToolError) else f"{type(exc).__name__}: {exc}"
 
 
 def sha256_file(path: Path) -> str:
