@@ -37,7 +37,7 @@ Nếu repo PosterMaker không nằm ở `C:/Projects/PosterMaker`, tạo `config
 | 5 | Đối chiếu JSON với asset pack | Không |
 
 4. Review diff trong repo PosterMaker rồi tự commit.
-5. Làm theo `out/firebase_upload/<thời gian>/HUONG_DAN_FIREBASE.md`: upload ảnh trước, JSON sau.
+5. Làm theo `out/firebase_upload/<thời gian>/HUONG_DAN_FIREBASE.md`: **chỉ upload ảnh**. Không upload `art_category.json`, vì file đó trên Firebase dùng chung với Banner và Thumbnail.
 
 Muốn bỏ một ảnh thì xoá nó khỏi `input/` rồi chạy lại **Kiểm tra**. Bước Áp dụng từ chối chạy nếu `input/` hoặc `art_category.json` đã đổi sau lần Kiểm tra.
 
@@ -76,7 +76,7 @@ Report hiện ảnh trước và sau trên nền ô bàn cờ và nền tối (s
 | `input/` | Folder designer gửi. Sau khi Áp dụng được chuyển vào `input/_imported/<thời gian>/` |
 | `out/staging/` | Ảnh đã xử lý và `plan.json` của lần Kiểm tra gần nhất |
 | `out/report/report.html` | Báo cáo |
-| `out/firebase_upload/<thời gian>/` | File cần upload, cùng cấu trúc với Storage, kèm hướng dẫn |
+| `out/firebase_upload/<thời gian>/` | Ảnh cần upload, cùng cấu trúc với Storage, kèm hướng dẫn |
 | `registry/imports.json` | Sổ ghi mỗi đợt: file gốc nào thành tên nào. Commit file này vào repo Support Tool |
 
 `input/` và `out/` không đưa lên git.
