@@ -1,0 +1,165 @@
+{
+  "name": "mall_lightbox_20261130_1419",
+  "createdAt": "2026-11-30T14:19:31+07:00",
+  "source": {
+    "file": "0_Kiosk_Digital_1280x720.mp4",
+    "sha256": "71197b2d2440321e84956042ed9193d4e1e0b988167ed61dd93cb9a28ee771fd",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Kiosk_Digital_1280x720.mp4"
+  },
+  "titles": {
+    "en": "Mall Lightbox",
+    "am": "የገበያ ማዕከል ማስታወቂያ ሰሌዳ",
+    "ar": "لوحة مركز التسوق",
+    "bg": "Светеща табела в мол",
+    "bn": "মল লাইটবক্স",
+    "ca": "Caixa de llum de centre comercial",
+    "cs": "Světelný panel v obchodním centru",
+    "da": "Lysbox i indkøbscenter",
+    "de": "Leuchtkasten im Einkaufszentrum",
+    "el": "Φωτεινός πίνακας εμπορικού κέντρου",
+    "es": "Caja de luz de centro comercial",
+    "fa": "لایت‌باکس مرکز خرید",
+    "fr": "Caisson lumineux de centre commercial",
+    "hi": "मॉल लाइटबॉक्स",
+    "hr": "Svjetleći pano u trgovačkom centru",
+    "hu": "Bevásárlóközpont világítótábla",
+    "in": "Lightbox Mall",
+    "it": "Totem luminoso del centro commerciale",
+    "iw": "שלט מואר בקניון",
+    "ja": "モールのライトボックス",
+    "ka": "სავაჭრო ცენტრის ლაითბოქსი",
+    "ko": "쇼핑몰 라이트박스",
+    "lt": "Prekybos centro šviesdėžė",
+    "mn": "Дэлгүүрийн гэрэлтдэг самбар",
+    "mr": "मॉल लाईटबॉक्स",
+    "ms": "Kotak Cahaya Mall",
+    "nl": "Lichtbox in winkelcentrum",
+    "no": "Lysboks i kjøpesenter",
+    "pl": "Kaseton w galerii handlowej",
+    "pt": "Caixa de luz de centro comercial",
+    "ro": "Casetă luminoasă în mall",
+    "ru": "Лайтбокс в торговом центре",
+    "sk": "Svetelný panel v obchodnom centre",
+    "sl": "Svetlobni pano v centru",
+    "sr": "Светлећи пано у тржном центру",
+    "sv": "Ljuslåda i köpcentrum",
+    "sw": "Bango la mwanga la duka",
+    "ta": "ஷாப்பிங் மால் லைட்பாக்ஸ்",
+    "te": "షాపింగ్ మాల్ లైట్‌బాక్స్",
+    "th": "ป้ายไฟในห้างสรรพสินค้า",
+    "tr": "Alışveriş Merkezi Işıklı Pano",
+    "uk": "Лайтбокс у торговому центрі",
+    "vi": "Hộp đèn trung tâm thương mại",
+    "zh": "商场灯箱"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:56:29+07:00",
+    "group": "B",
+    "frames": 121,
+    "fps": "24/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      0.0
+    ],
+    "despill": false,
+    "previewFrame": 96,
+    "posterRatio": {
+      "w": 0.51,
+      "h": 1
+    },
+    "posterRatioMeasured": 0.512,
+    "posterSize": [
+      213,
+      417
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 32.59,
+      "okFrames": 121,
+      "blurSamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keyColor": {
+        "kind": "white",
+        "hue": 0.0,
+        "sat": 0.0,
+        "val": 252.0,
+        "lab": [
+          253.0,
+          128.0,
+          128.0
+        ]
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 416.4
+    },
+    "probe": {
+      "sha256": "71197b2d2440321e84956042ed9193d4e1e0b988167ed61dd93cb9a28ee771fd",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "24/1",
+      "avg_fps": "24/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 121,
+      "duration": 5.041667,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "c1e66ab1519601c26e580dd964d3d4b10e15b17cbc278040240036ab014de21f",
+      "placeholder.json": "466a48c6125c7d4c4326a788c6a775cf9f9898466fc32e9b9d09687121c873ac",
+      "thumb.webp": "f0318cdecc1340a3ff3bde761f2a4e477440ff1e60e19aa2d41704484f557031",
+      "preview.mp4": "5c870cd52da103d8080ab6f67092d85052ad1972721940d66fd32c1402c07a1c"
+    },
+    "warnings": [
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 0.512 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

@@ -1,0 +1,167 @@
+{
+  "name": "winter_lightbox_20261130_1441",
+  "createdAt": "2026-11-30T14:41:44+07:00",
+  "source": {
+    "file": "GettyImages-635803766.mp41.mp4",
+    "sha256": "76a11c0bda878f6779c707467e0c634ce423a04efe2284e82b00815d04e86347",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\GettyImages-635803766.mp41.mp4"
+  },
+  "titles": {
+    "en": "Winter Lightbox",
+    "am": "የክረምት ብርሃን ሳጥን",
+    "ar": "صندوق إضاءة شتوي",
+    "bg": "Зимна светеща кутия",
+    "bn": "শীতকালীন লাইটবক্স",
+    "ca": "Caixa de llum d'hivern",
+    "cs": "Zimní světelný box",
+    "da": "Vinter lysboks",
+    "de": "Winter Leuchtkasten",
+    "el": "Χειμερινό φωτεινό κουτί",
+    "es": "Caja de luz de invierno",
+    "fa": "جعبه نور زمستانی",
+    "fr": "Caisson lumineux d'hiver",
+    "hi": "शीतकालीन लाइटबॉक्स",
+    "hr": "Zimska svjetleća kutija",
+    "hu": "Téli fénydoboz",
+    "in": "Lightbox Musim Dingin",
+    "it": "Scatola luminosa invernale",
+    "iw": "קופסת אור חורפית",
+    "ja": "冬のライトボックス",
+    "ka": "ზამთრის ლაიტბოქსი",
+    "ko": "겨울 라이트박스",
+    "lt": "Žieminė šviesadėžė",
+    "mn": "Өвлийн гэрэлт самбар",
+    "mr": "हिवाळी लाइटबॉक्स",
+    "ms": "Kotak Lampu Musim Sejuk",
+    "nl": "Winter lichtbak",
+    "no": "Vinter lysboks",
+    "pl": "Zimowy kaseton",
+    "pt": "Caixa de luz de inverno",
+    "ro": "Casetă luminoasă de iarnă",
+    "ru": "Зимний лайтбокс",
+    "sk": "Zimný svetelný box",
+    "sl": "Zimska svetlobna tabla",
+    "sr": "Зимска свetлећа кутија",
+    "sv": "Vinter ljuslåda",
+    "sw": "Sanduku La Nuru La Baridi",
+    "ta": "குளிர்கால லைட்பாக்ஸ்",
+    "te": "శీతాకాలపు లైట్‌బాక్స్",
+    "th": "กล่องไฟฤดูหนาว",
+    "tr": "Kış Işıklı Panosu",
+    "uk": "Зимовий лайтбокс",
+    "vi": "Hộp đèn mùa đông",
+    "zh": "冬季灯箱"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:10:17+07:00",
+    "group": "A",
+    "frames": 337,
+    "fps": "30000/1001",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 214,
+    "posterRatio": {
+      "w": 2,
+      "h": 3
+    },
+    "posterRatioMeasured": 0.6428,
+    "posterSize": [
+      389,
+      583
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 0.1,
+      "okFrames": 337,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 60.0,
+        "sat": 255.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 582.7
+    },
+    "probe": {
+      "sha256": "76a11c0bda878f6779c707467e0c634ce423a04efe2284e82b00815d04e86347",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "30000/1001",
+      "avg_fps": "30000/1001",
+      "vfr": false,
+      "target_fps": "30000/1001",
+      "nb_frames": 337,
+      "duration": 11.244567,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 337,
+        "phase": 3,
+        "ratio": 0.803,
+        "share": 0.015,
+        "cycles": 67
+      }
+    },
+    "outputs": {
+      "video.mp4": "c072571600e2ba976f316d45cf96963739e1d259c4cd4b7c3ed5ffbe2d78ffa7",
+      "placeholder.json": "194e6e739d6927edb57c352bde295a842686150f2c68d82234bee46bb6ffe18f",
+      "thumb.webp": "3a6cec48fcfb9e321ab8666191c0f59f64b7a3eeecd9842382c6b7de19a0ee1f",
+      "preview.mp4": "a786ffee6ee2d9b3940de78039ce53f8ab3f97aa18de3e10b3dd27b959eeb39b"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

@@ -1,0 +1,171 @@
+{
+  "name": "night_lightbox_20261130_1430",
+  "createdAt": "2026-11-30T14:30:51+07:00",
+  "source": {
+    "file": "4.mp4",
+    "sha256": "78c4041010d7f9e3bb02a22e4fc4f17ca1147e73b13000fdea445d9997ccb88b",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\4.mp4"
+  },
+  "titles": {
+    "en": "Night Lightbox",
+    "am": "የሌሊት መብራት ሳጥን",
+    "ar": "صندوق إضاءة ليلي",
+    "bg": "Нощен лайтбокс",
+    "bn": "নাইট লাইটবক্স",
+    "ca": "Caixa de llum nocturna",
+    "cs": "Noční světelný box",
+    "da": "Natlyskasse",
+    "de": "Nacht-Leuchtkasten",
+    "el": "Φωτεινό Πλαίσιο Νύχτας",
+    "es": "Caja de luz nocturna",
+    "fa": "لایت‌باکس شبانه",
+    "fr": "Caisson lumineux de nuit",
+    "hi": "नाइट लाइटबॉक्स",
+    "hr": "Noćna svjetleća kutija",
+    "hu": "Éjszakai világítódoboz",
+    "in": "Kotak Lampu Malam",
+    "it": "Insegna luminosa notturna",
+    "iw": "קופסת תאורה לילית",
+    "ja": "ナイトライトボックス",
+    "ka": "ღამის ლაითბოქსი",
+    "ko": "나이트 라이트박스",
+    "lt": "Naktinė šviesdėžė",
+    "mn": "Шөнийн гэрэлт самбар",
+    "mr": "नाईट लाईटबॉक्स",
+    "ms": "Kotak Lampu Malam",
+    "nl": "Nachtlichtbak",
+    "no": "Nattlyskasse",
+    "pl": "Kaseton świetlny nocą",
+    "pt": "Caixa de luz noturna",
+    "ro": "Casetă luminoasă de noapte",
+    "ru": "Ночной лайтбокс",
+    "sk": "Nočný svetelný box",
+    "sl": "Nočna svetlobna tablica",
+    "sr": "Ноћна светлећа кутија",
+    "sv": "Nattlig ljuslåda",
+    "sw": "Kijisanduku cha mwanga cha usiku",
+    "ta": "நைட் லைட்பாக்ஸ்",
+    "te": "నైట్ లైట్‌బాక్స్",
+    "th": "กล่องไฟยามค่ำคืน",
+    "tr": "Gece Işıklı Pano",
+    "uk": "Нічний лайтбокс",
+    "vi": "Hộp đèn ban đêm",
+    "zh": "夜间灯箱"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:01:09+07:00",
+    "group": "A",
+    "frames": 273,
+    "fps": "30/1",
+    "size": [
+      720,
+      1280
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 143,
+    "posterRatio": {
+      "w": 0.5,
+      "h": 1
+    },
+    "posterRatioMeasured": 0.4983,
+    "posterSize": [
+      382,
+      764
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 0.3,
+      "okFrames": 273,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 254.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 763.9
+    },
+    "probe": {
+      "sha256": "78c4041010d7f9e3bb02a22e4fc4f17ca1147e73b13000fdea445d9997ccb88b",
+      "width": 720,
+      "height": 1280,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "30/1",
+      "nb_frames": 273,
+      "duration": 9.1,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 273,
+        "phase": 4,
+        "ratio": 0.531,
+        "share": 0.118,
+        "cycles": 17
+      }
+    },
+    "outputs": {
+      "video.mp4": "088c0057454f782352fb2255efd1bdbddfd153f819c95dd261f3cfa1301e59a7",
+      "placeholder.json": "724e6099d5801d1177aa6d16ebd2428018f9bd7d52a7aa5c1dbb4c8ea0fb6517",
+      "thumb.webp": "8895638c1b461de5e6558c5a5ff6545f1571c5564fe98ca61c4ca574c60ac065",
+      "preview.mp4": "01db389f1d0f05ef83d109d77a5ef9ebaf6153e609857d2d75bd0013024ea7d0"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 0.498 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

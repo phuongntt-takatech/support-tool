@@ -1,0 +1,164 @@
+{
+  "name": "office_screen_20261130_1442",
+  "createdAt": "2026-11-30T14:42:30+07:00",
+  "source": {
+    "file": "GettyImages-884826562.mp4",
+    "sha256": "132eb56f7c38c61a82fe4b020092fbeb897b045716be856631deab65490daea8",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\GettyImages-884826562.mp4"
+  },
+  "titles": {
+    "en": "Office Screen",
+    "am": "የቢሮ ማያ ገጽ",
+    "ar": "شاشة المكتب",
+    "bg": "Офис екран",
+    "bn": "অফিস স্ক্রিন",
+    "ca": "Pantalla d'oficina",
+    "cs": "Kancelářská obrazovka",
+    "da": "Kontorskærm",
+    "de": "Büro-Bildschirm",
+    "el": "Οθόνη γραφείου",
+    "es": "Pantalla de oficina",
+    "fa": "صفحه نمایش اداری",
+    "fr": "Écran de bureau",
+    "hi": "ऑफिस स्क्रीन",
+    "hr": "Uredski ekran",
+    "hu": "Irodai képernyő",
+    "in": "Layar kantor",
+    "it": "Schermo da ufficio",
+    "iw": "מסך משרדי",
+    "ja": "オフィスの画面",
+    "ka": "საოფისე ეკრანი",
+    "ko": "사무실 화면",
+    "lt": "Biuro ekranas",
+    "mn": "Оффисын дэлгэц",
+    "mr": "ऑफिस स्क्रीन",
+    "ms": "Skrin pejabat",
+    "nl": "Kantoorscherm",
+    "no": "Kontorskjerm",
+    "pl": "Ekran biurowy",
+    "pt": "Ecrã de escritório",
+    "ro": "Ecran de birou",
+    "ru": "Офисный экран",
+    "sk": "Kancelárska obrazovka",
+    "sl": "Pisarniški zaslon",
+    "sr": "Канцеларијски екран",
+    "sv": "Kontorsskärm",
+    "sw": "Skrini ya Ofisi",
+    "ta": "அலுவலகத் திரை",
+    "te": "ఆఫీస్ స్క్రీన్",
+    "th": "หน้าจอสำนักงาน",
+    "tr": "Ofis Ekranı",
+    "uk": "Офісний екран",
+    "vi": "Màn hình văn phòng",
+    "zh": "办公屏幕"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:11:14+07:00",
+    "group": "B",
+    "frames": 332,
+    "fps": "25/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 82,
+    "posterRatio": {
+      "w": 0.48,
+      "h": 1
+    },
+    "posterRatioMeasured": 0.4829,
+    "posterSize": [
+      290,
+      604
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 121.93,
+      "okFrames": 332,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 60.0,
+        "sat": 255.0,
+        "val": 183.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 603.7
+    },
+    "probe": {
+      "sha256": "132eb56f7c38c61a82fe4b020092fbeb897b045716be856631deab65490daea8",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "25/1",
+      "avg_fps": "25/1",
+      "vfr": false,
+      "target_fps": "25/1",
+      "nb_frames": 332,
+      "duration": 13.28,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "bt709",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "c555c97844fdb62521808aeb29665cb293b601d828dfe84055397aedc6c9c12d",
+      "placeholder.json": "518011f45113cdfb318ffb38ce17b6e67e134adae2b1d19c4ae457b1af7861f5",
+      "thumb.webp": "88980ce258b891ecefde9300ebc427d8722446e1c9e4462adba6176922dd9b53",
+      "preview.mp4": "bf5a5c78fec1fa5c5c267995696ffac429143174ad5d9cecb132e621bc8af496"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 0.483 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

@@ -1,0 +1,167 @@
+{
+  "name": "street_lightbox_20261130_1440",
+  "createdAt": "2026-11-30T14:40:03+07:00",
+  "source": {
+    "file": "GettyImages-1347363583.mp421.mp4",
+    "sha256": "1ca87e5d19c56a27590dc293a1dc8521d5df3b2476f9d417d7f4b9baf1237d2e",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\GettyImages-1347363583.mp421.mp4"
+  },
+  "titles": {
+    "en": "Street Lightbox",
+    "am": "የጎዳና ላይ ብርሃን ሳጥን",
+    "ar": "صندوق إضاءة الشارع",
+    "bg": "Уличен светодиоден панел",
+    "bn": "রাস্তার লাইটবক্স",
+    "ca": "Llutó de carrer",
+    "cs": "Uliční světelný panel",
+    "da": "Gade lightboks",
+    "de": "Straßen-Leuchtkasten",
+    "el": "Φωτεινή επιγραφή δρόμου",
+    "es": "Caja de luz callejera",
+    "fa": "تابلو نورانی خیابان",
+    "fr": "Caisson lumineux de rue",
+    "hi": "सड़क का लाइटबॉक्स",
+    "hr": "Ulična svjetleća reklama",
+    "hu": "Utcai világító doboz",
+    "in": "Kotak Lampu Jalan",
+    "it": "Cassetta luminosa da strada",
+    "iw": "ארגז תאורה רחוב",
+    "ja": "街路のライトボックス",
+    "ka": "ქუჩის სანათი ბანერი",
+    "ko": "거리 라이트박스",
+    "lt": "Gatvės švieslentė",
+    "mn": "Гудамжны гэрэлтүүлэгч самбар",
+    "mr": "रस्त्यावरील लाईटबॉक्स",
+    "ms": "Kotak Lampu Jalan",
+    "nl": "Straat lichtbak",
+    "no": "Gate lysboks",
+    "pl": "Uliczny kaseton świetlny",
+    "pt": "Caixa de luz de rua",
+    "ro": "Casetă luminoasă stradală",
+    "ru": "Уличный лайтбокс",
+    "sk": "Uličný svetelný panel",
+    "sl": "Ulična svetlobna tabla",
+    "sr": "Улична светлећа реклама",
+    "sv": "Gatu ljuslåda",
+    "sw": "Sanduku la Nuru la Mtaani",
+    "ta": "வீதி விளக்குப்பெட்டி",
+    "te": "వీధి లైట్ బాక్స్",
+    "th": "ป้ายไฟถนน",
+    "tr": "Sokak Işıklı Panosu",
+    "uk": "Вуличний лайтбокс",
+    "vi": "Hộp đèn đường phố",
+    "zh": "街道灯箱"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:08:56+07:00",
+    "group": "A",
+    "frames": 337,
+    "fps": "30000/1001",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 180,
+    "posterRatio": {
+      "w": 2,
+      "h": 3
+    },
+    "posterRatioMeasured": 0.6562,
+    "posterSize": [
+      247,
+      370
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 0.05,
+      "okFrames": 337,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 59.0,
+        "sat": 255.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 369.2
+    },
+    "probe": {
+      "sha256": "1ca87e5d19c56a27590dc293a1dc8521d5df3b2476f9d417d7f4b9baf1237d2e",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "30000/1001",
+      "avg_fps": "30000/1001",
+      "vfr": false,
+      "target_fps": "30000/1001",
+      "nb_frames": 337,
+      "duration": 11.244567,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 337,
+        "phase": 4,
+        "ratio": 0.94,
+        "share": 0.0,
+        "cycles": 39
+      }
+    },
+    "outputs": {
+      "video.mp4": "6af67d4dfa2c0a5dc0bb670c41fe086c1706f3fe6ba0a337f0040ada236a3f9d",
+      "placeholder.json": "429f4f54ebf291f826628994850cece934aaf6b7e231169ff4b2f2ed4f6373f1",
+      "thumb.webp": "7b1bada3fca2040083696c27d92c43d5e7226fc1c28c8c924754b2b994227601",
+      "preview.mp4": "eb10b2a0cba9330a7ecee97e18d4971cfbf180b31ebd0aa7dae6a5315618337c"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

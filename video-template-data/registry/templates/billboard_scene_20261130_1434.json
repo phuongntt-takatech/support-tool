@@ -1,0 +1,121 @@
+{
+  "name": "billboard_scene_20261130_1434",
+  "createdAt": "2026-11-30T14:34:36+07:00",
+  "source": {
+    "file": "990981_Green_Billboard_1280x720_1.mp41.mp4",
+    "sha256": "abc9d70de29fad81cb02b489cd18ab83b87e5e4b93a1331c1e83b74bb3b5633f",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\990981_Green_Billboard_1280x720_1.mp41.mp4"
+  },
+  "titles": {
+    "en": "Billboard Scene"
+  },
+  "titlesSource": "fallback",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:03:36+07:00",
+    "group": "A",
+    "frames": 268,
+    "fps": "25/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 184,
+    "posterRatio": {
+      "w": 2.13,
+      "h": 1
+    },
+    "posterRatioMeasured": 2.1298,
+    "posterSize": [
+      584,
+      274
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 0.31,
+      "okFrames": 268,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 59.0,
+        "sat": 245.0,
+        "val": 156.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 583.4
+    },
+    "probe": {
+      "sha256": "abc9d70de29fad81cb02b489cd18ab83b87e5e4b93a1331c1e83b74bb3b5633f",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "25/1",
+      "avg_fps": "25/1",
+      "vfr": false,
+      "target_fps": "25/1",
+      "nb_frames": 268,
+      "duration": 10.72,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "27c52d3223eeb347900c4ed207722c416a6eaefaa4e7c619114c83890426a029",
+      "placeholder.json": "5b363f52c804a6c4904ff95935e72b5c06edea141c46500a39c7f6cb6ac66308",
+      "thumb.webp": "865881b2cd68addeb816ba005c8373b8efe6e32e7a2c47dfb384537159d0ba41",
+      "preview.mp4": "f99eeb017b2b9c9fe364e2c6fb341776996e75e2ea39b27ab2b542e57c7a9c08"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 2.130 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

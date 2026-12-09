@@ -1,0 +1,165 @@
+{
+  "name": "mall_display_20261130_1425",
+  "createdAt": "2026-11-30T14:25:50+07:00",
+  "source": {
+    "file": "0_Vertical_Video_Kiosk_720x1280.mp4",
+    "sha256": "5e560be6bfdc397e159719730453863c2533a333f7f5c7c3c6f529b60158df68",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Vertical_Video_Kiosk_720x1280.mp4"
+  },
+  "titles": {
+    "en": "Mall Display",
+    "am": "የገበያ ማዕከል ማሳያ",
+    "ar": "شاشة المجمع التجاري",
+    "bg": "Дисплей в мол",
+    "bn": "মল ডিসপ্লে",
+    "ca": "Pantalla de centre comercial",
+    "cs": "Displej v obchodním centru",
+    "da": "Centerdisplay",
+    "de": "Einkaufszentrum Display",
+    "el": "Οθόνη Εμπορικού Κέντρου",
+    "es": "Pantalla de centro comercial",
+    "fa": "نمایشگر مرکز خرید",
+    "fr": "Écran de centre commercial",
+    "hi": "मॉल डिस्प्ले",
+    "hr": "Zaslon u trgovačkom centru",
+    "hu": "Bevásárlóközpont kijelző",
+    "in": "Tampilan Mall",
+    "it": "Display centro commerciale",
+    "iw": "צג בקניון",
+    "ja": "モールディスプレイ",
+    "ka": "სავაჭრო ცენტრის ეკრანი",
+    "ko": "쇼핑몰 디스플레이",
+    "lt": "Prekybos centro ekranas",
+    "mn": "Дэлгүүрийн дэлгэц",
+    "mr": "मॉल डिस्प्ले",
+    "ms": "Paparan Pusat Beli Belah",
+    "nl": "Winkelcentrumdisplay",
+    "no": "Senterdisplay",
+    "pl": "Wyświetlacz w centrum handlowym",
+    "pt": "Ecrã de centro comercial",
+    "ro": "Afișaj din centrul comercial",
+    "ru": "Дисплей в торговом центре",
+    "sk": "Displej v nákupnom centre",
+    "sl": "Zaslon v nakupovalnem središču",
+    "sr": "Дисплеј у тржном центру",
+    "sv": "Galleriaskärm",
+    "sw": "Skrini ya Jumba la Biashara",
+    "ta": "மால் டிஸ்ப்ளே",
+    "te": "మాల్ డిస్ప్లే",
+    "th": "จอแสดงผลในห้าง",
+    "tr": "Alışveriş Merkezi Ekranı",
+    "uk": "Дисплей у торговому центрі",
+    "vi": "Màn hình trung tâm thương mại",
+    "zh": "商场展示屏"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:58:19+07:00",
+    "group": "B",
+    "frames": 121,
+    "fps": "24/1",
+    "size": [
+      720,
+      1280
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      0.0
+    ],
+    "despill": false,
+    "previewFrame": 98,
+    "posterRatio": {
+      "w": 0.51,
+      "h": 1
+    },
+    "posterRatioMeasured": 0.5099,
+    "posterSize": [
+      378,
+      741
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 57.92,
+      "okFrames": 121,
+      "blurSamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keyColor": {
+        "kind": "white",
+        "hue": 0.0,
+        "sat": 0.0,
+        "val": 250.0,
+        "lab": [
+          251.0,
+          128.0,
+          128.0
+        ]
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 740.3
+    },
+    "probe": {
+      "sha256": "5e560be6bfdc397e159719730453863c2533a333f7f5c7c3c6f529b60158df68",
+      "width": 720,
+      "height": 1280,
+      "rotation": 0,
+      "r_fps": "24/1",
+      "avg_fps": "24/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 121,
+      "duration": 5.041667,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "f9dcd4a68d679c30a2f1af7107f46852ca7c18d3ae0cb06c46d718059a00b39b",
+      "placeholder.json": "42d4d90bccbf569b324113c2de659a7eff83d593bf5a4e9c2afe4326b3d714dc",
+      "thumb.webp": "eae6dd59c8320632ad0fe652bee8260701f18838eb41b02b228329beb2a31362",
+      "preview.mp4": "ce63e1ac4c6163b9317378d1f02e2ec2f8ecce1ed978721a88f3522edc8b2928"
+    },
+    "warnings": [
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 0.510 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

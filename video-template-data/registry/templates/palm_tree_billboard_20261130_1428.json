@@ -1,0 +1,171 @@
+{
+  "name": "palm_tree_billboard_20261130_1428",
+  "createdAt": "2026-11-30T14:28:00+07:00",
+  "source": {
+    "file": "0_Watching_City_720x1280.mp4",
+    "sha256": "c0028aa37d8ef8ef46998dbc20d7017fda0c1d7094fb615bb454d8e563b5d009",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Watching_City_720x1280.mp4"
+  },
+  "titles": {
+    "en": "Palm Tree Billboard",
+    "am": "የዘንባባ ዛፍ ማስታወቂያ ሰሌዳ",
+    "ar": "لوحة إعلانات النخيل",
+    "bg": "Билборд с палми",
+    "bn": "পাম গাছের বিলবোর্ড",
+    "ca": "Valla publicitària de palmeres",
+    "cs": "Billboard s palmami",
+    "da": "Palme billboard",
+    "de": "Palmen-Billboard",
+    "el": "Πινακίδα με φοίνικες",
+    "es": "Valla publicitaria de palmeras",
+    "fa": "بیلبورد درخت نخل",
+    "fr": "Panneau d'affichage palmiers",
+    "hi": "ताड़ के पेड़ का बिलबोर्ड",
+    "hr": "Bilbord s palmama",
+    "hu": "Pálmafás óriásplakát",
+    "in": "Baliho Pohon Palem",
+    "it": "Cartellone con palme",
+    "iw": "שלט חוצות דקלים",
+    "ja": "ヤシの木の看板",
+    "ka": "პალმის ხის ბილბორდი",
+    "ko": "야자수 빌보드",
+    "lt": "Palmių reklaminis stendas",
+    "mn": "Пальм модны самбар",
+    "mr": "पामच्या झाडाचे बिलबोर्ड",
+    "ms": "Baliho Pokok Palma",
+    "nl": "Palmboom billboard",
+    "no": "Palme billboard",
+    "pl": "Billboard z palmami",
+    "pt": "Outdoor com Palmeiras",
+    "ro": "Panou publicitar cu palmieri",
+    "ru": "Билборд с пальмами",
+    "sk": "Billboard s palmami",
+    "sl": "Plakatni pano s palmami",
+    "sr": "Билборд са палмама",
+    "sv": "Palmbillboard",
+    "sw": "Bango la Mti wa Tende",
+    "ta": "பனை மர விளம்பரப்பலகை",
+    "te": "కొబ్బరి చెట్ల బిల్ బోర్డు",
+    "th": "ป้ายบิลบอร์ดต้นปาล์ม",
+    "tr": "Palmiyeli Billboard",
+    "uk": "Білборд з пальмами",
+    "vi": "Biển quảng cáo cây dừa",
+    "zh": "椰树广告牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:59:00+07:00",
+    "group": "A",
+    "frames": 348,
+    "fps": "30/1",
+    "size": [
+      720,
+      1280
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      0.0
+    ],
+    "despill": false,
+    "previewFrame": 198,
+    "posterRatio": {
+      "w": 2.03,
+      "h": 1
+    },
+    "posterRatioMeasured": 2.0301,
+    "posterSize": [
+      609,
+      300
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 0.2,
+      "okFrames": 348,
+      "blurSamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 65.0,
+        "sat": 255.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 608.8
+    },
+    "probe": {
+      "sha256": "c0028aa37d8ef8ef46998dbc20d7017fda0c1d7094fb615bb454d8e563b5d009",
+      "width": 720,
+      "height": 1280,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "30/1",
+      "nb_frames": 348,
+      "duration": 11.6,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 348,
+        "phase": 4,
+        "ratio": 0.84,
+        "share": 0.0,
+        "cycles": 69
+      }
+    },
+    "outputs": {
+      "video.mp4": "c8d5288bed791b193b24fdc89b85e1fa3af1f3557113ad8d8f8b2cdc20fb4317",
+      "placeholder.json": "32afabf725f0d6adefd7694450876414a787642a902f4475cf50031ce995f7bd",
+      "thumb.webp": "111822dcc77a516cdefc7c959c503335fab89ca28a7a1d21b666d42a09f2c7f8",
+      "preview.mp4": "be6c2753e4491b45500b9fbf279590acf338ea579fe7f3f80662fa96d13d49f1"
+    },
+    "warnings": [
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 2.030 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      },
+      {
+        "code": "preview_size",
+        "message": "preview.mp4 nặng 0.69 MB (> 0.6 MB)"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

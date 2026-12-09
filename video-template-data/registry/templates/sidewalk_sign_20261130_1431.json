@@ -1,0 +1,156 @@
+{
+  "name": "sidewalk_sign_20261130_1431",
+  "createdAt": "2026-11-30T14:31:55+07:00",
+  "source": {
+    "file": "5365057_Coll_wavebreak_City_1280x720.mp4",
+    "sha256": "ad9c822cf2625c931629b19b9cd84c5bf1914632d621d8a6c1fcc95f9f80c80b",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\5365057_Coll_wavebreak_City_1280x720.mp4"
+  },
+  "titles": {
+    "en": "Sidewalk Sign",
+    "am": "የእግር መንገድ ምልክት",
+    "ar": "لافتة رصيف",
+    "bg": "Тротоарна табела",
+    "bn": "ফুটপাথ সাইন",
+    "ca": "Senyal de vorera",
+    "cs": "Chodníková tabule",
+    "da": "Fortovsskilt",
+    "de": "Gehwegaufsteller",
+    "el": "Πινακίδα Πεζοδρομίου",
+    "es": "Cartel de acera",
+    "fa": "تابلوی پیاده‌رو",
+    "fr": "Panneau de trottoir",
+    "hi": "फुटपाथ का बोर्ड",
+    "hr": "Natpis na trotoaru",
+    "hu": "Megállító tábla",
+    "in": "Papan Trotoar",
+    "it": "Cartello da marciapiede",
+    "iw": "שלט מדרכה",
+    "ja": "歩道看板",
+    "ka": "ტროტუარის აბრა",
+    "ko": "입간판",
+    "lt": "Šaligatvio iškaba",
+    "mn": "Явган хүний замын тэмдэг",
+    "mr": "फूटपाथ साइन",
+    "ms": "Papan Tanda Kaki Lima",
+    "nl": "Stoepbord",
+    "no": "Fortovsskilt",
+    "pl": "Tablica na chodniku",
+    "pt": "Placa de passeio",
+    "ro": "Panou de trotuar",
+    "ru": "Уличный штендер",
+    "sk": "Chodníková tabuľa",
+    "sl": "Tabla na pločniku",
+    "sr": "Табла на тротоару",
+    "sv": "Gatupratare",
+    "sw": "Bango la Njia ya Miguu",
+    "ta": "நடைபாதை பலகை",
+    "te": "పేవ్‌మెంట్ బోర్డు",
+    "th": "ป้ายริมทางเดิน",
+    "tr": "Kaldırım Tabelası",
+    "uk": "Табличка на тротуарі",
+    "vi": "Biển quảng cáo lề đường",
+    "zh": "人行道立牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:01:58+07:00",
+    "group": "A",
+    "frames": 220,
+    "fps": "24/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      0.0
+    ],
+    "despill": false,
+    "previewFrame": 69,
+    "posterRatio": {
+      "w": 3,
+      "h": 2
+    },
+    "posterRatioMeasured": 1.5455,
+    "posterSize": [
+      603,
+      402
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 0.04,
+      "okFrames": 220,
+      "blurSamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 60.0,
+        "sat": 255.0,
+        "val": 214.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 602.7
+    },
+    "probe": {
+      "sha256": "ad9c822cf2625c931629b19b9cd84c5bf1914632d621d8a6c1fcc95f9f80c80b",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "24/1",
+      "avg_fps": "24/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 220,
+      "duration": 9.166667,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "f99d91ddd0be5bfc0dc7d67886bc46a1604b0d4e428e198694dc8499b92ccf1c",
+      "placeholder.json": "914ace5d7e33f1ac016f7fcf0053ea5e0e25d474fc0883c1a590fc4759b6c22d",
+      "thumb.webp": "6f022a99f35de1367eab666b3c7898c5f7f3d7bf27157d8b1d3bf97a6cb7b8e9",
+      "preview.mp4": "96ea5a02b41ce2671324e34b5cc2938eb52673c88428f6d8289c21d9217abd4f"
+    },
+    "warnings": [
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

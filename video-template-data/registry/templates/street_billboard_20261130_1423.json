@@ -1,0 +1,170 @@
+{
+  "name": "street_billboard_20261130_1423",
+  "createdAt": "2026-11-30T14:23:53+07:00",
+  "source": {
+    "file": "0_Setting_Display_1280x720.mp4",
+    "sha256": "5616f7a14b78974ebae1a47a1530ae27b489dc922240af01733eeca1052ace95",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Setting_Display_1280x720.mp4"
+  },
+  "titles": {
+    "en": "Street Billboard",
+    "am": "የጎዳና ቢልቦርድ",
+    "ar": "لوحة إعلانات الشارع",
+    "bg": "Уличен билборд",
+    "bn": "রাস্তার বিলবোর্ড",
+    "ca": "Valla de carrer",
+    "cs": "Pouliční billboard",
+    "da": "Gadebillboard",
+    "de": "Straßenbillboard",
+    "el": "Πινακίδα δρόμου",
+    "es": "Valla de calle",
+    "fa": "بیلبورد خیابانی",
+    "fr": "Panneau de rue",
+    "hi": "स्ट्रीट बिलबोर्ड",
+    "hr": "Ulični billboard",
+    "hu": "Utcai óriásplakát",
+    "in": "Baliho Jalan",
+    "it": "Cartellone stradale",
+    "iw": "שלט חוצות ברחוב",
+    "ja": "街頭看板",
+    "ka": "ქუჩის ბილბორდი",
+    "ko": "거리 빌보드",
+    "lt": "Gatvės reklaminis stendas",
+    "mn": "Гудамжны билборд",
+    "mr": "रस्त्यावरील बिलबोर्ड",
+    "ms": "Papan Iklan Jalan",
+    "nl": "Straatbillboard",
+    "no": "Gatebillboard",
+    "pl": "Billboard uliczny",
+    "pt": "Painel de rua",
+    "ro": "Panou stradal",
+    "ru": "Уличный билборд",
+    "sk": "Pouličný billboard",
+    "sl": "Ulični billboard",
+    "sr": "Улични билборд",
+    "sv": "Gatubillboard",
+    "sw": "Bango la Barabarani",
+    "ta": "தெரு விளம்பரப் பலகை",
+    "te": "స్ట్రీట్ బిల్బోర్డ్",
+    "th": "บิลบอร์ดริมถนน",
+    "tr": "Sokak Billboardu",
+    "uk": "Вуличний білборд",
+    "vi": "Bảng quảng cáo đường phố",
+    "zh": "街头广告牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:57:55+07:00",
+    "group": "B",
+    "frames": 239,
+    "fps": "24/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      2.0
+    ],
+    "despill": true,
+    "previewFrame": 35,
+    "posterRatio": {
+      "w": 2.01,
+      "h": 1
+    },
+    "posterRatioMeasured": 2.0113,
+    "posterSize": [
+      1036,
+      515
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 207.34,
+      "okFrames": 239,
+      "blurSamples": [
+        2.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 254.0,
+        "val": 250.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 1035.2
+    },
+    "probe": {
+      "sha256": "5616f7a14b78974ebae1a47a1530ae27b489dc922240af01733eeca1052ace95",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 300,
+      "duration": 10.0,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": true,
+      "pulldown": {
+        "detected": true,
+        "frames": 300,
+        "phase": 1,
+        "ratio": 0.009,
+        "share": 1.0,
+        "cycles": 59
+      }
+    },
+    "outputs": {
+      "video.mp4": "86d3e634488958dbecd406f5e69278fba3619993f11119378b7675497febd6e4",
+      "placeholder.json": "6111af8e29168047022e5c0da613a2c576f36844735baa36f73a96d7b9ad3a83",
+      "thumb.webp": "2ec3cb607f4e6027a00a775e3f34a906c0acabb2c70c0c1591334ab20dbc8045",
+      "preview.mp4": "9760f8ab2bbbb136ded0c21706e471f06abcd4503f63e982bb1aa69d8e5d3b32"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 2 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 2.011 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

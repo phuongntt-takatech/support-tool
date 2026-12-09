@@ -1,0 +1,186 @@
+{
+  "name": "airport_lightbox_20261130_1438",
+  "createdAt": "2026-11-30T14:38:00+07:00",
+  "source": {
+    "file": "GettyImages-1299377910.mp41.mp4",
+    "sha256": "7680ad811bd9e8a2f9ea37a6dd1b7393f79aa0204938405a50a8e071bd5874bf",
+    "lastPath": "input\\GettyImages-1299377910.mp41.mp4"
+  },
+  "titles": {
+    "en": "Airport Lightbox",
+    "am": "የአውሮፕላን ማረፊያ የብርሃን ሳጥን",
+    "ar": "صندوق إضاءة المطار",
+    "bg": "Летищно осветлено табло",
+    "bn": "এয়ারপোর্ট লাইটবক্স",
+    "ca": "Caixa de llum d'aeroport",
+    "cs": "Letištní světelný panel",
+    "da": "Lufthavn lyskasse",
+    "de": "Flughafen-Leuchtkasten",
+    "el": "Φωτεινή επιγραφή αεροδρομίου",
+    "es": "Caja de luz de aeropuerto",
+    "fa": "لایت باکس فرودگاه",
+    "fr": "Caisson lumineux d'aéroport",
+    "hi": "हवाई अड्डा लाइटबॉक्स",
+    "hr": "Aerodromski svjetleći pano",
+    "hu": "Repülőtéri fénydoboz",
+    "in": "Kotak Cahaya Bandara",
+    "it": "Cassetta luminosa dell'aeroporto",
+    "iw": "שלט מואר בשדה תעופה",
+    "ja": "空港のライトボックス",
+    "ka": "აეროპორტის განათებული ყუთი",
+    "ko": "공항 라이트박스",
+    "lt": "Oro uosto švieslentė",
+    "mn": "Нисэх онгоцны буудлын гэрэлт самбар",
+    "mr": "विमानतळ लाइटबॉक्स",
+    "ms": "Kotak Cahaya Lapangan Terbang",
+    "nl": "Luchthaven lichtbak",
+    "no": "Flyplass lyskasse",
+    "pl": "Lotniskowy kaseton świetlny",
+    "pt": "Caixa de luz de aeroporto",
+    "ro": "Casetă luminoasă de aeroport",
+    "ru": "Аэропортовый световой короба",
+    "sk": "Letiskový svetelný box",
+    "sl": "Letališki svetlobni pano",
+    "sr": "Аеродромски светлећи пано",
+    "sv": "Flygplats ljuslåda",
+    "sw": "Sanduku la Mwanga la Uwanja wa Ndege",
+    "ta": "விமான நிலைய லைட்பாக்ஸ்",
+    "te": "విమానాశ్రయం లైట్‌బాక్స్",
+    "th": "ป้ายไฟสนามบิน",
+    "tr": "Havaalanı Işıklı Panosu",
+    "uk": "Аеропортовий світловий короб",
+    "vi": "Hộp đèn sân bay",
+    "zh": "机场灯箱"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:16:02+07:00",
+    "group": "B",
+    "frames": 251,
+    "fps": "25/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 184,
+    "posterRatio": {
+      "w": 1.96,
+      "h": 1
+    },
+    "posterRatioMeasured": 1.9564,
+    "posterSize": [
+      981,
+      501
+    ],
+    "interpolatedFrames": [
+      0
+    ],
+    "stats": {
+      "maxCornerDevPx": 132.28,
+      "okFrames": 250,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 64.0,
+        "sat": 255.0,
+        "val": 254.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 980.6
+    },
+    "probe": {
+      "sha256": "7680ad811bd9e8a2f9ea37a6dd1b7393f79aa0204938405a50a8e071bd5874bf",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "25/1",
+      "avg_fps": "25/1",
+      "vfr": false,
+      "target_fps": "25/1",
+      "nb_frames": 251,
+      "duration": 10.04,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "fbdbd0593c1b94acc4ce40f7c7d59e71659b7e77df34c38ca99ccc74a59a58ad",
+      "placeholder.json": "f02760f1b9cb9b9590f5906ade1395cef2f6322cf1abc9c037b3550f6fc16372",
+      "thumb.webp": "1e9038945aab6d7c5ab0d4d59ed35a836e3268f69c00037edc2395c577b741e7",
+      "preview.mp4": "c1fd48414113159238ce62e8273b99b34c20aaecc34e3da224f1f709ce593485"
+    },
+    "warnings": [
+      {
+        "code": "no_green",
+        "message": "1 frame không thấy vùng khung",
+        "frames": [
+          0
+        ]
+      },
+      {
+        "code": "scene_cut",
+        "message": "Nghi chuyển cảnh ở 1 frame",
+        "frames": [
+          1
+        ]
+      },
+      {
+        "code": "needs_pick",
+        "message": "Dò thất bại frame 0–0: nên chọn tay (lệnh pick)",
+        "frames": [
+          0
+        ]
+      },
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 1.956 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

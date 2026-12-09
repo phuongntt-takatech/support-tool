@@ -1,0 +1,171 @@
+{
+  "name": "gallery_frame_20261130_1429",
+  "createdAt": "2026-11-30T14:29:30+07:00",
+  "source": {
+    "file": "2.mp4",
+    "sha256": "cee360ba45b1a827920ff012ecc4716d0a8d71240e5e0474185133f02b0abe25",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\2.mp4"
+  },
+  "titles": {
+    "en": "Gallery Frame",
+    "am": "የጋለሪ ፍሬም",
+    "ar": "إطار المعرض",
+    "bg": "Рамка в галерия",
+    "bn": "গ্যালারি ফ্রেম",
+    "ca": "Marc de galeria",
+    "cs": "Rám v galerii",
+    "da": "Galleriramme",
+    "de": "Galerierahmen",
+    "el": "Κορνίζα Γκαλερί",
+    "es": "Marco de galería",
+    "fa": "قاب گالری",
+    "fr": "Cadre de galerie",
+    "hi": "गैलरी फ्रेम",
+    "hr": "Okvir u galeriji",
+    "hu": "Galériakeret",
+    "in": "Bingkai Galeri",
+    "it": "Cornice da galleria",
+    "iw": "מסגרת גלריה",
+    "ja": "ギャラリーフレーム",
+    "ka": "გალერეის ჩარჩო",
+    "ko": "갤러리 액자",
+    "lt": "Galerijos rėmelis",
+    "mn": "Галерейн хүрээ",
+    "mr": "गॅलरी फ्रेम",
+    "ms": "Bingkai Galeri",
+    "nl": "Galerijlijst",
+    "no": "Galleriramme",
+    "pl": "Rama w galerii",
+    "pt": "Moldura de Galeria",
+    "ro": "Ramă de galerie",
+    "ru": "Рамка в галерее",
+    "sk": "Rám v galérii",
+    "sl": "Okvir v galeriji",
+    "sr": "Оквир у галерији",
+    "sv": "Galleriram",
+    "sw": "Fremu ya Galari",
+    "ta": "கேலரி ஃபிரேம்",
+    "te": "గ్యాలరీ ఫ్రేమ్",
+    "th": "กรอบรูปแกลเลอรี",
+    "tr": "Galeri Çerçevesi",
+    "uk": "Рамка в галереї",
+    "vi": "Khung ảnh triển lãm",
+    "zh": "画廊画框"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T11:00:05+07:00",
+    "group": "B",
+    "frames": 274,
+    "fps": "30/1",
+    "size": [
+      720,
+      1280
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      1.0,
+      2.0
+    ],
+    "despill": true,
+    "previewFrame": 33,
+    "posterRatio": {
+      "w": 0.6,
+      "h": 1
+    },
+    "posterRatioMeasured": 0.6005,
+    "posterSize": [
+      526,
+      877
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 64.78,
+      "okFrames": 274,
+      "blurSamples": [
+        1.0,
+        2.0,
+        2.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        2.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 55.0,
+        "sat": 198.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 876.1
+    },
+    "probe": {
+      "sha256": "cee360ba45b1a827920ff012ecc4716d0a8d71240e5e0474185133f02b0abe25",
+      "width": 720,
+      "height": 1280,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "30/1",
+      "nb_frames": 274,
+      "duration": 9.133333,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "aac",
+      "decimate": false,
+      "pulldown": {
+        "detected": false,
+        "frames": 274,
+        "phase": 3,
+        "ratio": 0.973,
+        "share": 0.0,
+        "cycles": 54
+      }
+    },
+    "outputs": {
+      "video.mp4": "fb9e52af7e59b3345f260a7f08fb896fe1f10b7a63ddc37123c35df80a584a42",
+      "placeholder.json": "ddeb11d4c767b25418e3ae033aa3f0ad9c28d78531446cf99aeaee32a8ca661c",
+      "thumb.webp": "8aa565996b570c9e1778474d4dba06f6eabb49c96c855778fe8e357af1583d7b",
+      "preview.mp4": "4d35f88a2e46925032472504f129ead50f8493b5136026b12918f482f84968a8"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 2 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 0.601 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

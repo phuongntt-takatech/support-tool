@@ -1,0 +1,465 @@
+[
+  {
+    "importedAt": "2026-12-09T09:41:22",
+    "stamp": "20261209_094122",
+    "categories": [
+      {
+        "name": "christmas",
+        "folder": "36 christmas",
+        "isNew": false,
+        "inputFolder": "Christmas",
+        "lostFree": [
+          "36 christmas/christmas_0.webp",
+          "36 christmas/christmas_1.webp",
+          "36 christmas/christmas_2.webp",
+          "36 christmas/christmas_3.webp",
+          "36 christmas/christmas_4.webp",
+          "36 christmas/christmas_5.webp"
+        ],
+        "files": [
+          {
+            "source": "Christmas/Christmas/1jkhk.png",
+            "file": "36 christmas/christmas_20261209_094122_0.webp",
+            "bytes": 55842
+          },
+          {
+            "source": "Christmas/Christmas/2ghj.png",
+            "file": "36 christmas/christmas_20261209_094122_1.webp",
+            "bytes": 68220
+          },
+          {
+            "source": "Christmas/Christmas/3sdfhg.png",
+            "file": "36 christmas/christmas_20261209_094122_2.webp",
+            "bytes": 59378
+          },
+          {
+            "source": "Christmas/Christmas/4dsagggj.png",
+            "file": "36 christmas/christmas_20261209_094122_3.webp",
+            "bytes": 60098
+          },
+          {
+            "source": "Christmas/Christmas/5dsgfjdg.png",
+            "file": "36 christmas/christmas_20261209_094122_4.webp",
+            "bytes": 31056
+          },
+          {
+            "source": "Christmas/Christmas/6dhsgj.png",
+            "file": "36 christmas/christmas_20261209_094122_5.webp",
+            "bytes": 58548
+          },
+          {
+            "source": "Christmas/Christmas/7sadhjjk.png",
+            "file": "36 christmas/christmas_20261209_094122_6.webp",
+            "bytes": 42914
+          },
+          {
+            "source": "Christmas/Christmas/8dhfjx.png",
+            "file": "36 christmas/christmas_20261209_094122_7.webp",
+            "bytes": 42144
+          },
+          {
+            "source": "Christmas/Christmas/9hjhjhjh.png",
+            "file": "36 christmas/christmas_20261209_094122_8.webp",
+            "bytes": 35970
+          },
+          {
+            "source": "Christmas/Christmas/10rdfhfrdje.png",
+            "file": "36 christmas/christmas_20261209_094122_9.webp",
+            "bytes": 47644
+          },
+          {
+            "source": "Christmas/Christmas/11jhhjhdxfh.png",
+            "file": "36 christmas/christmas_20261209_094122_10.webp",
+            "bytes": 45956
+          },
+          {
+            "source": "Christmas/Christmas/13dfkuhdk.png",
+            "file": "36 christmas/christmas_20261209_094122_11.webp",
+            "bytes": 59762
+          },
+          {
+            "source": "Christmas/Christmas/14kjdfk.png",
+            "file": "36 christmas/christmas_20261209_094122_12.webp",
+            "bytes": 59000
+          },
+          {
+            "source": "Christmas/Christmas/15jfgk.png",
+            "file": "36 christmas/christmas_20261209_094122_13.webp",
+            "bytes": 60868
+          },
+          {
+            "source": "Christmas/Christmas/16esjghjdsefr.png",
+            "file": "36 christmas/christmas_20261209_094122_14.webp",
+            "bytes": 22114
+          },
+          {
+            "source": "Christmas/Christmas/17dfsgjdsfg.png",
+            "file": "36 christmas/christmas_20261209_094122_15.webp",
+            "bytes": 48394
+          },
+          {
+            "source": "Christmas/Christmas/18fdghjdh.png",
+            "file": "36 christmas/christmas_20261209_094122_16.webp",
+            "bytes": 91718
+          },
+          {
+            "source": "Christmas/Christmas/19serhjhe.png",
+            "file": "36 christmas/christmas_20261209_094122_17.webp",
+            "bytes": 57478
+          },
+          {
+            "source": "Christmas/Christmas/20jhgfdjh.png",
+            "file": "36 christmas/christmas_20261209_094122_18.webp",
+            "bytes": 17990
+          },
+          {
+            "source": "Christmas/Christmas/112jkjdfjh.png",
+            "file": "36 christmas/christmas_20261209_094122_19.webp",
+            "bytes": 57186
+          }
+        ]
+      },
+      {
+        "name": "halloween",
+        "folder": "22 halloween",
+        "isNew": false,
+        "inputFolder": "Halloween",
+        "lostFree": [
+          "22 halloween/halloween_30.webp",
+          "22 halloween/halloween_31.webp",
+          "22 halloween/halloween_32.webp",
+          "22 halloween/halloween_33.webp",
+          "22 halloween/halloween_34.webp",
+          "22 halloween/halloween_35.webp"
+        ],
+        "files": [
+          {
+            "source": "Halloween/Halloween/1rgff.png",
+            "file": "22 halloween/halloween_20261209_094122_0.webp",
+            "bytes": 45094
+          },
+          {
+            "source": "Halloween/Halloween/2jkdfjk.png",
+            "file": "22 halloween/halloween_20261209_094122_1.webp",
+            "bytes": 52360
+          },
+          {
+            "source": "Halloween/Halloween/3hfdkjhd.png",
+            "file": "22 halloween/halloween_20261209_094122_2.webp",
+            "bytes": 48656
+          },
+          {
+            "source": "Halloween/Halloween/4fjhxcvhfjd.png",
+            "file": "22 halloween/halloween_20261209_094122_3.webp",
+            "bytes": 37552
+          },
+          {
+            "source": "Halloween/Halloween/5sdrfgjh.png",
+            "file": "22 halloween/halloween_20261209_094122_4.webp",
+            "bytes": 52708
+          },
+          {
+            "source": "Halloween/Halloween/6dfuyj.png",
+            "file": "22 halloween/halloween_20261209_094122_5.webp",
+            "bytes": 40884
+          },
+          {
+            "source": "Halloween/Halloween/7jhcgsxhdm.png",
+            "file": "22 halloween/halloween_20261209_094122_6.webp",
+            "bytes": 44370
+          },
+          {
+            "source": "Halloween/Halloween/8dfhjdh.png",
+            "file": "22 halloween/halloween_20261209_094122_7.webp",
+            "bytes": 81610
+          },
+          {
+            "source": "Halloween/Halloween/9jdfkjsh.png",
+            "file": "22 halloween/halloween_20261209_094122_8.webp",
+            "bytes": 36316
+          },
+          {
+            "source": "Halloween/Halloween/10dfghj.png",
+            "file": "22 halloween/halloween_20261209_094122_9.webp",
+            "bytes": 68934
+          },
+          {
+            "source": "Halloween/Halloween/11jkfghjf.png",
+            "file": "22 halloween/halloween_20261209_094122_10.webp",
+            "bytes": 52000
+          },
+          {
+            "source": "Halloween/Halloween/12jkdfghkfd.png",
+            "file": "22 halloween/halloween_20261209_094122_11.webp",
+            "bytes": 54158
+          },
+          {
+            "source": "Halloween/Halloween/13dnfgkfhk.png",
+            "file": "22 halloween/halloween_20261209_094122_12.webp",
+            "bytes": 48600
+          },
+          {
+            "source": "Halloween/Halloween/14rthjh.png",
+            "file": "22 halloween/halloween_20261209_094122_13.webp",
+            "bytes": 53054
+          },
+          {
+            "source": "Halloween/Halloween/15hfkgh.png",
+            "file": "22 halloween/halloween_20261209_094122_14.webp",
+            "bytes": 53528
+          },
+          {
+            "source": "Halloween/Halloween/16dfhjhd.png",
+            "file": "22 halloween/halloween_20261209_094122_15.webp",
+            "bytes": 46266
+          },
+          {
+            "source": "Halloween/Halloween/17rhedj.png",
+            "file": "22 halloween/halloween_20261209_094122_16.webp",
+            "bytes": 56870
+          },
+          {
+            "source": "Halloween/Halloween/18dfhjdh.png",
+            "file": "22 halloween/halloween_20261209_094122_17.webp",
+            "bytes": 39282
+          },
+          {
+            "source": "Halloween/Halloween/19sdijfhdj.png",
+            "file": "22 halloween/halloween_20261209_094122_18.webp",
+            "bytes": 46976
+          },
+          {
+            "source": "Halloween/Halloween/20dtjkd.png",
+            "file": "22 halloween/halloween_20261209_094122_19.webp",
+            "bytes": 53916
+          }
+        ]
+      },
+      {
+        "name": "new year",
+        "folder": "37 new year",
+        "isNew": false,
+        "inputFolder": "New year",
+        "lostFree": [
+          "37 new year/new_year_0.webp",
+          "37 new year/new_year_1.webp",
+          "37 new year/new_year_2.webp",
+          "37 new year/new_year_3.webp",
+          "37 new year/new_year_4.webp",
+          "37 new year/new_year_5.webp"
+        ],
+        "files": [
+          {
+            "source": "New year/New year/1jdfhjd.png",
+            "file": "37 new year/new_year_20261209_094122_0.webp",
+            "bytes": 54512
+          },
+          {
+            "source": "New year/New year/2hdsfukjd.png",
+            "file": "37 new year/new_year_20261209_094122_1.webp",
+            "bytes": 57216
+          },
+          {
+            "source": "New year/New year/3hdjfhjd.png",
+            "file": "37 new year/new_year_20261209_094122_2.webp",
+            "bytes": 45292
+          },
+          {
+            "source": "New year/New year/4hkjdfghf.png",
+            "file": "37 new year/new_year_20261209_094122_3.webp",
+            "bytes": 45052
+          },
+          {
+            "source": "New year/New year/5sdhjs.png",
+            "file": "37 new year/new_year_20261209_094122_4.webp",
+            "bytes": 28486
+          },
+          {
+            "source": "New year/New year/6hdsjhsj.png",
+            "file": "37 new year/new_year_20261209_094122_5.webp",
+            "bytes": 27174
+          },
+          {
+            "source": "New year/New year/7jdshgf.png",
+            "file": "37 new year/new_year_20261209_094122_6.webp",
+            "bytes": 26474
+          },
+          {
+            "source": "New year/New year/8dfjh.png",
+            "file": "37 new year/new_year_20261209_094122_7.webp",
+            "bytes": 44618
+          },
+          {
+            "source": "New year/New year/9dfjh.png",
+            "file": "37 new year/new_year_20261209_094122_8.webp",
+            "bytes": 41026
+          },
+          {
+            "source": "New year/New year/10jbndfhjf.png",
+            "file": "37 new year/new_year_20261209_094122_9.webp",
+            "bytes": 21832
+          },
+          {
+            "source": "New year/New year/11jhes.png",
+            "file": "37 new year/new_year_20261209_094122_10.webp",
+            "bytes": 42912
+          },
+          {
+            "source": "New year/New year/12hjhk.png",
+            "file": "37 new year/new_year_20261209_094122_11.webp",
+            "bytes": 49898
+          },
+          {
+            "source": "New year/New year/13jhdrt.png",
+            "file": "37 new year/new_year_20261209_094122_12.webp",
+            "bytes": 43432
+          },
+          {
+            "source": "New year/New year/14sefhgs.png",
+            "file": "37 new year/new_year_20261209_094122_13.webp",
+            "bytes": 38156
+          },
+          {
+            "source": "New year/New year/15dsfhdksjf.png",
+            "file": "37 new year/new_year_20261209_094122_14.webp",
+            "bytes": 36602
+          },
+          {
+            "source": "New year/New year/16sfheg.png",
+            "file": "37 new year/new_year_20261209_094122_15.webp",
+            "bytes": 45850
+          },
+          {
+            "source": "New year/New year/17hfghg.png",
+            "file": "37 new year/new_year_20261209_094122_16.webp",
+            "bytes": 57818
+          },
+          {
+            "source": "New year/New year/18ghhg.png",
+            "file": "37 new year/new_year_20261209_094122_17.webp",
+            "bytes": 58518
+          },
+          {
+            "source": "New year/New year/19khh.png",
+            "file": "37 new year/new_year_20261209_094122_18.webp",
+            "bytes": 32398
+          },
+          {
+            "source": "New year/New year/20fhhf.png",
+            "file": "37 new year/new_year_20261209_094122_19.webp",
+            "bytes": 23350
+          }
+        ]
+      },
+      {
+        "name": "thanksgiving",
+        "folder": "39 thanksgiving",
+        "isNew": true,
+        "inputFolder": "Thanksgiving",
+        "lostFree": [],
+        "files": [
+          {
+            "source": "Thanksgiving/Thanksgiving/1jidfghjf.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_0.webp",
+            "bytes": 56252
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/2efsyjh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_1.webp",
+            "bytes": 58430
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/3jkdghkjf.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_2.webp",
+            "bytes": 50110
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/4fhjdh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_3.webp",
+            "bytes": 33368
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/5fdhghjd.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_4.webp",
+            "bytes": 31082
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/6fhdjh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_5.webp",
+            "bytes": 32564
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/7dfgjdh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_6.webp",
+            "bytes": 28536
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/8dxhfjdch.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_7.webp",
+            "bytes": 52204
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/9drfhjdhg.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_8.webp",
+            "bytes": 51786
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/10rhjfkjdh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_9.webp",
+            "bytes": 37196
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/11.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_10.webp",
+            "bytes": 47290
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/12mfgdh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_11.webp",
+            "bytes": 40576
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/13jkfdghkjf.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_12.webp",
+            "bytes": 39878
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/14fjkdghkf.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_13.webp",
+            "bytes": 56496
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/15kjdfghkj.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_14.webp",
+            "bytes": 34346
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/16dfhgjhd.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_15.webp",
+            "bytes": 54812
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/17sdfgjhsgfj.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_16.webp",
+            "bytes": 51334
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/18hfrjhdh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_17.webp",
+            "bytes": 60676
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/19fhdjdh.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_18.webp",
+            "bytes": 42760
+          },
+          {
+            "source": "Thanksgiving/Thanksgiving/20drfhjd.png",
+            "file": "39 thanksgiving/thanksgiving_20261209_094122_19.webp",
+            "bytes": 25278
+          }
+        ]
+      }
+    ]
+  }
+]

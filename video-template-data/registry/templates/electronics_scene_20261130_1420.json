@@ -1,0 +1,128 @@
+{
+  "name": "electronics_scene_20261130_1420",
+  "createdAt": "2026-11-30T14:20:48+07:00",
+  "source": {
+    "file": "0_Prores_4444_Electronics_1280x720.mp4",
+    "sha256": "f4c21374012383513792ddd582daf14a44e38d10bef652c1453a2fdd4ec97fa0",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Prores_4444_Electronics_1280x720.mp4"
+  },
+  "titles": {
+    "en": "Electronics Scene"
+  },
+  "titlesSource": "fallback",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:56:46+07:00",
+    "group": "B",
+    "frames": 250,
+    "fps": "24/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 39,
+    "posterRatio": {
+      "w": 2.2,
+      "h": 1
+    },
+    "posterRatioMeasured": 2.2036,
+    "posterSize": [
+      445,
+      202
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 26.4,
+      "okFrames": 250,
+      "blurSamples": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 68.0,
+        "sat": 254.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 444.4
+    },
+    "probe": {
+      "sha256": "f4c21374012383513792ddd582daf14a44e38d10bef652c1453a2fdd4ec97fa0",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "30/1",
+      "avg_fps": "30/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 313,
+      "duration": 10.433333,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": true,
+      "pulldown": {
+        "detected": true,
+        "frames": 313,
+        "phase": 1,
+        "ratio": 0.172,
+        "share": 0.652,
+        "cycles": 46
+      }
+    },
+    "outputs": {
+      "video.mp4": "1b458642919d70a2f11f298c83bcdb0228c2cc64a7e31e6f32170f7ce7c2a759",
+      "placeholder.json": "b5e54b7e55b53802493346ea14f544ebe2822c260323edd4ce52b824891f83c2",
+      "thumb.webp": "7cbe95d9ad01ec85f1283d0a1e908959bfa01ff1c9297cfa64550173f3b934c6",
+      "preview.mp4": "b126cd5eff8a776ffec3be74bc02c0d47de41f70d46e799d69f035f152f9fd6f"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 2.204 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

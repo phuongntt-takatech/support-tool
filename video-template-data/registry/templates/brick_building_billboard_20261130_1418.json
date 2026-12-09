@@ -1,0 +1,160 @@
+{
+  "name": "brick_building_billboard_20261130_1418",
+  "createdAt": "2026-11-30T14:18:37+07:00",
+  "source": {
+    "file": "0_Green_Screen_Billboard_1280x672 (1).mp4",
+    "sha256": "b2e368c199ff36a796dfae27b2688fe015e246dc82d3abc9101e5de98d747f50",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Green_Screen_Billboard_1280x672 (1).mp4"
+  },
+  "titles": {
+    "en": "Brick Building Billboard",
+    "am": "የጡብ ሕንፃ ቢልቦርድ",
+    "ar": "لوحة إعلانات مبنى من الطوب",
+    "bg": "Билборд на тухлена сграда",
+    "bn": "ইটের বিল্ডিং বিলবোর্ড",
+    "ca": "Valla publicitària d'edifici de totxo",
+    "cs": "Billboard na cihlové budově",
+    "da": "Murstensbygning billboard",
+    "de": "Backsteingebäude-Plakatwand",
+    "el": "Πινακίδα σε τούβλινο κτίριο",
+    "es": "Valla publicitaria en edificio de ladrillo",
+    "fa": "بیلبورد ساختمان آجری",
+    "fr": "Panneau d'affichage sur immeuble en briques",
+    "hi": "ईंट की इमारत का बिलबोर्ड",
+    "hr": "Billboard na ciglenoj zgradi",
+    "hu": "Téglaépület óriásplakát",
+    "in": "Baliho Bangunan Bata",
+    "it": "Cartellone su edificio in mattoni",
+    "iw": "שלט חוצות על בניין לבנים",
+    "ja": "レンガ造りビルの看板",
+    "ka": "აგურის შენობის ბილბორდი",
+    "ko": "벽돌 건물 빌보드",
+    "lt": "Plytų pastato bilbordas",
+    "mn": "Тоосгон барилгын билборд",
+    "mr": "विटांच्या इमारतीवरील बिलबोर्ड",
+    "ms": "Papan Iklan Bangunan Bata",
+    "nl": "Bakstenen gebouw billboard",
+    "no": "Mursteinsbygning billboard",
+    "pl": "Billboard na ceglanym budynku",
+    "pt": "Outdoor em edifício de tijolo",
+    "ro": "Panou publicitar pe clădire din cărămidă",
+    "ru": "Билборд на кирпичном здании",
+    "sk": "Billboard na tehlovej budove",
+    "sl": "Plakatna plošča na opečnati stavbi",
+    "sr": "Билборд на цигланој згради",
+    "sv": "Tegelbyggnad billboard",
+    "sw": "Bango la Jengo la Tofali",
+    "ta": "செங்கல் கட்டிட விளம்பரப்பலகை",
+    "te": "ఇటుక భవనం బిల్బోర్డ్",
+    "th": "ป้ายบิลบอร์ดบนตึกอิฐ",
+    "tr": "Tuğla Bina İlan Panosu",
+    "uk": "Білборд на цегляній будівлі",
+    "vi": "Biển quảng cáo tòa nhà gạch",
+    "zh": "砖墙建筑广告牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:56:17+07:00",
+    "group": "A",
+    "frames": 126,
+    "fps": "25/1",
+    "size": [
+      1280,
+      672
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      0.0
+    ],
+    "despill": false,
+    "previewFrame": 56,
+    "posterRatio": {
+      "w": 1.09,
+      "h": 1
+    },
+    "posterRatioMeasured": 1.0929,
+    "posterSize": [
+      296,
+      272
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 0.07,
+      "okFrames": 126,
+      "blurSamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 51.0,
+        "sat": 243.0,
+        "val": 255.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 295.1
+    },
+    "probe": {
+      "sha256": "b2e368c199ff36a796dfae27b2688fe015e246dc82d3abc9101e5de98d747f50",
+      "width": 1280,
+      "height": 672,
+      "rotation": 0,
+      "r_fps": "25/1",
+      "avg_fps": "25/1",
+      "vfr": false,
+      "target_fps": "25/1",
+      "nb_frames": 126,
+      "duration": 5.04,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "unknown",
+      "has_audio": true,
+      "audio_codec": "mp3",
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "a6e7cfad369165cac7c86da0fc8e7fc377425c79f18634b4a82365b20b1abf6a",
+      "placeholder.json": "da34d59196c23a978021447bc4ec4cd7cc6745f36007620016e0379cb2527210",
+      "thumb.webp": "27e831f61ba147187a66c717fbc550e6f0b04127aba671865302e194f8fa2e40",
+      "preview.mp4": "d8748fe2d36f4989c4cc9a9b05eda3e1689c316256cee9a6e31ce30ab0afda7b"
+    },
+    "warnings": [
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 1.093 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}

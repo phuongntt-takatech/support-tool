@@ -1,0 +1,168 @@
+{
+  "name": "night_highway_billboard_20261130_1415",
+  "createdAt": "2026-11-30T14:15:02+07:00",
+  "source": {
+    "file": "0_Billboard_Green_1280x720 (1).mp4",
+    "sha256": "ab349067ea5c6093f9c728d71f34e9ce0a8dda4224eb130355f2b1453f9b1991",
+    "lastPath": "C:\\Projects\\Support Tool\\video-template-data\\input\\0_Billboard_Green_1280x720 (1).mp4"
+  },
+  "titles": {
+    "en": "Night Highway Billboard",
+    "am": "የማታ አውራ ጎዳና ማስታወቂያ ሰሌዳ",
+    "ar": "لوحة الطريق السريع الليلة",
+    "bg": "Нощен билборд на магистралата",
+    "bn": "নৈশ হাইওয়ে বিলবোর্ড",
+    "ca": "Valla publicitària d'autopista nocturna",
+    "cs": "Dálniční billboard v noci",
+    "da": "Natlig motorvejsbillboard",
+    "de": "Autobahn-Billboard bei Nacht",
+    "el": "Πινακίδα αυτοκινητόδρομου τη νύχτα",
+    "es": "Valla publicitaria de autopista nocturna",
+    "fa": "بیلبورد بزرگراه شبانه",
+    "fr": "Panneau d'autoroute de nuit",
+    "hi": "नाइट हाईवे बिलबोर्ड",
+    "hr": "Plakat uz autocestu noću",
+    "hu": "Éjszakai autópálya-óriásplakát",
+    "in": "Baliho Jalan Tol Malam",
+    "it": "Cartellone autostradale notturno",
+    "iw": "שלט חוצות בכביש מהיר בלילה",
+    "ja": "夜の高速道路の看板",
+    "ka": "ღამის ავტომაგისტრალის ბილბორდი",
+    "ko": "야간 고속도로 전광판",
+    "lt": "Naktinio greitkelio bilbordas",
+    "mn": "Шөнийн хурдны замын самбар",
+    "mr": "नाईट हायवे बिलबोर्ड",
+    "ms": "Papan Iklan Lebuh Raya Malam",
+    "nl": "Billboard op snelweg 's nachts",
+    "no": "Nattlig motorvei-billboard",
+    "pl": "Billboard przy autostradzie nocą",
+    "pt": "Outdoor de autoestrada à noite",
+    "ro": "Panou publicitar pe autostradă noaptea",
+    "ru": "Ночной билборд на трассе",
+    "sk": "Diaľničný billboard v noci",
+    "sl": "Plakat ob avtocesti ponoči",
+    "sr": "Билборд на ауто-путу ноћу",
+    "sv": "Motorvägsbillboard på natten",
+    "sw": "Bango la Barabara Kuu Usiku",
+    "ta": "இரவு நெடுஞ்சாலை விளம்பர பலகை",
+    "te": "నైట్ హైవే బిల్‌బోర్డ్",
+    "th": "ป้ายบิลบอร์ดทางหลวงยามค่ำคืน",
+    "tr": "Gece Otoyol Panosu",
+    "uk": "Нічний білборд на трасі",
+    "vi": "Biển quảng cáo xa lộ ban đêm",
+    "zh": "夜间高速公路广告牌"
+  },
+  "titlesSource": "ai",
+  "overrides": {
+    "keyColor": null,
+    "group": null,
+    "previewFrame": null,
+    "posterRatio": null,
+    "expandPx": null,
+    "despill": null,
+    "previewCrf": null,
+    "manualQuads": {}
+  },
+  "build": {
+    "at": "2026-12-07T10:55:15+07:00",
+    "group": "B",
+    "frames": 192,
+    "fps": "24/1",
+    "size": [
+      1280,
+      720
+    ],
+    "expandPx": 0,
+    "blurPx": [
+      0.0,
+      1.0
+    ],
+    "despill": true,
+    "previewFrame": 132,
+    "posterRatio": {
+      "w": 2.27,
+      "h": 1
+    },
+    "posterRatioMeasured": 2.2678,
+    "posterSize": [
+      785,
+      346
+    ],
+    "interpolatedFrames": [],
+    "stats": {
+      "maxCornerDevPx": 160.77,
+      "okFrames": 192,
+      "blurSamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "keyColor": {
+        "kind": "green",
+        "hue": 64.0,
+        "sat": 236.0,
+        "val": 220.0
+      },
+      "cornerTrackedPct": 0.0,
+      "posterLongestPx": 784.5
+    },
+    "probe": {
+      "sha256": "ab349067ea5c6093f9c728d71f34e9ce0a8dda4224eb130355f2b1453f9b1991",
+      "width": 1280,
+      "height": 720,
+      "rotation": 0,
+      "r_fps": "24/1",
+      "avg_fps": "24/1",
+      "vfr": false,
+      "target_fps": "24/1",
+      "nb_frames": 192,
+      "duration": 8.0,
+      "vcodec": "h264",
+      "pix_fmt": "yuv420p",
+      "color_space": "bt709",
+      "has_audio": false,
+      "audio_codec": null,
+      "decimate": false,
+      "pulldown": null
+    },
+    "outputs": {
+      "video.mp4": "e49d8f439d5f43c214786dbe9e7fed5f5950d1d2446ae99b2be0b2c99e41ded8",
+      "placeholder.json": "5d9f20af8481a1e8693c5c71aa58c396465df12a039e29e8528be69d2efe0a03",
+      "thumb.webp": "72d37ec5856ef77b9ee5286b7a78ca7c09be074be16aa38060b975dd51fc1031",
+      "preview.mp4": "92bed3048fbe3734352b644407b951470591b1f5a245915c36aa0681aa1c1cef"
+    },
+    "warnings": [
+      {
+        "code": "blur_over_expand",
+        "message": "Viền nhoè đo được 1 px > nới 0 px: kiểm tra sót xanh ở trang soát"
+      },
+      {
+        "code": "ratio_nonstandard",
+        "message": "posterRatio đo được 2.268 không khớp tỷ lệ chuẩn"
+      },
+      {
+        "code": "temp_sample",
+        "message": "Biểu tượng + chữ của ảnh mẫu đang cắt tạm từ ảnh tham chiếu 850 px (hơi mờ khi khung lớn); có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"
+      },
+      {
+        "code": "preview_size",
+        "message": "preview.mp4 nặng 0.62 MB (> 0.6 MB)"
+      }
+    ]
+  },
+  "review": null,
+  "publish": null
+}
