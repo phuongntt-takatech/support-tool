@@ -74,23 +74,47 @@ def _guide(record: dict, base: Path, root: str, bucket: str) -> str:
         "",
         "## Cách 2: dòng lệnh gcloud (PowerShell)",
         "",
-        "Cần đăng nhập trước bằng `gcloud auth login` với tài khoản có quyền ghi Storage.",
+        "### Bước 1: đăng nhập",
         "",
-        "Upload ảnh (mỗi folder một lệnh):",
+        "Mở trình duyệt, chọn tài khoản công ty có quyền ghi Storage. Làm lại bước này mỗi khi gặp lỗi",
+        "`Reauthentication failed` hoặc `There was a problem refreshing your current auth tokens`.",
+        "",
+        "```powershell",
+        "gcloud auth login",
+        "```",
+        "",
+        "### Bước 2: thử quyền đọc",
+        "",
+        "Phải in ra danh sách file. Nếu báo `403` thì tài khoản chưa có quyền, nhờ người quản lý Firebase cấp.",
+        "",
+        "```powershell",
+        f'gcloud storage ls "{gs}/art/" | Select-Object -First 5',
+        "```",
+        "",
+        "### Bước 3: upload ảnh (mỗi folder một lệnh)",
+        "",
+        "`--no-clobber` bỏ qua file đã có trên Storage, nên chạy lại lệnh nhiều lần cũng không ghi đè gì.",
         "",
     ]
     for cat in record["categories"]:
         lines += [
             "```powershell",
-            f'gcloud storage cp "{local}\\{root}\\art\\{cat["folder"]}\\*" "{gs}/art/{cat["folder"]}/"',
+            f'gcloud storage cp --no-clobber "{local}\\{root}\\art\\{cat["folder"]}\\*" "{gs}/art/{cat["folder"]}/"',
             "```",
             "",
         ]
-    lines += ["Kiểm tra:", ""]
+    lines += [
+        "### Bước 4: kiểm tra",
+        "",
+        "Mỗi lệnh phải in ra số file đúng bằng số ảnh của folder đó.",
+        "",
+    ]
     for cat in record["categories"]:
         lines += [
+            f"`{cat['folder']}`: cần **{len(cat['files'])}** file",
+            "",
             "```powershell",
-            f'gcloud storage ls "{gs}/art/{cat["folder"]}/" | Select-String "{stamp}"',
+            f'(gcloud storage ls "{gs}/art/{cat["folder"]}/" | Select-String "{stamp}").Count',
             "```",
             "",
         ]
