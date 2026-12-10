@@ -52,9 +52,9 @@ def _encode_video(info: ProbeInfo, an: Analysis, out: Path) -> tuple[int, list[W
                                          "có assets/sample_poster_content.png độ phân giải cao thì build lại trước publish"))
     fps = info.target_fraction
     gop = max(1, round(float(fps)))
-    audio_copy = (info.audio_codec == "aac")
+    # Template luôn không tiếng (sửa 10/12/2026): không lấy tiếng gốc
     enc = Encoder(out, info.width, info.height, fps, crf=c["videoEncode"]["crf"], preset=c["videoEncode"]["preset"],
-                  gop=gop, audio_src=info.path if info.has_audio else None, audio_copy=audio_copy)
+                  gop=gop, audio_src=None)
     band = c["despill"]["bandPx"]
     i = 0
     try:
@@ -75,7 +75,7 @@ def _encode_video(info: ProbeInfo, an: Analysis, out: Path) -> tuple[int, list[W
 
 
 def _post_checks(path: Path, info: ProbeInfo, n: int) -> list[Warn]:
-    """D6.8: lệch thì dừng; thời lượng hình / tiếng lệch thì cảnh báo."""
+    """D6.8: lệch thì dừng; video.mp4 phải không có tiếng."""
     out = probe(path, with_hash=False)
     got = count_frames(path)
     if got != n:
@@ -89,13 +89,9 @@ def _post_checks(path: Path, info: ProbeInfo, n: int) -> list[Warn]:
         raise BuildError(f"Kích thước video.mp4 {out.width}x{out.height} sai — dừng")
     if Fraction(out.r_fps) != info.target_fraction:
         raise BuildError(f"fps video.mp4 {out.r_fps} khác {info.target_fps} — dừng")
-    warns = []
-    d = stream_durations(path)
-    if "audio" in d and "video" in d and abs(d["audio"] - d["video"]) > 0.1:
-        warns.append(Warn("av_duration", f"Thời lượng hình {d['video']:.2f} s và tiếng {d['audio']:.2f} s lệch nhau"))
-    if info.has_audio and "audio" not in d:
-        raise BuildError("Video gốc có tiếng nhưng video.mp4 không có — dừng")
-    return warns
+    if out.has_audio:
+        raise BuildError("video.mp4 còn tiếng — dừng")
+    return []
 
 
 def _make_thumb(video: Path, info: ProbeInfo, frame_idx: int, out: Path) -> np.ndarray:

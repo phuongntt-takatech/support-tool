@@ -6,7 +6,7 @@ Công cụ tạo và cập nhật data cho tính năng **Video Template** của 
 
 ```text
 out/templates/<name>/
-  video.mp4          video đã chuẩn hoá, ĐÃ GHÉP poster mẫu "YOUR POSTER HERE" vào khung
+  video.mp4          video đã chuẩn hoá, ĐÃ GHÉP poster mẫu "YOUR POSTER HERE" vào khung, không tiếng
   placeholder.json   4 góc theo từng frame (chính là 4 góc đã dùng để ghép), fps, previewFrame, bleedPx, posterRatio
   thumb.webp         frame previewFrame cắt từ video.mp4, rộng 540
   preview.mp4        bản 360p, không tiếng, cho màn danh sách
@@ -162,7 +162,7 @@ Lệnh đầu build mọi video **mới** trong `input/`; lệnh sau build một
 Làm trọn cho từng video:
 
 1. **Lượt 1 – dò:** đọc frame đã chuẩn hoá (xoay đúng chiều, ≤ 30 fps cố định, frame đầu ở 0); học màu xanh của video; dò 4 góc mọi frame (khớp 4 đường thẳng, mép ở điểm giữa dải chuyển màu); nhóm A lấy trung vị → 1 quad, nhóm B làm mượt hai chiều + nội suy frame dò lỗi; **không nới khung** (`config.json` → `bleed.fixedExpandPx` = 0; đặt số px để nới cố định, hoặc `null` để tự tính theo viền nhoè + 1, trần 6 px); viền nhoè vẫn được đo, lớn hơn độ nới thì cảnh báo `blur_over_expand`; chọn `previewFrame`, `posterRatio`.
-2. **Lượt 2 – ghép và nén:** đọc lại video giống hệt lượt 1 (so số frame + mã băm vài frame), khử hắt sáng xanh sát khung (nếu đo thấy), ghép poster mẫu phủ kín tứ giác đã nới theo đúng phép toán shader của app, nén **một lần** ra `video.mp4` (H.264, CRF 18, keyframe mỗi giây, BT.709, giữ tiếng gốc).
+2. **Lượt 2 – ghép và nén:** đọc lại video giống hệt lượt 1 (so số frame + mã băm vài frame), khử hắt sáng xanh sát khung (nếu đo thấy), ghép poster mẫu phủ kín tứ giác đã nới theo đúng phép toán shader của app, nén **một lần** ra `video.mp4` (H.264, CRF 18, keyframe mỗi giây, BT.709, **không tiếng**: bỏ tiếng gốc, kiểm tra sau nén còn tiếng thì dừng).
 3. Kiểm tra sau nén (số frame = số quad, frame đầu ở 0, không cờ xoay, đúng kích thước / fps); lệch là dừng.
 4. `thumb.webp`, `preview.mp4`, `placeholder.json`.
 5. AI (Gemini, chuyển model khi bị giới hạn) xem frame đã ghép poster mẫu, đặt tên tiếng Anh theo quy định + dịch sang mọi ngôn ngữ của app. Sai quy định thì gọi lại một lần; vẫn sai thì dùng tên từ tên file + cảnh báo.
@@ -346,6 +346,7 @@ Những chỗ **khác plan ban đầu** hoặc phát sinh khi làm. Người sau
 | 07/12/2026 | Đường xu hướng: **khớp từng góc riêng, 1 điểm uốn mỗi 0,5 s** (`trendJoint` = false, `trendKnotSec` = 0,5) | Sau khi dò mép sạch, mô hình chung 4 góc làm Downtown lệch khỏi mép (tb 0,56, max 1,46 px — không theo kịp méo phối cảnh); từng góc 0,5 s: Downtown tb 0,22 / max 1,01, Street tb 0,19, gia tốc vẫn nhỏ (max ≤ 0,14 px/frame²) | Mô hình chung 4 góc vẫn giữ trong code, bật lại bằng `trendJoint` = true |
 | 07/12/2026 | Build không còn xoá dở thư mục template khi có file đang mở (vd. `video.mp4` mở trong trình xem video): đổi tên thư mục cũ trước, bị khoá thì chờ tối đa 5 phút, bản cũ giữ nguyên | Dev gặp thư mục chỉ còn `video.mp4` sau lỗi WinError 32 | — |
 | 07/12/2026 | **Sửa lỗi ghép mất poster ở khung nghiêng phối cảnh mạnh:** `compose.composite` chỉ vẽ ở chỗ w (Z) > 0, mà `getPerspectiveTransform` chuẩn hoá để w dương ở gốc ảnh (0,0); khi đường chân trời của phép biến đổi nằm giữa gốc ảnh và khung thì w âm trên cả khung → không vẽ gì. Nay đổi dấu cả ma trận cho w dương tại tâm khung (kết quả hình không đổi) | `airport_lightbox` frame 0–16 còn nguyên vùng xanh (~120.000 điểm / frame) dù 4 góc dò đúng. Quét mọi template: chỉ mẫu này bị | **Báo bên app:** shader / code dựng ma trận của app cần xử lý giống vậy (chuẩn hoá dấu ma trận theo tâm quad, hoặc không loại pixel theo dấu w), nếu không poster sẽ mất ở các frame này |
+| 10/12/2026 | **Template không tiếng:** `video.mp4` không lấy tiếng gốc nữa; kiểm tra sau nén thấy còn tiếng thì dừng (bỏ cảnh báo `av_duration`) | Dev yêu cầu tắt tiếng mọi template. 25 template đã build được bỏ tiếng bằng cách chép nguyên luồng hình (không nén lại, mã băm hình giữ nguyên): 13 mẫu có tiếng, 12 mẫu vốn không tiếng | Thay quyết định O3 (27/11/2026: giữ tiếng gốc) |
 
 ## Việc còn mở
 

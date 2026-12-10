@@ -86,7 +86,7 @@ video gốc (khung xanh) ──► dò 4 góc mỗi frame ──► ghép ảnh 
 |---|---|---|
 | O1 | ~~Vật che~~: **đã trả lời 27/11/2026**, video hiện có không có vật che | D2 |
 | O2 | ~~Khung trắng~~: **sửa 27/11/2026 sau khi chạy thật:** bộ video có cả **khung trắng / kem**; công cụ tự nhận loại khung (xanh trước, không có thì trắng), xem README mục lịch sử. Ghi chú cũ: "mọi video hiện có đều là vùng xanh; video khác loại sau này sẽ bị `inspect` cảnh báo | D2 |
-| O3 | ~~Tiếng~~: **đã chốt 27/11/2026**, giữ tiếng gốc (có thì giữ, không có thì để không có); giấy phép tiếng đi cùng giấy phép video (L4) | D6 |
+| O3 | ~~Tiếng~~: **sửa 10/12/2026: template không tiếng**, `video.mp4` bỏ tiếng gốc (trước đó 27/11/2026 chốt giữ tiếng gốc) | D6 |
 | O4 | ~~`posterRatio`~~: **đã chốt ở D5.2** (đo ở frame ít nghiêng nhất, làm tròn về tỷ lệ chuẩn) | D5 |
 | O5 | ~~Poster mẫu~~: **đã chốt**, ảnh "YOUR POSTER HERE"; **sửa 27/11/2026:** công cụ tự dựng theo tỷ lệ từng khung thay vì ghép Fill (D6.2, D6.3) | D6 |
 | O6 | ~~Upload~~: **đã chốt ở D11** (lần đầu có thể tay qua Console theo đúng thứ tự; sau đó script bằng `gcloud`) | D11 |
@@ -150,7 +150,7 @@ Bản dịch 48 ngôn ngữ (cùng lần gọi): ngắn, tự nhiên, cùng ngh�
 
 ### 7.4. Ngôn ngữ và môi trường
 
-**Python + OpenCV + ffmpeg.** OpenCV: dò vùng xanh, tìm 4 góc, ghép theo phối cảnh, cửa sổ bấm chọn góc khi dò thất bại. ffmpeg: đọc frame đúng nhịp, nén `video.mp4` (H.264, ≤ 30 fps, keyframe mỗi giây, giữ tiếng), cắt thumb, làm preview, đọc thông số và đếm frame (`ffprobe`). Phần toán ghép (homography, nới khung) viết theo đúng công thức K2.3 / K2.5 của plan app; D7 và V0 spike đối chiếu.
+**Python + OpenCV + ffmpeg.** OpenCV: dò vùng xanh, tìm 4 góc, ghép theo phối cảnh, cửa sổ bấm chọn góc khi dò thất bại. ffmpeg: đọc frame đúng nhịp, nén `video.mp4` (H.264, ≤ 30 fps, keyframe mỗi giây, không tiếng), cắt thumb, làm preview, đọc thông số và đếm frame (`ffprobe`). Phần toán ghép (homography, nới khung) viết theo đúng công thức K2.3 / K2.5 của plan app; D7 và V0 spike đối chiếu.
 
 | Cài | Ghi chú |
 |---|---|
