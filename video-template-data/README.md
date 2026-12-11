@@ -275,8 +275,8 @@ Dựng lại toàn bộ 2 file trong `out/catalog/` (menu: mục 11). Thường 
 
 | Thứ | Bản chính | Bản debug |
 |---|---|---|
-| File template (Storage) | `poster-maker/templates/video_templates/<name>/` (dùng chung) | (chung) |
-| Catalog (Storage) | `poster-maker/templates/video_templates/catalog.json` | `poster-maker/templates/video_templates/debug_catalog.json` |
+| File template (Storage) | `poster-maker/video_templates/<name>/` (dùng chung) | (chung) |
+| Catalog (Storage) | `poster-maker/video_templates/catalog.json` | `poster-maker/video_templates/debug_catalog.json` |
 | Version (Realtime DB, kiểu **số**) | `poster-maker/video_template_catalog_version` | **Không có version.** App debug chỉ tải `debug_catalog.json` khi trên máy chưa có catalog → muốn thấy catalog mới thì Xoá dữ liệu app trên máy thử |
 
 Thứ tự bắt buộc: **file template → catalog → tăng version** (bản chính) (H11). Catalog luôn giữ đủ `titles` (H10). Template đã upload thì không sửa, chỉ thêm (K1.13).
@@ -298,8 +298,9 @@ Chỉ thao tác trên [Firebase Console](https://console.firebase.google.com) (p
 
 ### 1. Upload template mới (Storage) — chỉ THÊM, không ghi đè, không xoá
 
-1. Console → **Storage** → vào thư mục `poster-maker` → `templates`.
-2. Chưa có thư mục `video_templates` thì bấm **Create folder** → `video_templates`.
+1. Console → **Storage** → vào thư mục `poster-maker`.
+2. Chưa có thư mục `video_templates` thì bấm **Create folder** → `video_templates`, tạo **ngay trong `poster-maker`**, ngang hàng `templates`, `fonts`... (app dùng assetssdk 1.0.6, `AssetType("video_templates")`).
+   **Không** tạo trong `templates/`: app không tìm ở đó.
 3. Trong `video_templates`, với **mỗi** template mới:
    - **Create folder** → tên **đúng bằng** tên thư mục trong `out\templates\` (vd. `airport_lightbox_20261130_1438`, giữ cả phần ngày giờ).
    - Vào thư mục đó → **Upload file** → chọn cả 4 file từ `out\templates\<name>\`: `video.mp4`, `placeholder.json`, `thumb.webp`, `preview.mp4`.
@@ -308,13 +309,13 @@ Chỉ thao tác trên [Firebase Console](https://console.firebase.google.com) (p
 
 ### 2a. Bản debug
 
-1. Storage → `poster-maker/templates/video_templates/` → **Upload file** → `out\catalog\debug_catalog.json` (ghi đè file cũ cùng tên; kiểm cột ngày sửa đã đổi).
+1. Storage → `poster-maker/video_templates/` → **Upload file** → `out\catalog\debug_catalog.json` (ghi đè file cũ cùng tên; kiểm cột ngày sửa đã đổi).
 2. Trên máy thử: **Cài đặt → Ứng dụng → PosterMaker → Bộ nhớ → Xoá dữ liệu**. Mở lại app.
    Lưu ý: xoá dữ liệu mất luôn poster đã lưu / cài đặt của bản debug trên máy đó.
 
 ### 2b. Bản chính
 
-1. Storage → `poster-maker/templates/video_templates/` → **Upload file** → `out\catalog\catalog.json` (ghi đè file cũ; kiểm ngày sửa đã đổi).
+1. Storage → `poster-maker/video_templates/` → **Upload file** → `out\catalog\catalog.json` (ghi đè file cũ; kiểm ngày sửa đã đổi).
    **Không** upload khi file là `{"templates":[]}` (rỗng → màn List của mọi người trống).
 2. Console → **Realtime Database** → tab **Data** → mở nút `poster-maker` → `video_template_catalog_version`: bấm vào giá trị, **tăng thêm 1**, Enter.
    Chưa có khoá thì bấm **+** ở `poster-maker`, tên `video_template_catalog_version`, giá trị `1`.
@@ -429,12 +430,13 @@ Những chỗ **khác plan ban đầu** hoặc phát sinh khi làm. Người sau
 | 10/12/2026 | **Template không tiếng:** `video.mp4` không lấy tiếng gốc nữa; kiểm tra sau nén thấy còn tiếng thì dừng (bỏ cảnh báo `av_duration`) | Dev yêu cầu tắt tiếng mọi template. 25 template đã build được bỏ tiếng bằng cách chép nguyên luồng hình (không nén lại, mã băm hình giữ nguyên): 13 mẫu có tiếng, 12 mẫu vốn không tiếng | Thay quyết định O3 (27/11/2026: giữ tiếng gốc) |
 | 11/12/2026 | **Tự dựng catalog:** lệnh `catalog` (menu mục 11) + tự dựng lại sau mọi lệnh khi dữ liệu nguồn đổi → `out/catalog/debug_catalog.json` (mọi template đã build) và `catalog.json` (template trong `registry/release.json`, phải đã soát) | Dev yêu cầu: catalog đang dựng tay, cần file sẵn để upload. `videoRatio` = kích thước thật (không chia ước chung), dạng gọn (không thụt lề) theo hợp đồng với app | Thay D9.2 / D9.3 / D9.5 (catalog lúc `publish`, chia ước chung, có xuống dòng). Upload / tăng version vẫn để `publish` |
 | 11/12/2026 | **Bản debug không có version:** bỏ khoá `poster-maker/debug_video_template_catalog_version`; app debug chỉ tải `debug_catalog.json` khi máy chưa có catalog (muốn thấy bản mới thì Xoá dữ liệu app). Thêm mục **Cập nhật lên Firebase bằng tay** (Firebase Console) | Dev yêu cầu: chưa có `publish`, cần quy trình upload tay rõ ràng | Version chỉ còn ở bản chính `poster-maker/video_template_catalog_version` (số) |
+| 11/12/2026 | **Đổi đường dẫn Storage:** video template ở `poster-maker/video_templates/` (ngang hàng `templates/`), catalog `poster-maker/video_templates/{catalog,debug_catalog}.json`; pack PAD `video_templates/<name>/` (không appId). Bỏ hẳn đường dẫn cũ (thư mục `video_templates` nằm trong `templates/`) | App nâng assetssdk lên 1.0.6, tự đặt loại tài nguyên `AssetType("video_templates")`. Chưa upload gì nên không cần chuyển dữ liệu | Version không đổi: `poster-maker/video_template_catalog_version` |
 
 ## Việc còn mở
 
 | Việc | Ai | Ghi chú |
 |---|---|---|
-| Lệnh **`publish`** (D10, D11): kiểm tra toàn bộ, upload Firebase Storage (catalog đã do tool tự dựng), tăng `video_template_catalog_version`, xuất pack | Dev, sau khi team xác nhận | Cần quyền ghi Storage + Realtime DB; xác nhận đường dẫn `<appId>/templates/video_templates/` và khoá. Trong lúc chờ upload tay theo mục [Cập nhật lên Firebase bằng tay](#cập-nhật-lên-firebase-bằng-tay) |
+| Lệnh **`publish`** (D10, D11): kiểm tra toàn bộ, upload Firebase Storage (catalog đã do tool tự dựng), tăng `video_template_catalog_version`, xuất pack | Dev | Cần quyền ghi Storage + Realtime DB. Đường dẫn đã chốt 11/12/2026: `<appId>/video_templates/` (assetssdk 1.0.6), version `<appId>/video_template_catalog_version`. Phải **chạy `catalog` trước khi upload** và **từ chối `catalog.json` rỗng**. Trong lúc chờ upload tay theo mục [Cập nhật lên Firebase bằng tay](#cập-nhật-lên-firebase-bằng-tay) |
 | Xin designer bản gốc 24 fps (không qua chuyển 30 fps) của `0_Setting_Display`, `0_Display_Electronics`, `0_Prores_4444_Setting`, `0_Prores_4444_Electronics` nếu còn; tool đã tự bỏ frame lặp nhưng bản gốc vẫn sạch hơn | Designer | |
 | Video khung trắng có nắng chói làm màu biển đổi mạnh (vd. `5962422_Screen_White`) không dò tự động được | Dev | Xem ảnh trong báo cáo kiểm kê; menu mục **6** chọn góc tay ở vài frame mốc rồi build, hoặc ghi Bỏ |
 | Bản PNG độ phân giải cao của biểu tượng + chữ "YOUR POSTER HERE" → `assets/sample_poster_content.png`, rồi build lại mọi template (`--rebuild`) | Designer | Hiện cắt tạm từ ảnh 850 px (cảnh báo `temp_sample`) |
