@@ -117,6 +117,7 @@ Bộ data của 1–2 video đầu tiên cũng chính là **dữ liệu thật c
 | `inspect` | Kiểm tra môi trường (ffmpeg, key Gemini), đọc thông số video (độ phân giải, fps, thời lượng, có tiếng, cờ xoay), đo tỷ lệ khung có màu xanh theo thời gian, **cảnh báo nghi có vật che** (vùng xanh thủng hoặc co lại giữa chừng) | Thoải mái |
 | `build` | Làm trọn D3–D9 cho một video (hoặc cả thư mục): đặt tên, dò 4 góc, nới khung, ghép poster mẫu, nén `video.mp4`, cắt thumb / preview, ghi `placeholder.json`, kèm **file soát lỗi** | Thoải mái |
 | `review` | Mở file soát lỗi: video poster bàn cờ đè đúng như app (D7), ảnh vẽ 4 góc ở nhiều frame, báo cáo cảnh báo, tên AI đặt | Thoải mái |
+| `catalog` (thêm 11/12/2026) | Dựng lại `out/catalog/catalog.json` (template trong `registry/release.json`, đã soát) + `debug_catalog.json` (mọi template đã build); cũng tự chạy sau mọi lệnh khi dữ liệu đổi | Thoải mái |
 | `publish` | Kiểm tra toàn bộ (D10) → dựng catalog → upload Firebase → tăng `catalogVersion` → (tuỳ chọn) xuất thumb / preview cho pack | **Không đảo ngược** (D7 "không upload đè"); từ chối nếu `name` đã tồn tại trên Firebase; nên yêu cầu xác nhận "đã review" |
 
 ### 7.2. Công cụ tự suy ra (đầu vào chỉ có video)
@@ -615,6 +616,8 @@ Pack được tải ngầm cho **mọi user** (K1.15), nên preview phải nhẹ
 
 ### 14.2. `catalog.json` (một file chung, tạo lúc `publish`)
 
+> **Sửa 11/12/2026:** tool tự dựng `out/catalog/catalog.json` + `debug_catalog.json` sau mỗi lần dữ liệu đổi (lệnh `catalog`, xem README). `videoRatio` = `video.width` / `video.height` của `placeholder.json` (**không** chia ước chung), file dạng gọn. Bản chính chỉ gồm template trong `registry/release.json` (đã soát); bản debug gồm mọi template đã build. Firebase: catalog ở `poster-maker/templates/video_templates/{catalog,debug_catalog}.json`, version ở `poster-maker/video_template_catalog_version` / `poster-maker/debug_video_template_catalog_version` (số); thứ tự publish: file template → catalog → tăng version (H11). Phần dưới là bản chốt 27/11, giữ để tra cứu.
+
 | Trường | Lấy từ |
 |---|---|
 | `name` | Sổ ghi (D1.5) |
@@ -646,7 +649,7 @@ K16.7 (quy trình dịch tên) đã sửa: AI đặt tên và dịch trong lúc 
 |---|---|---|
 | D9.1 | `placeholder.json` | Như 14.1; mỗi quad một dòng; thứ tự trường cố định; UTF-8; ghi lại ra y hệt |
 | D9.2 | Thời điểm | `placeholder.json` lúc `build`; `catalog.json` lúc `publish` (xem trước trong `out/`) |
-| D9.3 | `catalog.json` | `name`, `videoRatio` (chia ước chung lớn nhất), `durationMs` (thời lượng hình), `titles` |
+| D9.3 | `catalog.json` | `name`, `videoRatio` (~~chia ước chung lớn nhất~~ sửa 11/12/2026: kích thước thật w/h), `durationMs` (thời lượng hình), `titles` |
 | D9.4 | Thành phần | Đã publish + đang publish; thứ tự theo sổ ghi, mới lên đầu; ẩn / gỡ chưa xét |
 | D9.5 | Định dạng | UTF-8, không `\u....`, thứ tự cố định, xuống dòng |
 | D9.6 | Lịch sử | Lưu bản catalog đã publish vào repo công cụ; có chế độ chỉ cập nhật catalog |

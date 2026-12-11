@@ -12,7 +12,7 @@ out/templates/<name>/
   preview.mp4        bản 360p, không tiếng, cho màn danh sách
 ```
 
-> Đợt hiện tại có `inspect`, `build`, `review`, `pick`, `retitle`, `status` và `menu.bat`. Lệnh **`publish`** (dựng catalog, upload Firebase, tăng `video_template_catalog_version`, xuất pack)
+> Đợt hiện tại có `inspect`, `build`, `review`, `pick`, `retitle`, `catalog`, `status` và `menu.bat`. Lệnh **`publish`** ( upload Firebase, tăng `video_template_catalog_version`, xuất pack)
 
 ## Bối cảnh
 
@@ -244,6 +244,43 @@ Cửa sổ hiện từng frame, bấm 4 góc theo thứ tự tl → tr → br �
 
 Không truyền `name`: đặt tên cho mọi template chưa publish đang dùng tên tạm (build lúc AI chưa dùng được). Truyền `name`: đặt lại tên cho đúng template đó, kể cả template đã có tên AI. `--redo` (không truyền `name`): đặt lại cho mọi template chưa publish. Lấy frame từ `video.mp4` đã build, cập nhật `titles` trong sổ ghi và trang soát; **`name` giữ nguyên**.
 
+### `catalog` — dựng catalog cho app
+
+```powershell
+.venv\Scripts\python vtd.py catalog
+```
+
+Dựng lại toàn bộ 2 file trong `out/catalog/` (menu: mục 11). Thường **không cần gọi tay**: sau mọi lệnh của tool (kể cả `build --rebuild` / `--as-new`, `retitle`, `pick`, `review --mark`), nếu dữ liệu nguồn đổi so với lần dựng trước thì tool tự dựng lại. Sửa tay `registry/order.json` / `registry/release.json` thì catalog được dựng lại ở lần chạy lệnh tiếp theo (hoặc gọi `catalog` ngay).
+
+| File | Nội dung |
+|---|---|
+| `debug_catalog.json` | Mọi template đã build xong, theo thứ tự `registry/order.json` |
+| `catalog.json` (bản chính) | Chỉ template có tên trong `registry/release.json` (mảng tên; chưa có file = danh sách rỗng), giữ thứ tự `order.json`. Mọi template trong đó phải **đã soát**; có template chưa soát / chưa build thì báo lỗi và **không dựng** `catalog.json` (giữ file cũ) |
+
+Định dạng (hợp đồng với app — chỉ được thêm trường, không đổi nghĩa; không có trường version):
+
+```json
+{"templates":[{"name":"airport_lightbox_20261130_1438","videoRatio":{"w":1280,"h":720},"durationMs":10040,"titles":{"en":"Airport Lightbox","vi":"…"}}]}
+```
+
+- `name`: tên thư mục trong `out/templates/` và trên Storage, đúng mẫu `^[a-z0-9_]+$`.
+- `videoRatio`: `video.width` / `video.height` của `placeholder.json`.
+- `durationMs`: thời lượng `video.mp4` (`ffprobe format=duration`), làm tròn ms.
+- `titles`: nguyên `titles` trong sổ ghi (khoá = mã thư mục `values-xx`, 44 ngôn ngữ, `en` bắt buộc).
+- UTF-8, không `\u....`, dạng gọn; ghi ra file tạm rồi đổi tên.
+
+**Lỗi → dừng, không ghi đè file cũ:** thiếu 1 trong 4 file template, `name` sai mẫu / trùng, thiếu `titles.en`, tên trong `release.json` không có trong `order.json`. **Cảnh báo (vẫn ghi):** template thiếu bản dịch (ít hơn 44 ngôn ngữ) → chạy `retitle <name>`.
+
+**Firebase** (cho lệnh `publish` sau này):
+
+| Thứ | Bản chính | Bản debug |
+|---|---|---|
+| File template (Storage) | `poster-maker/templates/video_templates/<name>/` (dùng chung) | (chung) |
+| Catalog (Storage) | `poster-maker/templates/video_templates/catalog.json` | `poster-maker/templates/video_templates/debug_catalog.json` |
+| Version (Realtime DB, kiểu số) | `poster-maker/video_template_catalog_version` | `poster-maker/debug_video_template_catalog_version` |
+
+Thứ tự publish bắt buộc: **file template → catalog → tăng version** (H11). Catalog luôn giữ đủ `titles` (H10). Template đã upload thì không sửa, chỉ thêm (K1.13).
+
 ### `status`
 
 ```powershell
@@ -272,12 +309,14 @@ Phần biểu tượng + chữ lấy từ `assets/sample_poster_content.png` (PN
 | `config.local.json` | Đường dẫn máy riêng (repo app, ffmpeg) | Không |
 | `registry/templates/*.json` | Sổ ghi từng template | Có |
 | `registry/order.json` | Thứ tự hiển thị (mới lên đầu) | Có |
+| `registry/release.json` | Mảng tên template đưa vào `catalog.json` bản chính (chưa có file = rỗng) | Có |
 | `registry/pending/*.json` | Ghi đè / góc chọn tay cho video chưa có template (tự xoá khi build xong) | Có |
 | `registry/inventory.csv` | Sổ kiểm kê video nguồn (kèm nguồn / giấy phép) | Có |
 | `data/locales.txt` | Bản sao danh sách ngôn ngữ của app (dự phòng; lệch thì cảnh báo) | Có |
 | `assets/` | Ảnh poster mẫu | Có |
 | `input/` | Chỗ bỏ video nguồn (git chỉ giữ `.gitkeep`) | Không |
 | `out/` | Kết quả build, file soát, ảnh inspect | Không |
+| `out/catalog/` | `catalog.json` + `debug_catalog.json` tự dựng sau mỗi lần dữ liệu đổi | Không |
 
 ## Quy ước toạ độ
 
@@ -347,6 +386,7 @@ Những chỗ **khác plan ban đầu** hoặc phát sinh khi làm. Người sau
 | 07/12/2026 | Build không còn xoá dở thư mục template khi có file đang mở (vd. `video.mp4` mở trong trình xem video): đổi tên thư mục cũ trước, bị khoá thì chờ tối đa 5 phút, bản cũ giữ nguyên | Dev gặp thư mục chỉ còn `video.mp4` sau lỗi WinError 32 | — |
 | 07/12/2026 | **Sửa lỗi ghép mất poster ở khung nghiêng phối cảnh mạnh:** `compose.composite` chỉ vẽ ở chỗ w (Z) > 0, mà `getPerspectiveTransform` chuẩn hoá để w dương ở gốc ảnh (0,0); khi đường chân trời của phép biến đổi nằm giữa gốc ảnh và khung thì w âm trên cả khung → không vẽ gì. Nay đổi dấu cả ma trận cho w dương tại tâm khung (kết quả hình không đổi) | `airport_lightbox` frame 0–16 còn nguyên vùng xanh (~120.000 điểm / frame) dù 4 góc dò đúng. Quét mọi template: chỉ mẫu này bị | **Báo bên app:** shader / code dựng ma trận của app cần xử lý giống vậy (chuẩn hoá dấu ma trận theo tâm quad, hoặc không loại pixel theo dấu w), nếu không poster sẽ mất ở các frame này |
 | 10/12/2026 | **Template không tiếng:** `video.mp4` không lấy tiếng gốc nữa; kiểm tra sau nén thấy còn tiếng thì dừng (bỏ cảnh báo `av_duration`) | Dev yêu cầu tắt tiếng mọi template. 25 template đã build được bỏ tiếng bằng cách chép nguyên luồng hình (không nén lại, mã băm hình giữ nguyên): 13 mẫu có tiếng, 12 mẫu vốn không tiếng | Thay quyết định O3 (27/11/2026: giữ tiếng gốc) |
+| 11/12/2026 | **Tự dựng catalog:** lệnh `catalog` (menu mục 11) + tự dựng lại sau mọi lệnh khi dữ liệu nguồn đổi → `out/catalog/debug_catalog.json` (mọi template đã build) và `catalog.json` (template trong `registry/release.json`, phải đã soát) | Dev yêu cầu: catalog đang dựng tay, cần file sẵn để upload. `videoRatio` = kích thước thật (không chia ước chung), dạng gọn (không thụt lề) theo hợp đồng với app | Thay D9.2 / D9.3 / D9.5 (catalog lúc `publish`, chia ước chung, có xuống dòng). Upload / tăng version vẫn để `publish` |
 
 ## Việc còn mở
 

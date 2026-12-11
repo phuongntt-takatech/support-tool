@@ -227,6 +227,11 @@ def do_open_folder() -> None:
     os.startfile(str(INPUT))  # noqa: S606 (Windows)
 
 
+def do_catalog() -> None:
+    from . import catalog
+    catalog.refresh(force=True)
+
+
 ITEMS = [
     ("1", "Kiểm kê video mới trong input/", do_inspect),
     ("2", "Build video mới trong input/", do_build),
@@ -238,6 +243,7 @@ ITEMS = [
     ("8", "Mở thư mục input/", do_open_folder),
     ("9", "AI đặt tên + dịch cho template đã build (không build lại)", do_retitle),
     ("10", "Mở báo cáo kiểm kê (mọi video, kể cả video lỗi)", do_report),
+    ("11", "Dựng lại catalog (out/catalog/)", do_catalog),
 ]
 
 
@@ -277,4 +283,9 @@ def main() -> None:
                 f.write(f"\n===== {datetime.now():%Y-%m-%d %H:%M:%S} — mục {choice} =====\n{tb}")
             print(f"\n!! Lỗi không lường trước:\n{tb}")
             print(f"Đã ghi lỗi vào {log_path}. Gửi file này cho người bảo trì tool.")
+        try:  # dữ liệu catalog đổi thì dựng lại out/catalog/
+            from . import catalog
+            catalog.refresh(quiet=True)
+        except Exception as e:
+            print(f"!! Catalog: {e}")
         _pause()
