@@ -218,6 +218,9 @@ def build_one(video: Path, *, as_new: bool = False, no_ai: bool = False, force: 
     if rec and rec.get("titles", {}).get("en"):
         titles, tsrc = rec["titles"], rec.get("titlesSource")
         log(f"  Giữ tên đã có: {titles['en']}")
+        if tsrc == "fallback":  # build lại vẫn nhắc: tên dự phòng chỉ có tiếng Anh, chưa dịch
+            warns.append(Warn("title_fallback", f"Tên lấy từ tên file: '{titles['en']}', chưa có bản dịch — "
+                                                f"chạy `retitle {rec['name']}` hoặc sửa trong sổ ghi"))
     else:
         existing_titles = [r["titles"]["en"] for r in all_recs if r.get("titles", {}).get("en")]
         titles, tsrc = None, None
