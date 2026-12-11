@@ -118,7 +118,7 @@ Bộ data của 1–2 video đầu tiên cũng chính là **dữ liệu thật c
 | `build` | Làm trọn D3–D9 cho một video (hoặc cả thư mục): đặt tên, dò 4 góc, nới khung, ghép poster mẫu, nén `video.mp4`, cắt thumb / preview, ghi `placeholder.json`, kèm **file soát lỗi** | Thoải mái |
 | `review` | Mở file soát lỗi: video poster bàn cờ đè đúng như app (D7), ảnh vẽ 4 góc ở nhiều frame, báo cáo cảnh báo, tên AI đặt | Thoải mái |
 | `catalog` (thêm 11/12/2026) | Dựng lại `out/catalog/catalog.json` (template trong `registry/release.json`, đã soát) + `debug_catalog.json` (mọi template đã build); cũng tự chạy sau mọi lệnh khi dữ liệu đổi | Thoải mái |
-| `publish` | Kiểm tra toàn bộ (D10) → dựng catalog → upload Firebase → tăng `catalogVersion` → (tuỳ chọn) xuất thumb / preview cho pack | **Không đảo ngược** (D7 "không upload đè"); từ chối nếu `name` đã tồn tại trên Firebase; nên yêu cầu xác nhận "đã review" |
+| `publish` | Kiểm tra toàn bộ (D10) → chạy `catalog` (bắt buộc, sửa 11/12/2026) → **từ chối nếu `catalog.json` bản chính rỗng** → upload Firebase → tăng `catalogVersion` → (tuỳ chọn) xuất thumb / preview cho pack | **Không đảo ngược** (D7 "không upload đè"); từ chối nếu `name` đã tồn tại trên Firebase; nên yêu cầu xác nhận "đã review" |
 
 ### 7.2. Công cụ tự suy ra (đầu vào chỉ có video)
 
