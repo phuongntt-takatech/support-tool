@@ -47,6 +47,7 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("names", nargs="*", help="name template (bỏ trống = mọi template đang dùng tên tạm)")
     sp.add_argument("--redo", action="store_true", help="cùng names trống: đặt lại cả template đã có tên AI")
 
+    sub.add_parser("catalog", help="Dựng lại out/catalog/catalog.json + debug_catalog.json")
     sub.add_parser("status", help="Liệt kê template và trạng thái")
     sp = sub.add_parser("report", help="Tạo / mở báo cáo kiểm kê out/inspect/index.html")
     sp.add_argument("--no-open", action="store_true", help="không mở trình duyệt")
@@ -60,7 +61,19 @@ def main(argv: list[str] | None = None) -> None:
     if a.cmd == "menu":
         from . import menu
         menu.main()
-    elif a.cmd == "inspect":
+        return
+    if a.cmd == "catalog":
+        from . import catalog
+        catalog.run()
+        return
+    _dispatch(a)
+    # Sau mọi lệnh: dữ liệu catalog đổi (build, retitle, pick, review --mark, sửa tay order/release) thì dựng lại
+    from . import catalog
+    catalog.refresh(quiet=True)
+
+
+def _dispatch(a) -> None:
+    if a.cmd == "inspect":
         from . import inspect_cmd
         inspect_cmd.run(a.path, recheck=a.recheck)
     elif a.cmd == "build":

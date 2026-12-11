@@ -6,13 +6,13 @@ Công cụ tạo và cập nhật data cho tính năng **Video Template** của 
 
 ```text
 out/templates/<name>/
-  video.mp4          video đã chuẩn hoá, ĐÃ GHÉP poster mẫu "YOUR POSTER HERE" vào khung
+  video.mp4          video đã chuẩn hoá, ĐÃ GHÉP poster mẫu "YOUR POSTER HERE" vào khung, không tiếng
   placeholder.json   4 góc theo từng frame (chính là 4 góc đã dùng để ghép), fps, previewFrame, bleedPx, posterRatio
   thumb.webp         frame previewFrame cắt từ video.mp4, rộng 540
   preview.mp4        bản 360p, không tiếng, cho màn danh sách
 ```
 
-> Đợt hiện tại có `inspect`, `build`, `review`, `pick`, `retitle`, `status` và `menu.bat`. Lệnh **`publish`** (dựng catalog, upload Firebase, tăng `video_template_catalog_version`, xuất pack)
+> Đợt hiện tại có `inspect`, `build`, `review`, `pick`, `retitle`, `catalog`, `status` và `menu.bat`. Lệnh **`publish`** (upload Firebase, tăng `video_template_catalog_version`, xuất pack) chưa làm; catalog do tool tự dựng, trong lúc chờ thì cập nhật Firebase bằng tay theo mục [Cập nhật lên Firebase bằng tay](#cập-nhật-lên-firebase-bằng-tay).
 
 ## Bối cảnh
 
@@ -162,7 +162,7 @@ Lệnh đầu build mọi video **mới** trong `input/`; lệnh sau build một
 Làm trọn cho từng video:
 
 1. **Lượt 1 – dò:** đọc frame đã chuẩn hoá (xoay đúng chiều, ≤ 30 fps cố định, frame đầu ở 0); học màu xanh của video; dò 4 góc mọi frame (khớp 4 đường thẳng, mép ở điểm giữa dải chuyển màu); nhóm A lấy trung vị → 1 quad, nhóm B làm mượt hai chiều + nội suy frame dò lỗi; **không nới khung** (`config.json` → `bleed.fixedExpandPx` = 0; đặt số px để nới cố định, hoặc `null` để tự tính theo viền nhoè + 1, trần 6 px); viền nhoè vẫn được đo, lớn hơn độ nới thì cảnh báo `blur_over_expand`; chọn `previewFrame`, `posterRatio`.
-2. **Lượt 2 – ghép và nén:** đọc lại video giống hệt lượt 1 (so số frame + mã băm vài frame), khử hắt sáng xanh sát khung (nếu đo thấy), ghép poster mẫu phủ kín tứ giác đã nới theo đúng phép toán shader của app, nén **một lần** ra `video.mp4` (H.264, CRF 18, keyframe mỗi giây, BT.709, giữ tiếng gốc).
+2. **Lượt 2 – ghép và nén:** đọc lại video giống hệt lượt 1 (so số frame + mã băm vài frame), khử hắt sáng xanh sát khung (nếu đo thấy), ghép poster mẫu phủ kín tứ giác đã nới theo đúng phép toán shader của app, nén **một lần** ra `video.mp4` (H.264, CRF 18, keyframe mỗi giây, BT.709, **không tiếng**: bỏ tiếng gốc, kiểm tra sau nén còn tiếng thì dừng).
 3. Kiểm tra sau nén (số frame = số quad, frame đầu ở 0, không cờ xoay, đúng kích thước / fps); lệch là dừng.
 4. `thumb.webp`, `preview.mp4`, `placeholder.json`.
 5. AI (Gemini, chuyển model khi bị giới hạn) xem frame đã ghép poster mẫu, đặt tên tiếng Anh theo quy định + dịch sang mọi ngôn ngữ của app. Sai quy định thì gọi lại một lần; vẫn sai thì dùng tên từ tên file + cảnh báo.
@@ -244,11 +244,90 @@ Cửa sổ hiện từng frame, bấm 4 góc theo thứ tự tl → tr → br �
 
 Không truyền `name`: đặt tên cho mọi template chưa publish đang dùng tên tạm (build lúc AI chưa dùng được). Truyền `name`: đặt lại tên cho đúng template đó, kể cả template đã có tên AI. `--redo` (không truyền `name`): đặt lại cho mọi template chưa publish. Lấy frame từ `video.mp4` đã build, cập nhật `titles` trong sổ ghi và trang soát; **`name` giữ nguyên**.
 
+### `catalog` — dựng catalog cho app
+
+```powershell
+.venv\Scripts\python vtd.py catalog
+```
+
+Dựng lại toàn bộ 2 file trong `out/catalog/` (menu: mục 11). Thường **không cần gọi tay**: sau mọi lệnh của tool (kể cả `build --rebuild` / `--as-new`, `retitle`, `pick`, `review --mark`), nếu dữ liệu nguồn đổi so với lần dựng trước thì tool tự dựng lại. Sửa tay `registry/order.json` / `registry/release.json` thì catalog được dựng lại ở lần chạy lệnh tiếp theo (hoặc gọi `catalog` ngay).
+
+| File | Nội dung |
+|---|---|
+| `debug_catalog.json` | Mọi template đã build xong, theo thứ tự `registry/order.json` |
+| `catalog.json` (bản chính) | Chỉ template có tên trong `registry/release.json` (mảng tên; chưa có file = danh sách rỗng), giữ thứ tự `order.json`. Mọi template trong đó phải **đã soát**; có template chưa soát / chưa build thì báo lỗi và **không dựng** `catalog.json` (giữ file cũ) |
+
+Định dạng (hợp đồng với app — chỉ được thêm trường, không đổi nghĩa; không có trường version):
+
+```json
+{"templates":[{"name":"airport_lightbox_20261130_1438","videoRatio":{"w":1280,"h":720},"durationMs":10040,"titles":{"en":"Airport Lightbox","vi":"…"}}]}
+```
+
+- `name`: tên thư mục trong `out/templates/` và trên Storage, đúng mẫu `^[a-z0-9_]+$`.
+- `videoRatio`: `video.width` / `video.height` của `placeholder.json`.
+- `durationMs`: thời lượng `video.mp4` (`ffprobe format=duration`), làm tròn ms.
+- `titles`: nguyên `titles` trong sổ ghi (khoá = mã thư mục `values-xx`, 44 ngôn ngữ, `en` bắt buộc).
+- UTF-8, không `\u....`, dạng gọn; ghi ra file tạm rồi đổi tên.
+
+**Lỗi → dừng, không ghi đè file cũ:** thiếu 1 trong 4 file template, `name` sai mẫu / trùng, thiếu `titles.en`, tên trong `release.json` không có trong `order.json`. **Cảnh báo (vẫn ghi):** template thiếu bản dịch (ít hơn 44 ngôn ngữ) → chạy `retitle <name>`.
+
+**Firebase** (upload bằng tay theo mục [Cập nhật lên Firebase bằng tay](#cập-nhật-lên-firebase-bằng-tay); sau này lệnh `publish`):
+
+| Thứ | Bản chính | Bản debug |
+|---|---|---|
+| File template (Storage) | `poster-maker/video_templates/<name>/` (dùng chung) | (chung) |
+| Catalog (Storage) | `poster-maker/video_templates/catalog.json` | `poster-maker/video_templates/debug_catalog.json` |
+| Version (Realtime DB, kiểu **số**) | `poster-maker/video_template_catalog_version` | **Không có version.** App debug chỉ tải `debug_catalog.json` khi trên máy chưa có catalog → muốn thấy catalog mới thì Xoá dữ liệu app trên máy thử |
+
+Thứ tự bắt buộc: **file template → catalog → tăng version** (bản chính) (H11). Catalog luôn giữ đủ `titles` (H10). Template đã upload thì không sửa, chỉ thêm (K1.13).
+
 ### `status`
 
 ```powershell
 .venv\Scripts\python vtd.py status
 ```
+
+## Cập nhật lên Firebase bằng tay
+
+Chỉ thao tác trên [Firebase Console](https://console.firebase.google.com) (project của PosterMaker), không dùng dòng lệnh. Đường dẫn và khoá xem bảng Firebase ở mục [`catalog`](#catalog--dựng-catalog-cho-app).
+
+### 0. Chuẩn bị
+
+- Chạy `.venv\Scripts\python vtd.py catalog` để file trong `out\catalog\` đúng bản tool dựng.
+- **Không** mở / format file trong `out\` bằng VS Code (autoSave sẽ ghi đè bản đã format).
+
+### 1. Upload template mới (Storage) — chỉ THÊM, không ghi đè, không xoá
+
+1. Console → **Storage** → vào thư mục `poster-maker`.
+2. Chưa có thư mục `video_templates` thì bấm **Create folder** → `video_templates`, tạo **ngay trong `poster-maker`**, ngang hàng `templates`, `fonts`... (app dùng assetssdk 1.0.6, `AssetType("video_templates")`).
+   **Không** tạo trong `templates/`: app không tìm ở đó.
+3. Trong `video_templates`, với **mỗi** template mới:
+   - **Create folder** → tên **đúng bằng** tên thư mục trong `out\templates\` (vd. `airport_lightbox_20261130_1438`, giữ cả phần ngày giờ).
+   - Vào thư mục đó → **Upload file** → chọn cả 4 file từ `out\templates\<name>\`: `video.mp4`, `placeholder.json`, `thumb.webp`, `preview.mp4`.
+4. Template **đã có** trên Storage thì bỏ qua, **không** upload lại (K1.13: đã upload thì không sửa).
+5. Kiểm: mỗi thư mục template trên Storage có đúng 4 file, dung lượng khớp file trên máy.
+
+### 2a. Bản debug
+
+1. Storage → `poster-maker/video_templates/` → **Upload file** → `out\catalog\debug_catalog.json` (ghi đè file cũ cùng tên; kiểm cột ngày sửa đã đổi).
+2. Trên máy thử: **Cài đặt → Ứng dụng → PosterMaker → Bộ nhớ → Xoá dữ liệu**. Mở lại app.
+   Lưu ý: xoá dữ liệu mất luôn poster đã lưu / cài đặt của bản debug trên máy đó.
+
+### 2b. Bản chính
+
+1. Storage → `poster-maker/video_templates/` → **Upload file** → `out\catalog\catalog.json` (ghi đè file cũ; kiểm ngày sửa đã đổi).
+   **Không** upload khi file là `{"templates":[]}` (rỗng → màn List của mọi người trống).
+2. Console → **Realtime Database** → tab **Data** → mở nút `poster-maker` → `video_template_catalog_version`: bấm vào giá trị, **tăng thêm 1**, Enter.
+   Chưa có khoá thì bấm **+** ở `poster-maker`, tên `video_template_catalog_version`, giá trị `1`.
+   Giá trị phải là **số** (`2`), không có dấu ngoặc kép (`"2"` là chuỗi → app đọc lỗi).
+
+### Thứ tự bắt buộc
+
+Template (bước 1) → catalog (bước 2) → tăng version (chỉ bản chính). Làm ngược thì app thấy version mới nhưng tải phải dữ liệu chưa có (H11).
+
+### Gỡ template lỗi
+
+Bỏ tên khỏi `registry/release.json` (bản chính) hoặc `registry/order.json` (debug) → upload lại catalog → tăng version (bản chính). **Không** xoá thư mục template trên Storage (máy cũ có thể đang dùng).
 
 ## Ảnh mẫu "YOUR POSTER HERE"
 
@@ -272,12 +351,14 @@ Phần biểu tượng + chữ lấy từ `assets/sample_poster_content.png` (PN
 | `config.local.json` | Đường dẫn máy riêng (repo app, ffmpeg) | Không |
 | `registry/templates/*.json` | Sổ ghi từng template | Có |
 | `registry/order.json` | Thứ tự hiển thị (mới lên đầu) | Có |
+| `registry/release.json` | Mảng tên template đưa vào `catalog.json` bản chính (chưa có file = rỗng) | Có |
 | `registry/pending/*.json` | Ghi đè / góc chọn tay cho video chưa có template (tự xoá khi build xong) | Có |
 | `registry/inventory.csv` | Sổ kiểm kê video nguồn (kèm nguồn / giấy phép) | Có |
 | `data/locales.txt` | Bản sao danh sách ngôn ngữ của app (dự phòng; lệch thì cảnh báo) | Có |
 | `assets/` | Ảnh poster mẫu | Có |
 | `input/` | Chỗ bỏ video nguồn (git chỉ giữ `.gitkeep`) | Không |
 | `out/` | Kết quả build, file soát, ảnh inspect | Không |
+| `out/catalog/` | `catalog.json` + `debug_catalog.json` tự dựng sau mỗi lần dữ liệu đổi | Không |
 
 ## Quy ước toạ độ
 
@@ -346,12 +427,16 @@ Những chỗ **khác plan ban đầu** hoặc phát sinh khi làm. Người sau
 | 07/12/2026 | Đường xu hướng: **khớp từng góc riêng, 1 điểm uốn mỗi 0,5 s** (`trendJoint` = false, `trendKnotSec` = 0,5) | Sau khi dò mép sạch, mô hình chung 4 góc làm Downtown lệch khỏi mép (tb 0,56, max 1,46 px — không theo kịp méo phối cảnh); từng góc 0,5 s: Downtown tb 0,22 / max 1,01, Street tb 0,19, gia tốc vẫn nhỏ (max ≤ 0,14 px/frame²) | Mô hình chung 4 góc vẫn giữ trong code, bật lại bằng `trendJoint` = true |
 | 07/12/2026 | Build không còn xoá dở thư mục template khi có file đang mở (vd. `video.mp4` mở trong trình xem video): đổi tên thư mục cũ trước, bị khoá thì chờ tối đa 5 phút, bản cũ giữ nguyên | Dev gặp thư mục chỉ còn `video.mp4` sau lỗi WinError 32 | — |
 | 07/12/2026 | **Sửa lỗi ghép mất poster ở khung nghiêng phối cảnh mạnh:** `compose.composite` chỉ vẽ ở chỗ w (Z) > 0, mà `getPerspectiveTransform` chuẩn hoá để w dương ở gốc ảnh (0,0); khi đường chân trời của phép biến đổi nằm giữa gốc ảnh và khung thì w âm trên cả khung → không vẽ gì. Nay đổi dấu cả ma trận cho w dương tại tâm khung (kết quả hình không đổi) | `airport_lightbox` frame 0–16 còn nguyên vùng xanh (~120.000 điểm / frame) dù 4 góc dò đúng. Quét mọi template: chỉ mẫu này bị | **Báo bên app:** shader / code dựng ma trận của app cần xử lý giống vậy (chuẩn hoá dấu ma trận theo tâm quad, hoặc không loại pixel theo dấu w), nếu không poster sẽ mất ở các frame này |
+| 10/12/2026 | **Template không tiếng:** `video.mp4` không lấy tiếng gốc nữa; kiểm tra sau nén thấy còn tiếng thì dừng (bỏ cảnh báo `av_duration`) | Dev yêu cầu tắt tiếng mọi template. 25 template đã build được bỏ tiếng bằng cách chép nguyên luồng hình (không nén lại, mã băm hình giữ nguyên): 13 mẫu có tiếng, 12 mẫu vốn không tiếng | Thay quyết định O3 (27/11/2026: giữ tiếng gốc) |
+| 11/12/2026 | **Tự dựng catalog:** lệnh `catalog` (menu mục 11) + tự dựng lại sau mọi lệnh khi dữ liệu nguồn đổi → `out/catalog/debug_catalog.json` (mọi template đã build) và `catalog.json` (template trong `registry/release.json`, phải đã soát) | Dev yêu cầu: catalog đang dựng tay, cần file sẵn để upload. `videoRatio` = kích thước thật (không chia ước chung), dạng gọn (không thụt lề) theo hợp đồng với app | Thay D9.2 / D9.3 / D9.5 (catalog lúc `publish`, chia ước chung, có xuống dòng). Upload / tăng version vẫn để `publish` |
+| 11/12/2026 | **Bản debug không có version:** bỏ khoá `poster-maker/debug_video_template_catalog_version`; app debug chỉ tải `debug_catalog.json` khi máy chưa có catalog (muốn thấy bản mới thì Xoá dữ liệu app). Thêm mục **Cập nhật lên Firebase bằng tay** (Firebase Console) | Dev yêu cầu: chưa có `publish`, cần quy trình upload tay rõ ràng | Version chỉ còn ở bản chính `poster-maker/video_template_catalog_version` (số) |
+| 11/12/2026 | **Đổi đường dẫn Storage:** video template ở `poster-maker/video_templates/` (ngang hàng `templates/`), catalog `poster-maker/video_templates/{catalog,debug_catalog}.json`; pack PAD `video_templates/<name>/` (không appId). Bỏ hẳn đường dẫn cũ (thư mục `video_templates` nằm trong `templates/`) | App nâng assetssdk lên 1.0.6, tự đặt loại tài nguyên `AssetType("video_templates")`. Chưa upload gì nên không cần chuyển dữ liệu | Version không đổi: `poster-maker/video_template_catalog_version` |
 
 ## Việc còn mở
 
 | Việc | Ai | Ghi chú |
 |---|---|---|
-| Lệnh **`publish`** (D10, D11): kiểm tra toàn bộ, dựng `catalog.json`, upload Firebase Storage, tăng `video_template_catalog_version`, xuất pack | Dev, sau khi team xác nhận | Cần quyền ghi Storage + Realtime DB; xác nhận đường dẫn `<appId>/templates/video_templates/` và khoá. Trong lúc chờ có thể upload tay qua Console đúng thứ tự (file template → `catalog.json` → tăng version) |
+| Lệnh **`publish`** (D10, D11): kiểm tra toàn bộ, upload Firebase Storage (catalog đã do tool tự dựng), tăng `video_template_catalog_version`, xuất pack | Dev | Cần quyền ghi Storage + Realtime DB. Đường dẫn đã chốt 11/12/2026: `<appId>/video_templates/` (assetssdk 1.0.6), version `<appId>/video_template_catalog_version`. Phải **chạy `catalog` trước khi upload** và **từ chối `catalog.json` rỗng**. Trong lúc chờ upload tay theo mục [Cập nhật lên Firebase bằng tay](#cập-nhật-lên-firebase-bằng-tay) |
 | Xin designer bản gốc 24 fps (không qua chuyển 30 fps) của `0_Setting_Display`, `0_Display_Electronics`, `0_Prores_4444_Setting`, `0_Prores_4444_Electronics` nếu còn; tool đã tự bỏ frame lặp nhưng bản gốc vẫn sạch hơn | Designer | |
 | Video khung trắng có nắng chói làm màu biển đổi mạnh (vd. `5962422_Screen_White`) không dò tự động được | Dev | Xem ảnh trong báo cáo kiểm kê; menu mục **6** chọn góc tay ở vài frame mốc rồi build, hoặc ghi Bỏ |
 | Bản PNG độ phân giải cao của biểu tượng + chữ "YOUR POSTER HERE" → `assets/sample_poster_content.png`, rồi build lại mọi template (`--rebuild`) | Designer | Hiện cắt tạm từ ảnh 850 px (cảnh báo `temp_sample`) |
