@@ -616,7 +616,7 @@ Pack được tải ngầm cho **mọi user** (K1.15), nên preview phải nhẹ
 
 ### 14.2. `catalog.json` (một file chung, tạo lúc `publish`)
 
-> **Sửa 11/12/2026:** tool tự dựng `out/catalog/catalog.json` + `debug_catalog.json` sau mỗi lần dữ liệu đổi (lệnh `catalog`, xem README). `videoRatio` = `video.width` / `video.height` của `placeholder.json` (**không** chia ước chung), file dạng gọn. Bản chính chỉ gồm template trong `registry/release.json` (đã soát); bản debug gồm mọi template đã build. Firebase: catalog ở `poster-maker/templates/video_templates/{catalog,debug_catalog}.json`, version ở `poster-maker/video_template_catalog_version` / `poster-maker/debug_video_template_catalog_version` (số); thứ tự publish: file template → catalog → tăng version (H11). Phần dưới là bản chốt 27/11, giữ để tra cứu.
+> **Sửa 11/12/2026:** tool tự dựng `out/catalog/catalog.json` + `debug_catalog.json` sau mỗi lần dữ liệu đổi (lệnh `catalog`, xem README). `videoRatio` = `video.width` / `video.height` của `placeholder.json` (**không** chia ước chung), file dạng gọn. Bản chính chỉ gồm template trong `registry/release.json` (đã soát); bản debug gồm mọi template đã build. Firebase: catalog ở `poster-maker/templates/video_templates/{catalog,debug_catalog}.json`, version (số) chỉ ở bản chính `poster-maker/video_template_catalog_version`, bản debug không có version (app debug chỉ tải `debug_catalog.json` khi máy chưa có catalog; sửa 11/12/2026); upload tay theo README mục "Cập nhật lên Firebase bằng tay"; thứ tự publish: file template → catalog → tăng version (H11). Phần dưới là bản chốt 27/11, giữ để tra cứu.
 
 | Trường | Lấy từ |
 |---|---|
