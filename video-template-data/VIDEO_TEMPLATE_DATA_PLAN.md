@@ -21,7 +21,7 @@ catalog.json         ← templates[ name, videoRatio, durationMs, titles ]
 video_template_pack/ ← bản sao thumb.webp + preview.mp4 (PAD pack, K1.15)
 ```
 
-Sau đó upload lên Firebase Storage (`<appId>/video_templates/`), tăng `video_template_catalog_version` trên Realtime DB.
+Sau đó upload lên Firebase Storage (`<appId>/video_templates/`), tăng `video_template_version` trên Realtime DB.
 
 ---
 
@@ -118,7 +118,7 @@ Bộ data của 1–2 video đầu tiên cũng chính là **dữ liệu thật c
 | `build` | Làm trọn D3–D9 cho một video (hoặc cả thư mục): đặt tên, dò 4 góc, nới khung, ghép poster mẫu, nén `video.mp4`, cắt thumb / preview, ghi `placeholder.json`, kèm **file soát lỗi** | Thoải mái |
 | `review` | Mở file soát lỗi: video poster bàn cờ đè đúng như app (D7), ảnh vẽ 4 góc ở nhiều frame, báo cáo cảnh báo, tên AI đặt | Thoải mái |
 | `catalog` (thêm 11/12/2026) | Dựng lại `out/catalog/catalog.json` (template trong `registry/release.json`, đã soát) + `debug_catalog.json` (mọi template đã build); cũng tự chạy sau mọi lệnh khi dữ liệu đổi | Thoải mái |
-| `publish` | Kiểm tra toàn bộ (D10) → chạy `catalog` (bắt buộc, sửa 11/12/2026) → **từ chối nếu `catalog.json` bản chính rỗng** → upload Firebase → tăng `catalogVersion` → (tuỳ chọn) xuất thumb / preview cho pack | **Không đảo ngược** (D7 "không upload đè"); từ chối nếu `name` đã tồn tại trên Firebase; nên yêu cầu xác nhận "đã review" |
+| `publish` | Kiểm tra toàn bộ (D10) → chạy `catalog` (bắt buộc, sửa 11/12/2026) → **từ chối nếu `catalog.json` bản chính rỗng** → upload Firebase → tăng `video_template_version` → (tuỳ chọn) xuất thumb / preview cho pack | **Không đảo ngược** (D7 "không upload đè"); từ chối nếu `name` đã tồn tại trên Firebase; nên yêu cầu xác nhận "đã review" |
 
 ### 7.2. Công cụ tự suy ra (đầu vào chỉ có video)
 
@@ -616,7 +616,7 @@ Pack được tải ngầm cho **mọi user** (K1.15), nên preview phải nhẹ
 
 ### 14.2. `catalog.json` (một file chung, tạo lúc `publish`)
 
-> **Sửa 11/12/2026:** tool tự dựng `out/catalog/catalog.json` + `debug_catalog.json` sau mỗi lần dữ liệu đổi (lệnh `catalog`, xem README). `videoRatio` = `video.width` / `video.height` của `placeholder.json` (**không** chia ước chung), file dạng gọn. Bản chính chỉ gồm template trong `registry/release.json` (đã soát); bản debug gồm mọi template đã build. Firebase: file template ở `poster-maker/video_templates/<name>/`, catalog ở `poster-maker/video_templates/{catalog,debug_catalog}.json` (đổi 11/12/2026, assetssdk 1.0.6), version (số) chỉ ở bản chính `poster-maker/video_template_catalog_version`, bản debug không có version (app debug chỉ tải `debug_catalog.json` khi máy chưa có catalog; sửa 11/12/2026); upload tay theo README mục "Cập nhật lên Firebase bằng tay"; thứ tự publish: file template → catalog → tăng version (H11). Phần dưới là bản chốt 27/11, giữ để tra cứu.
+> **Sửa 11/12/2026:** tool tự dựng `out/catalog/catalog.json` + `debug_catalog.json` sau mỗi lần dữ liệu đổi (lệnh `catalog`, xem README). `videoRatio` = `video.width` / `video.height` của `placeholder.json` (**không** chia ước chung), file dạng gọn. Bản chính chỉ gồm template trong `registry/release.json` (đã soát); bản debug gồm mọi template đã build. Firebase: file template ở `poster-maker/video_templates/<name>/`, catalog ở `poster-maker/video_templates/{catalog,debug_catalog}.json` (đổi 11/12/2026, assetssdk 1.0.6), version (số) `poster-maker/video_template_version` dùng chung cho bản chính và debug (sửa 11/12/2026, tên cũ `video_template_catalog_version`; upload catalog nào xong cũng tăng version); upload tay theo README mục "Cập nhật lên Firebase bằng tay"; thứ tự publish: file template → catalog → tăng version (H11). Phần dưới là bản chốt 27/11, giữ để tra cứu.
 
 | Trường | Lấy từ |
 |---|---|
@@ -637,7 +637,7 @@ Pack được tải ngầm cho **mọi user** (K1.15), nên preview phải nhẹ
 | Bản sao danh sách trong repo công cụ | Không tìm thấy repo app |
 | Hai nguồn khác nhau | **Cảnh báo** (app có thể đã thêm ngôn ngữ, cần dịch bổ sung) |
 
-Thêm ngôn ngữ cho template cũ: dịch thêm, publish lại riêng catalog, tăng `catalogVersion`; không đụng thư mục template (D7).
+Thêm ngôn ngữ cho template cũ: dịch thêm, publish lại riêng catalog, tăng `video_template_version`; không đụng thư mục template (D7).
 
 ### 14.4. Sửa plan app cho khớp
 
@@ -730,7 +730,7 @@ Lấy từ designer (video tải từ đâu); tên file bắt đầu bằng dãy
 
 ### 15.5. Chạy thử và báo cáo
 
-- **Chạy thử:** chạy toàn bộ A–C và W, in **kế hoạch** mà không upload: template sẽ upload, catalog mới (trong `out/`) khác bản cũ ở đâu, `catalogVersion` từ bao nhiêu lên bao nhiêu, file xuất cho pack.
+- **Chạy thử:** chạy toàn bộ A–C và W, in **kế hoạch** mà không upload: template sẽ upload, catalog mới (trong `out/`) khác bản cũ ở đâu, `video_template_version` từ bao nhiêu lên bao nhiêu, file xuất cho pack.
 - `publish` thật **chạy lại toàn bộ kiểm tra**, không dùng kết quả lần chạy thử.
 - Mỗi lần publish thật lưu **báo cáo** (thời điểm, template, kết quả kiểm tra, cảnh báo đã xác nhận) vào repo công cụ cùng bản catalog (D9.6).
 
@@ -754,7 +754,7 @@ Lấy từ designer (video tải từ đâu); tên file bắt đầu bằng dãy
 
 ## 16. D11 – Upload và pack (**đã duyệt 27/11/2026**)
 
-`publish` là **chỗ duy nhất chạm Firebase**. Template chỉ thật sự "lên app" khi **có tên trong catalog** và `catalogVersion` đã tăng.
+`publish` là **chỗ duy nhất chạm Firebase**. Template chỉ thật sự "lên app" khi **có tên trong catalog** và `video_template_version` đã tăng.
 
 ### 16.1. Thứ tự (hỏng ở bước nào cũng an toàn)
 
@@ -763,11 +763,11 @@ Lấy từ designer (video tải từ đâu); tên file bắt đầu bằng dãy
 | 1 | Upload 4 file của từng template lên `<appId>/video_templates/<name>/` | Chưa trong catalog, user không thấy. Chạy lại: cảnh báo "upload dở", upload lại đè |
 | 2 | Kiểm tra từng file đã lên đủ (so dung lượng + mã băm) | Như bước 1 |
 | 3 | Upload `catalog.json` mới (đè bản cũ; catalog vốn thay mỗi lần publish) | App cũ chưa tải (version chưa tăng); user mới cài có thể tải nhưng file template đã đủ. Chạy lại: đi tiếp |
-| 4 | **Tăng `catalogVersion`** trên Realtime DB, **làm cuối cùng** ("công tắc" công bố, K1.13) | Chạy lại: tăng |
+| 4 | **Tăng `video_template_version`** trên Realtime DB, **làm cuối cùng** ("công tắc" công bố, K1.13) | Chạy lại: tăng |
 | 5 | Xuất thumb + preview cho pack vào `out/pack/video_templates/<name>/` | Không ảnh hưởng user |
-| 6 | Cập nhật sổ ghi (đã publish, ngày, `catalogVersion`); lưu bản catalog + báo cáo vào repo công cụ (D9.6, D10.9) | Không ảnh hưởng user |
+| 6 | Cập nhật sổ ghi (đã publish, ngày, `video_template_version`); lưu bản catalog + báo cáo vào repo công cụ (D9.6, D10.9) | Không ảnh hưởng user |
 
-Chuẩn bị xong hết (1–3) rồi mới công bố bằng **một thao tác** (4). Mỗi bước chạy lại được, không tạo bản trùng, không tăng `catalogVersion` hai lần cho cùng nội dung.
+Chuẩn bị xong hết (1–3) rồi mới công bố bằng **một thao tác** (4). Mỗi bước chạy lại được, không tạo bản trùng, không tăng `video_template_version` hai lần cho cùng nội dung.
 
 ### 16.2. Upload dở và template đang chạy
 
@@ -783,7 +783,7 @@ Chuẩn bị xong hết (1–3) rồi mới công bố bằng **một thao tác*
 | Loại file | `video/mp4`, `application/json`, `image/webp` |
 | Lưu đệm `catalog.json` | **Không** (cùng đường dẫn bị thay mỗi lần publish) |
 | Lưu đệm file template | Lâu (không bao giờ đổi, D7) |
-| Đường dẫn / khoá | `<appId>/video_templates/`, `video_template_catalog_version` (K1) — **đã xác nhận 11/12/2026** (app dùng assetssdk 1.0.6, `AssetType("video_templates")`); ghi cả hai vào **một file cấu hình** của công cụ, đối chiếu với code app ở V0 |
+| Đường dẫn / khoá | `<appId>/video_templates/`, `video_template_version` (K1) — **đã xác nhận 11/12/2026** (app dùng assetssdk 1.0.6, `AssetType("video_templates")`); ghi cả hai vào **một file cấu hình** của công cụ, đối chiếu với code app ở V0 |
 | Đăng nhập | `gcloud` bằng tài khoản dev (D1.10); quyền ghi Storage + Realtime DB cần hỏi team (D10 C1 thử trước) |
 | Lần đầu | Có thể upload tay qua Firebase Console theo **đúng thứ tự** 16.1 |
 
@@ -795,7 +795,7 @@ Chuẩn bị xong hết (1–3) rồi mới công bố bằng **một thao tác*
 
 | # | Điểm | Chốt |
 |---|---|---|
-| D11.1 | Thứ tự | File template → kiểm tra đủ → `catalog.json` → **tăng `catalogVersion` cuối** → xuất pack → cập nhật sổ ghi, lưu catalog + báo cáo |
+| D11.1 | Thứ tự | File template → kiểm tra đủ → `catalog.json` → **tăng `video_template_version` cuối** → xuất pack → cập nhật sổ ghi, lưu catalog + báo cáo |
 | D11.2 | Upload dở (chưa trong catalog) | Cảnh báo, upload lại đè, đi tiếp |
 | D11.3 | Template đang chạy (đã trong catalog) | **Chặn, giữ D7** |
 | D11.4 | Kiểm tra sau upload | Dung lượng + mã băm từng file |
@@ -819,6 +819,6 @@ Chuẩn bị xong hết (1–3) rồi mới công bố bằng **một thao tác*
 | 1 | ~~Ảnh mẫu~~ đã nhận 27/11/2026 (3:4, 850 px); còn xin **biểu tượng + chữ "YOUR POSTER HERE" bản PNG độ phân giải cao** (D6.2) | Designer |
 | 1b | Sửa plan app K10.11: Choose Poster vẽ ảnh mặc định theo quy tắc dựng của công cụ (không Fill) | Dev |
 | 2 | Nguồn và giấy phép từng video (D10.7, sổ kiểm kê) | Designer |
-| 3 | Quyền ghi Firebase Storage + Realtime DB (đường dẫn `<appId>/video_templates/` và khoá `video_template_catalog_version` **đã xác nhận 11/12/2026**, app dùng assetssdk 1.0.6) | Team |
+| 3 | Quyền ghi Firebase Storage + Realtime DB (đường dẫn `<appId>/video_templates/` và khoá `video_template_version` **đã xác nhận 11/12/2026**, app dùng assetssdk 1.0.6) | Team |
 | 4 | Báo PO: preview ở màn List im lặng (D8) | PO |
 | 5 | Tải toàn bộ video về một thư mục trên máy (ngoài repo) để chạy `inspect` | Dev |
