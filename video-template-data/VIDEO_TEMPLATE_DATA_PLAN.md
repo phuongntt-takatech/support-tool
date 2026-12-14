@@ -764,7 +764,7 @@ Lấy từ designer (video tải từ đâu); tên file bắt đầu bằng dãy
 | 2 | Kiểm tra từng file đã lên đủ (so dung lượng + mã băm) | Như bước 1 |
 | 3 | Upload `catalog.json` mới (đè bản cũ; catalog vốn thay mỗi lần publish) | App cũ chưa tải (version chưa tăng); user mới cài có thể tải nhưng file template đã đủ. Chạy lại: đi tiếp |
 | 4 | **Tăng `video_template_version`** trên Realtime DB, **làm cuối cùng** ("công tắc" công bố, K1.13) | Chạy lại: tăng |
-| 5 | Xuất thumb + preview cho pack vào `out/pack/video_templates/<name>/` | Không ảnh hưởng user |
+| 5 | Xuất thumb + preview cho pack vào `out/pack/video_templates/<name>/` — **gọi lại hàm của lệnh `pack` với `--source release`** (`vtd/pack.py`, thêm 14/12/2026; chép thêm vào `<appRepo>/video_template_pack/src/main/assets/video_templates/` nếu có `appRepo`) | Không ảnh hưởng user |
 | 6 | Cập nhật sổ ghi (đã publish, ngày, `video_template_version`); lưu bản catalog + báo cáo vào repo công cụ (D9.6, D10.9) | Không ảnh hưởng user |
 
 Chuẩn bị xong hết (1–3) rồi mới công bố bằng **một thao tác** (4). Mỗi bước chạy lại được, không tạo bản trùng, không tăng `video_template_version` hai lần cho cùng nội dung.

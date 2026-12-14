@@ -48,6 +48,10 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("--redo", action="store_true", help="cùng names trống: đặt lại cả template đã có tên AI")
 
     sub.add_parser("catalog", help="Dựng lại out/catalog/catalog.json + debug_catalog.json")
+    sp = sub.add_parser("pack", help="Chép thumb + preview vào pack video_template_pack (out/pack/ và repo app)")
+    sp.add_argument("--source", choices=("debug", "release"), default="debug",
+                    help="lấy danh sách từ debug_catalog.json (mặc định) hoặc catalog.json")
+    sp.add_argument("--dry-run", action="store_true", help="chỉ in thêm / ghi đè / xoá, không ghi gì")
     sub.add_parser("status", help="Liệt kê template và trạng thái")
     sp = sub.add_parser("report", help="Tạo / mở báo cáo kiểm kê out/inspect/index.html")
     sp.add_argument("--no-open", action="store_true", help="không mở trình duyệt")
@@ -65,6 +69,10 @@ def main(argv: list[str] | None = None) -> None:
     if a.cmd == "catalog":
         from . import catalog
         catalog.run()
+        return
+    if a.cmd == "pack":  # không đụng catalog
+        from . import pack
+        pack.cli(a.source, a.dry_run)
         return
     _dispatch(a)
     # Sau mọi lệnh: dữ liệu catalog đổi (build, retitle, pick, review --mark, sửa tay order/release) thì dựng lại

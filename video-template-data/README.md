@@ -12,7 +12,7 @@ out/templates/<name>/
   preview.mp4        bản 360p, không tiếng, cho màn danh sách
 ```
 
-> Đợt hiện tại có `inspect`, `build`, `review`, `pick`, `retitle`, `catalog`, `status` và `menu.bat`. Lệnh **`publish`** (upload Firebase, tăng `video_template_version`, xuất pack) chưa làm; catalog do tool tự dựng, trong lúc chờ thì cập nhật Firebase bằng tay theo mục [Cập nhật lên Firebase bằng tay](#cập-nhật-lên-firebase-bằng-tay).
+> Đợt hiện tại có `inspect`, `build`, `review`, `pick`, `retitle`, `catalog`, `pack`, `status` và `menu.bat`. Lệnh **`publish`** (upload Firebase, tăng `video_template_version`, xuất pack) chưa làm; catalog do tool tự dựng, trong lúc chờ thì cập nhật Firebase bằng tay theo mục [Cập nhật lên Firebase bằng tay](#cập-nhật-lên-firebase-bằng-tay).
 
 ## Bối cảnh
 
@@ -281,6 +281,25 @@ Dựng lại toàn bộ 2 file trong `out/catalog/` (menu: mục 11). Thường 
 
 Thứ tự bắt buộc: **file template → catalog (debug hoặc chính) → tăng version sau cùng** (H11). Catalog luôn giữ đủ `titles` (H10). Template đã upload thì không sửa, chỉ thêm (K1.13).
 
+### `pack` — cập nhật Play Asset Delivery pack
+
+```powershell
+.venv\Scripts\python vtd.py pack                    # lấy danh sách từ debug_catalog.json
+.venv\Scripts\python vtd.py pack --dry-run          # chỉ in thêm / ghi đè / xoá, không ghi gì
+.venv\Scripts\python vtd.py pack --source release   # lấy từ catalog.json (rỗng thì dừng)
+```
+
+Menu: mục **12 "Cập nhật pack (debug)"** chạy thử trước, hỏi xác nhận rồi mới chép thật.
+
+Chép `thumb.webp` + `preview.mp4` của các template trong catalog vào pack `video_template_pack` của app, để test pack ngay bằng dữ liệu debug (không chờ catalog bản chính / `publish`).
+
+- **Đích:** luôn có `out/pack/video_templates/<name>/`; nếu `config.local.json` có `appRepo` thì chép thêm vào `<appRepo>/video_template_pack/src/main/assets/video_templates/<name>/`. Module `video_template_pack` phải có sẵn trong repo app (không có thì báo lỗi, tool **không** tự tạo).
+- **Đường dẫn:** `video_templates/<name>/<file>`, **không có appId, không zip** (assetssdk tìm file trong pack theo đường dẫn tương đối này).
+- **Đồng bộ kiểu mirror, chỉ trong thư mục `video_templates/` của đích:** xoá thư mục template không còn trong catalog, ghi đè file đã đổi (so nội dung), không đụng file nào khác.
+- **Kiểm tra trước khi ghi:** thiếu `thumb.webp` / `preview.mp4` của template nào thì báo tên và **không ghi gì**.
+- **Tổng kết:** số template, tổng thumb, tổng preview, tổng pack; cảnh báo preview > 0,6 MB hoặc tổng pack > 50 MB.
+- Không upload Firebase, không sửa catalog, không đổi tên / `titles`, không gọi AI. `publish` sau này gọi lại đúng hàm này với `--source release`.
+
 ### `status`
 
 ```powershell
@@ -362,6 +381,7 @@ Phần biểu tượng + chữ lấy từ `assets/sample_poster_content.png` (PN
 | `input/` | Chỗ bỏ video nguồn (git chỉ giữ `.gitkeep`) | Không |
 | `out/` | Kết quả build, file soát, ảnh inspect | Không |
 | `out/catalog/` | `catalog.json` + `debug_catalog.json` tự dựng sau mỗi lần dữ liệu đổi | Không |
+| `out/pack/video_templates/` | Thumb + preview cho pack PAD (lệnh `pack`) | Không |
 
 ## Quy ước toạ độ
 
@@ -435,6 +455,7 @@ Những chỗ **khác plan ban đầu** hoặc phát sinh khi làm. Người sau
 | 11/12/2026 | **Bản debug không có version:** bỏ khoá `poster-maker/debug_video_template_catalog_version`; app debug chỉ tải `debug_catalog.json` khi máy chưa có catalog (muốn thấy bản mới thì Xoá dữ liệu app). Thêm mục **Cập nhật lên Firebase bằng tay** (Firebase Console) | Dev yêu cầu: chưa có `publish`, cần quy trình upload tay rõ ràng | **Đã thay** ở dòng "Version đổi tên + dùng chung" bên dưới |
 | 11/12/2026 | **Đổi đường dẫn Storage:** video template ở `poster-maker/video_templates/` (ngang hàng `templates/`), catalog `poster-maker/video_templates/{catalog,debug_catalog}.json`; pack PAD `video_templates/<name>/` (không appId). Bỏ hẳn đường dẫn cũ (thư mục `video_templates` nằm trong `templates/`) | App nâng assetssdk lên 1.0.6, tự đặt loại tài nguyên `AssetType("video_templates")`. Chưa upload gì nên không cần chuyển dữ liệu | Version: xem dòng dưới |
 | 11/12/2026 | **Version đổi tên + dùng chung:** khoá Realtime DB `poster-maker/video_template_version` (tên cũ `video_template_catalog_version`) cho **cả** bản chính và debug, giống `template-version` của template ảnh; upload `debug_catalog.json` xong cũng tăng version. Bỏ quy ước "debug không có version, Xoá dữ liệu app" ở dòng trên | Chốt với app 11/12/2026 | Tăng version vì debug làm máy bản chính tải lại `catalog.json` một lần (vô hại); phát hành phải có `catalog.json` không rỗng trước khi tăng |
+| 14/12/2026 | **Lệnh `pack` (menu mục 12):** chép `thumb.webp` + `preview.mp4` theo `debug_catalog.json` (mặc định) / `catalog.json` vào `out/pack/video_templates/<name>/` và `<appRepo>/video_template_pack/src/main/assets/video_templates/<name>/`; mirror chỉ trong `video_templates/`, kiểm đủ file trước khi ghi, `--dry-run` | Dev cần test Play Asset Delivery pack ngay bằng dữ liệu debug, không chờ `publish` | `publish` sau này gọi lại `pack.run(source="release")` |
 
 ## Việc còn mở
 

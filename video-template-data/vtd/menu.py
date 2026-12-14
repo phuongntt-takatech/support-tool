@@ -227,6 +227,16 @@ def do_open_folder() -> None:
     os.startfile(str(INPUT))  # noqa: S606 (Windows)
 
 
+def do_pack() -> None:
+    from . import pack
+    if not pack.run("debug", dry_run=True):
+        return
+    if _ask("\nChép thật vào pack như trên? (gõ y): ").strip().lower() != "y":
+        print("Huỷ.")
+        return
+    pack.run("debug", quiet_plan=True)
+
+
 def do_catalog() -> None:
     from . import catalog
     catalog.refresh(force=True)
@@ -244,6 +254,7 @@ ITEMS = [
     ("9", "AI đặt tên + dịch cho template đã build (không build lại)", do_retitle),
     ("10", "Mở báo cáo kiểm kê (mọi video, kể cả video lỗi)", do_report),
     ("11", "Dựng lại catalog (out/catalog/)", do_catalog),
+    ("12", "Cập nhật pack (debug)", do_pack),
 ]
 
 
