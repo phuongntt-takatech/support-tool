@@ -3107,7 +3107,7 @@
     }
   },
   "build": {
-    "at": "2026-12-09T16:51:24+07:00",
+    "at": "2026-12-10T08:41:42+07:00",
     "group": "B",
     "frames": 169,
     "fps": "24000/1001",
@@ -3182,7 +3182,7 @@
       "pulldown": null
     },
     "outputs": {
-      "video.mp4": "06c77257a0b9559075ebd8eb7699aa9455a8d6a3398432dce61f247bb4dd9973",
+      "video.mp4": "3c31be7b9d47b42b466df0e93ece14cc46da11f6c938b5839237c3e4e2606984",
       "placeholder.json": "2fcf92f04ba1b972d1cf6d8ef3da7bcc6f169650ec2a8f1dbd7d4c0dbde16629",
       "thumb.webp": "d93d0ec29806f4652c51a250e2a05bc3421dd4098c43dcb58dfb340380890d4a",
       "preview.mp4": "4190a5f9cdad91397302302eb8742327a60355ae85b4b1e738f20af1b0f1642f"
