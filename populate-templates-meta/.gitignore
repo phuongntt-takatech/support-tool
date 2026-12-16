@@ -1,0 +1,11 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+service-account*.json
+sa.json
+*-adminsdk-*.json
+.DS_Store
+.idea/
+output/

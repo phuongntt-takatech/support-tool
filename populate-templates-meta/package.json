@@ -1,0 +1,28 @@
+{
+  "name": "populate-templates-meta",
+  "version": "1.0.0",
+  "description": "Generates, reviews and publishes search metadata for PosterMaker templates on Firebase Realtime Database.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node populate.js",
+    "test": "node --test",
+    "colors": "node scripts/colors.js",
+    "check": "node populate.js check --target debug",
+    "report": "node populate.js report --target debug",
+    "smoke:gemini": "node scripts/smoke-gemini.js",
+    "generate": "node populate.js generate --target debug",
+    "publish:debug": "node populate.js publish --target debug --interactive",
+    "publish:production": "node populate.js publish --target production --from debug --interactive"
+  },
+  "dependencies": {
+    "@google/genai": "^2.30.0",
+    "adm-zip": "^0.6.0",
+    "firebase-admin": "^14.3.0",
+    "p-limit": "^6.1.0",
+    "sharp": "^0.35.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
