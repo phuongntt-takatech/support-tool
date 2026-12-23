@@ -26,7 +26,7 @@ Quy trình chính:
 
 Thư mục công cụ: [`populate-templates-meta/`](./populate-templates-meta/)
 
-Hướng dẫn cài đặt, cấu hình, lệnh CLI và quy trình publish: [`populate-templates-meta/README.md`](./populate-templates-meta/README.md).
+Double-click `populate-templates-meta/menu.bat` để chọn việc bằng số; template đã có metadata được tự bỏ qua. Hướng dẫn cài đặt và các bước: [`populate-templates-meta/README.md`](./populate-templates-meta/README.md). Lệnh CLI và chi tiết kỹ thuật: [`TECHNICAL.md`](./populate-templates-meta/TECHNICAL.md).
 
 ## 2. Bundletool — build và cài ứng dụng Android
 
