@@ -9,9 +9,16 @@ import { fileURLToPath } from 'node:url'
 import { loadEnvFile } from './lib/env.js'
 import { encodeKey } from './lib/keys.js'
 import { parseLanguageList } from './lib/locales.js'
+import { runMenu } from './lib/menu.js'
 import { PROMPT_VERSION, SCHEMA_VERSION } from './lib/schema.js'
 
 const projectDir = dirname(fileURLToPath(import.meta.url))
+
+// Before .env is loaded, so the commands the menu starts read the file themselves.
+if (process.argv.length === 2 || process.argv[2] === 'menu') {
+  await runMenu(projectDir)
+  process.exit(0)
+}
 
 await loadEnvFile(join(projectDir, '.env'))
 
@@ -24,6 +31,7 @@ await loadEnvFile(join(projectDir, '.env'))
     const result = spawnSync('npm', ['install', '--no-audit', '--no-fund'], {
       cwd: projectDir,
       stdio: 'inherit',
+      shell: process.platform === 'win32', // npm is npm.cmd on Windows
     })
     if (result.status !== 0) process.exit(result.status ?? 1)
   }
@@ -60,7 +68,6 @@ const PUBLISH_ONLY_FLAGS = {
 }
 
 const cli = await parseCliArgs(process.argv.slice(2))
-if (cli.exit) process.exit(0)
 if (cli.help) {
   printHelp()
   process.exit(0)
@@ -136,7 +143,6 @@ async function main() {
 }
 
 async function parseCliArgs(args) {
-  if (args.length === 0 || args[0] === 'menu') return showActionMenu()
   const parsed = { action: args[0], target: '', source: '', collection: '' }
   if (parsed.action === '--help' || parsed.action === '-h') return { help: true }
   if (!['generate', 'publish', 'check', 'report'].includes(parsed.action)) {
@@ -180,38 +186,8 @@ async function parseCliArgs(args) {
   return parsed
 }
 
-async function showActionMenu() {
-  if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    throw new Error('Interactive menu requires a terminal. Run npm start from PowerShell or VS Code terminal.')
-  }
-  const { createInterface } = await import('node:readline/promises')
-  const terminal = createInterface({ input: process.stdin, output: process.stdout })
-  try {
-    console.log(`\nPosterMaker template metadata
-  1. Create a metadata draft from DEBUG
-  2. Continue an unfinished DEBUG draft
-  3. Report on the DEBUG draft
-  4. Publish the reviewed draft to DEBUG
-  5. Publish the reviewed DEBUG draft to PRODUCTION
-  6. Exit`)
-    const answer = (await terminal.question('Choose 1-6: ')).trim()
-    const choices = {
-      '1': { action: 'generate', target: 'debug' },
-      '2': { action: 'generate', target: 'debug', resume: true },
-      '3': { action: 'report', target: 'debug' },
-      '4': { action: 'publish', target: 'debug', interactive: true },
-      '5': { action: 'publish', target: 'production', source: 'debug', interactive: true },
-    }
-    if (answer === '6') return { exit: true }
-    if (!choices[answer]) throw new Error('Invalid selection. Run npm start and choose 1 through 6.')
-    return choices[answer]
-  } finally {
-    terminal.close()
-  }
-}
-
 function applyCliOptions(parsed) {
-  if (parsed.exit || parsed.help) return parsed
+  if (parsed.help) return parsed
   if (parsed.collection) process.env.ONLY_COLLECTION = parsed.collection
   if (parsed.force) process.env.FORCE = 'true'
   if (parsed.action === 'generate' && parsed.regenerate) process.env.REGENERATE_DRAFT = 'true'
@@ -220,7 +196,7 @@ function applyCliOptions(parsed) {
 
 function printHelp() {
   console.log(`Usage:
-  npm start
+  menu.bat (or npm start)      interactive menu
 
 Advanced:
   node populate.js generate --target debug [--collection Wedding] [--force] [--no-fallback]
