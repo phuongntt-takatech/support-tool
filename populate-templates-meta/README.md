@@ -67,6 +67,7 @@ Cần sửa thì chọn **6**, mở `draft.json`, tìm theo tên zip và sửa. 
 | Tình huống | Cách xử lý |
 |---|---|
 | Hết quota Gemini | Phần đã làm đã được lưu. Sau khoảng 15h (giờ Việt Nam) có quota mới, chọn **2** để chạy tiếp |
+| Không biết đang chạy tới đâu | Xem dòng `[12/70 (17%), còn khoảng 15 phút]` mới nhất. Lúc chờ Gemini, tool báo `vẫn đang chạy` mỗi 30 giây; bị giới hạn thì báo bao lâu nữa thử lại |
 | Muốn dừng giữa chừng | Bấm Ctrl+C. Lần sau chọn **2** để chạy tiếp |
 | Có dòng `FAILED` | Chọn **5** để thử lại các template lỗi |
 | Publish xong vẫn thiếu vài bản dịch | Chọn **2** lần nữa: tool chỉ dịch phần còn thiếu |

@@ -16,7 +16,9 @@ async function main() {
   const config = readGeminiConfig(process.env, { useFallback: !args.includes('--no-fallback') })
   const gemini = createGemini({
     ...config,
-    onEvent: event => console.log(`[switch] ${event.from} -> ${event.to} (${event.reason})`),
+    onEvent: event => console.log(event.type === 'retry'
+    ? `[retry] ${event.model} (${event.reason}), waiting ${Math.round(event.waitMs / 1000)}s`
+    : `[switch] ${event.from} -> ${event.to} (${event.reason})`),
   })
 
   console.log(`Models: ${config.models.join(' -> ')}  (requests per minute: ${config.rpm})`)

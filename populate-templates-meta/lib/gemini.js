@@ -202,7 +202,9 @@ export function createGemini({
         }
         if (failure.kind === 'rate-limit' || failure.kind === 'transient') {
           if (++attempt >= maxAttempts) throw error
-          await sleep(backoff(attempt, failure.retryAfterMs))
+          const waitMs = backoff(attempt, failure.retryAfterMs)
+          onEvent({ type: 'retry', model, reason: failure.kind, waitMs, attempt, maxAttempts })
+          await sleep(waitMs)
           continue
         }
         throw error

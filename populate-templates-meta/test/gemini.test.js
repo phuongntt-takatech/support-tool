@@ -221,7 +221,8 @@ test('repeated unlabeled rate limits are treated as a daily quota', async () => 
   })
   const result = await gemini.generate(REQUEST)
   assert.equal(result.model, 'b')
-  assert.equal(events[0].reason, 'repeated-rate-limit')
+  assert.deepEqual(events.map(event => event.type), ['retry', 'retry', 'model-switch'])
+  assert.equal(events.at(-1).reason, 'repeated-rate-limit')
 })
 
 test('a successful call resets the repeated rate limit streak', async () => {
@@ -237,7 +238,9 @@ test('a successful call resets the repeated rate limit streak', async () => {
   })
   await gemini.generate(REQUEST)
   await gemini.generate(REQUEST)
-  assert.equal(events.length, 0)
+  assert.equal(events.filter(event => event.type === 'model-switch').length, 0)
+  assert.equal(events[0].reason, 'rate-limit')
+  assert.ok(events[0].waitMs > 0)
 })
 
 test('requests are spaced by the configured requests per minute', async () => {
