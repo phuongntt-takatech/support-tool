@@ -34,7 +34,7 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
   })))
 }
 
-export async function runPlans({ plans, config, store, log = console.log, geminiFactory = createGemini }) {
+export async function runPlans({ plans, config, store, log = console.log, onUsage = async () => {}, clock = Date.now, geminiFactory = createGemini }) {
   const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review)
   const progress = createProgress({ total: work.length, log })
   const onEvent = event => { if (event.type === 'retry') progress.retry(event) }
@@ -43,6 +43,13 @@ export async function runPlans({ plans, config, store, log = console.log, gemini
   const fonts = await loadFontSupport()
   const limit = pLimit(TEMPLATES_AT_ONCE)
   const stopped = new Set()
+  const startedAt = clock()
+  let resentTexts = 0
+  const roleUsage = gemini => {
+    const { requests, promptTokens, outputTokens, thoughtsTokens } = gemini.stats()
+    return { requests, input: promptTokens, output: outputTokens + thoughtsTokens }
+  }
+  const reportUsage = () => onUsage({ durationMs: clock() - startedAt, resentTexts, translate: roleUsage(translator), review: roleUsage(reviewer) })
 
   progress.begin()
   try {
@@ -55,7 +62,7 @@ export async function runPlans({ plans, config, store, log = console.log, gemini
       if (Object.keys(targets).length) {
         try {
           if (stopped.has(config.model)) outcome = 'skipped'
-          else await translateTemplate({ context, preview, targets, draft, gemini: translator, fonts, save: store.save })
+          else resentTexts += (await translateTemplate({ context, preview, targets, draft, gemini: translator, fonts, save: store.save })).resentTexts
         } catch (error) {
           if (!(error instanceof QuotaExhaustedError)) throw error
           stopped.add(config.model)
@@ -72,9 +79,11 @@ export async function runPlans({ plans, config, store, log = console.log, gemini
       }
       if (Object.keys(draft.failures).length) outcome = 'failed'
       progress.finish(outcome, label)
+      await reportUsage()
     })))
   } finally {
     progress.end()
+    await reportUsage()
   }
   return { stopped: [...stopped], stats: { [config.model]: translator.stats(), [config.reviewModel]: reviewer.stats() }, drafts: work.map(plan => plan.draft) }
 }

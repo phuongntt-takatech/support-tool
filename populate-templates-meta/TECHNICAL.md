@@ -204,6 +204,25 @@ node translate.js import "C:\Users\...\Downloads\ban-sua-....json"
 - Báo cáo không ghép chữ lên poster; tràn khung hay lệch phải xem trên app.
 - Muốn gửi cho người khác thì nén cả thư mục `report`. Trong đó có file font, chỉ gửi trong nội bộ.
 
+## Tool dịch chữ trong template: so sánh model
+
+```powershell
+node translate.js sample
+node translate.js run --trial a --sample compare
+node translate.js run --trial b --sample compare --model gemini-3.5-flash-lite
+node translate.js run --trial c --sample image --no-image
+node translate.js report --trial a
+node translate.js import --trial a "C:\Users\...\Downloads\ban-sua-a-....json"
+node translate.js compare a b
+```
+
+`sample` chọn 20 template khó (chỉ đọc, khoảng 3 phút); `--skip <zip>` thay một template, `--redo` chọn lại từ đầu. `--sample` nhận `compare` (5 template đầu), `image` (2 đầu), `rest` (15 sau), `all`.
+
+- Mỗi bản thử nằm ở `output/translate/trial/<tên>/`: bản nháp, báo cáo, và số yêu cầu, token, thời gian của từng lần chạy (`runs/`).
+- Trong báo cáo, soát hết một ngôn ngữ thì đánh dấu "Đã soát xong ngôn ngữ này", nếu không số liệu người soát bỏ qua ngôn ngữ đó.
+- `compare` nhận một hoặc nhiều bản thử, tạo trang ở `output/translate/compare/`.
+- Giá dùng để ước tính nằm ở `lib/translate/data/prices.json`. Kiểm tra lại giá trước khi quyết định chạy toàn bộ.
+
 ## Tool dịch chữ trong template: đẩy lên debug
 
 ```powershell

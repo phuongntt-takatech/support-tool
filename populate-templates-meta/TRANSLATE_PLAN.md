@@ -1,6 +1,6 @@
 # Kế hoạch: Tool dịch chữ trong template
 
-Ngày lập: 25/12/2026. Trạng thái: **T1–T3 xong; T4–T6 đã code; 5 mẫu chưa dịch đủ, chưa đẩy lên debug; T7 chưa làm**.
+Ngày lập: 25/12/2026. Trạng thái: **T1–T3 xong; T4–T7 đã code; chưa chạy 20 template mẫu, chưa đẩy lên debug**.
 
 Tài liệu này là kế hoạch triển khai trong repo `support-tool`. Thiết kế gốc nằm ở repo PosterMaker: `TEMPLATE_LANGUAGE_TOOL_PLAN.md`, `TEMPLATE_LANGUAGE_PLAN.md` (K1, K2, K3), `TEMPLATE_LANGUAGE_FONTS.md`.
 
@@ -29,7 +29,7 @@ Mỗi bước: nêu kế hoạch ngắn, chờ duyệt, code, chạy test, commi
 | T4 (đã code) | Gọi Gemini, máy kiểm tra, AI kiểm tra chéo, lưu draft | Dịch được 5 template ra 43 ngôn ngữ | Duyệt 5 template mẫu |
 | T5 (đã code) | Báo cáo HTML có ảnh gốc, bản dịch, câu dịch ngược, font, cờ lỗi | Mở được trên trình duyệt | Soát bản dịch |
 | T6 (đã code) | Thêm mục vào menu, publish debug | 5 template có dữ liệu trên Firebase debug | Đồng ý publish, mở quyền đọc trong Rules |
-| T7 | Chạy 20 template khó, đo hiệu quả của kiểm tra chéo | Có số liệu chất lượng và quota | Chọn model, quyết định chạy toàn bộ |
+| T7 (đã code, chưa chạy) | Chạy 20 template khó, đo hiệu quả của kiểm tra chéo | Có số liệu chất lượng và quota | Chọn model, quyết định chạy toàn bộ |
 
 Sau T7 thì dừng, chờ Editor trên app thử xong mới dịch toàn bộ.
 
@@ -196,6 +196,14 @@ Kiểm tra theo hình vẽ, không chỉ theo bảng ký tự, vì 25 font có k
 Bảng: `lib/translate/data/font-support.json`. Code: `lib/translate/fonts.js`. Script đo font đã chuyển vào `scripts/font-scan/`; cách cập nhật khi có font mới ghi ở `TECHNICAL.md`.
 
 Lưu ý cho T4: không đổi chữ Georgian sang chữ hoa, vì máy sẽ tạo ra bộ chữ hoa riêng (Mtavruli) mà nhiều font không có.
+
+### Thử trên 20 template khó (T7)
+
+- Tool chọn mẫu theo 8 kiểu khó, tối đa 2 template mỗi category. Danh sách ở `output/translate/sample.json`.
+- Mỗi bản thử giữ một model và một thư mục riêng, không lẫn với bản nháp chính và không đẩy lên Firebase được.
+- Các bản thử được so trên phần template và ngôn ngữ chung.
+- Tỉ lệ người sửa chỉ tính ở ngôn ngữ đã đánh dấu "Đã soát xong".
+- Mức đạt: chữ bị chặn dưới 1%, chữ phải sửa dưới 5% mỗi ngôn ngữ, AI kiểm tra bắt được từ 50% lỗi người đã sửa.
 
 ### Đẩy lên Firebase debug (T6)
 

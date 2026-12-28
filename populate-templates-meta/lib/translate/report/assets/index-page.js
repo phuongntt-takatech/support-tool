@@ -50,7 +50,7 @@ const stat = (value, label, kind = '') => el('div', { class: `stat ${kind}` }, e
 const cell = (value, kind) => el('td', { class: value && kind ? kind : value ? '' : 'zero' }, String(value))
 
 document.body.append(
-  el('header', {}, el('h1', {}, 'Báo cáo bản dịch'), el('span', { class: 'muted' }, `Tạo lúc ${new Date(DATA.createdAt).toLocaleString('vi')}`), el('span', { class: 'grow' }), downloadButton),
+  el('header', {}, el('h1', {}, DATA.trial ? `Báo cáo bản thử "${DATA.trial}"` : 'Báo cáo bản dịch'), el('span', { class: 'muted' }, `Tạo lúc ${new Date(DATA.createdAt).toLocaleString('vi')}`), el('span', { class: 'grow' }), downloadButton),
   el('main', {},
     el('div', { class: 'stats' },
       stat(DATA.templates.length, 'template'), stat(total('layers'), 'chữ đã dịch'), stat(total('errors'), 'bị chặn', total('errors') ? 'error' : ''),

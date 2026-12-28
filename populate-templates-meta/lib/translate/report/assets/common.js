@@ -1,5 +1,5 @@
 const DATA = JSON.parse(document.getElementById('data').textContent)
-const STORE = 'poster-translate:'
+const STORE = DATA.trial ? `poster-translate@${DATA.trial}:` : 'poster-translate:'
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag)
@@ -38,19 +38,19 @@ const storage = (() => {
   }
 })()
 
-const countEdits = saved => Object.values(saved.edits).reduce((sum, layers) => sum + Object.keys(layers).length, 0)
+const countEdits = saved => Object.values(saved.edits).reduce((sum, layers) => sum + Object.keys(layers).length, Object.keys(saved.checked ?? {}).length)
 
 function allEdits() {
   return storage.keys().filter(key => key.startsWith(STORE)).map(key => JSON.parse(storage.get(key))).filter(countEdits)
 }
 
 function downloadEdits() {
-  const templates = allEdits().map(({ categoryKey, zipKey, edits }) => ({ categoryKey, zipKey, edits }))
-  const blob = new Blob([JSON.stringify({ kind: 'translate-corrections', version: 1, templates }, null, 2)], { type: 'application/json' })
+  const templates = allEdits().map(({ categoryKey, zipKey, edits, checked = {} }) => ({ categoryKey, zipKey, edits, checked }))
+  const blob = new Blob([JSON.stringify({ kind: 'translate-corrections', version: 1, ...(DATA.trial ? { trial: DATA.trial } : {}), templates }, null, 2)], { type: 'application/json' })
   const now = new Date()
   const stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()]
     .map(value => String(value).padStart(2, '0')).join('')
-  const link = el('a', { href: URL.createObjectURL(blob), download: `ban-sua-${stamp}.json` })
+  const link = el('a', { href: URL.createObjectURL(blob), download: `ban-sua-${DATA.trial ? `${DATA.trial}-` : ''}${stamp}.json` })
   document.body.append(link)
   link.click()
   link.remove()

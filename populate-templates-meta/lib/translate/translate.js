@@ -41,6 +41,7 @@ function storeLayer(entry, id, text, issues, info) {
 function applyAnswer({ context, draft, targets, answer, info, onlyIfBetter = false }) {
   for (const [language, ids] of Object.entries(targets)) {
     const entry = entryFor(draft, language)
+    delete entry.checked
     for (const layer of layersFor(context, language).filter(item => ids.includes(item.id))) {
       const { text, issues } = verifyLayer(layer, language, answer?.[language]?.[layer.id])
       const before = entry.issues.filter(issue => issue.layer === layer.id)
@@ -110,6 +111,7 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
   if (stopped) throw stopped.reason
 
   const { retry, corrections } = findProblems(draft, answered)
+  const resentTexts = Object.values(retry).reduce((sum, ids) => sum + ids.length, 0)
   if (Object.keys(retry).length) {
     try {
       await ask(retry, corrections)
@@ -117,6 +119,7 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
       if (error instanceof QuotaExhaustedError) throw error
     }
   }
+  return { resentTexts }
 }
 
 export function pendingReview(draft) {

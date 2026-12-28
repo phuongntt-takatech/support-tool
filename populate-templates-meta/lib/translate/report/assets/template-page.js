@@ -18,6 +18,8 @@ document.head.append(el('style', {}, Object.entries(DATA.fonts).map(([name, file
 const familyOf = name => (families[name] ? `"${families[name]}", ${FALLBACK}` : FALLBACK)
 
 const saved = JSON.parse(storage.get(KEY) ?? 'null') ?? { categoryKey: DATA.categoryKey, zipKey: DATA.zipKey, edits: {} }
+saved.checked ??= {}
+for (const [code, done] of Object.entries(saved.checked)) if (Boolean(DATA.languages[code]?.checked) === done) delete saved.checked[code]
 for (const [code, layers] of Object.entries(saved.edits)) {
   for (const [id, edit] of Object.entries(layers)) {
     const row = DATA.languages[code]?.rows.find(item => item.id === id)
@@ -48,6 +50,11 @@ const picker = el('select', { onchange: () => choose(picker.value) }, codes.map(
   return el('option', { value: code }, `${item.name} (${code})${count ? ` · ${count} cần xem` : ''}`)
 }))
 const onlyProblems = el('input', { type: 'checkbox', onchange: () => draw() })
+const checked = el('input', { type: 'checkbox', onchange: () => {
+  if (checked.checked === DATA.languages[language].checked) delete saved.checked[language]
+  else saved.checked[language] = checked.checked
+  persist()
+} })
 const table = el('div', { class: 'rows' })
 
 function choose(code) {
@@ -107,6 +114,7 @@ function rowView(row) {
 function draw() {
   const item = DATA.languages[language]
   picker.value = language
+  checked.checked = saved.checked[language] ?? item.checked
   const rows = item.rows.filter(row => !onlyProblems.checked || problems(row))
   table.replaceChildren(...(rows.length ? rows.map(rowView) : [el('p', { class: 'muted' }, 'Không có dòng nào cần xem ở ngôn ngữ này.')]))
 }
@@ -125,6 +133,6 @@ document.body.append(
         kept.map(([id, source]) => el('p', { class: 'small' }, `${id}: ${source.text || '(trống)'} `, el('span', { class: 'muted' }, KEEP[source.reason] ?? ''))))),
     el('div', {},
       el('div', { class: 'toolbar' }, el('button', { onclick: () => step(-1), 'aria-label': 'Ngôn ngữ trước' }, '‹'), picker, el('button', { onclick: () => step(1), 'aria-label': 'Ngôn ngữ sau' }, '›'),
-        el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem')),
+        el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem'), el('label', {}, checked, ' Đã soát xong ngôn ngữ này')),
       table)))
 if (language) draw()

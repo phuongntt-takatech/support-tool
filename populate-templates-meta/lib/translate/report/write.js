@@ -26,7 +26,7 @@ export async function findFontFiles(posterMakerDir) {
   return files
 }
 
-export async function writeReport({ directory, drafts, fontPaths, createdAt = new Date().toISOString() }) {
+export async function writeReport({ directory, drafts, fontPaths, trial = null, createdAt = new Date().toISOString() }) {
   for (const folder of ['assets', 'fonts', 'images', 'templates']) await mkdir(join(directory, folder), { recursive: true })
   for (const name of ASSETS) await copyFile(join(assetDir, name), join(directory, 'assets', name))
 
@@ -42,13 +42,13 @@ export async function writeReport({ directory, drafts, fontPaths, createdAt = ne
   const pages = []
   for (const draft of drafts) {
     const image = await exists(imageFile(directory, draft)) ? `images/${pageId(draft)}.webp` : null
-    const page = templateData(draft, { image, fontFiles })
+    const page = templateData(draft, { image, fontFiles, trial })
     pages.push(page)
     await writeFile(join(directory, 'templates', `${page.id}.html`), renderPage({
       title: `${draft.category} / ${draft.zip}`, script: 'template-page.js', data: page, root: '../',
     }))
   }
   const file = join(directory, 'index.html')
-  await writeFile(file, renderPage({ title: 'Báo cáo bản dịch', script: 'index-page.js', data: indexData(pages, createdAt), root: '' }))
+  await writeFile(file, renderPage({ title: 'Báo cáo bản dịch', script: 'index-page.js', data: indexData(pages, createdAt, trial), root: '' }))
   return { file, missingFonts: [...new Set(pages.flatMap(page => page.fontsMissing))] }
 }

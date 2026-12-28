@@ -47,7 +47,7 @@ const sumStats = list => list.reduce((sum, item) => {
   return sum
 }, languageStats({ layers: {}, issues: [], fontChanges: [] }))
 
-export function templateData(draft, { image, fontFiles }) {
+export function templateData(draft, { image, fontFiles, trial = null }) {
   const languages = {}
   for (const code of LANGUAGE_CODES.filter(language => draft.languages[language])) {
     const entry = draft.languages[code]
@@ -69,11 +69,12 @@ export function templateData(draft, { image, fontFiles }) {
           ...(change ? { change: { from: change.from, level: fontLevel(change), reason: change.reason, missing: change.missing, pack: change.pack } } : {}),
         }
       })
-    languages[code] = { name: languageName(code), rtl: RTL.includes(code), rows, stats: languageStats(entry) }
+    languages[code] = { name: languageName(code), rtl: RTL.includes(code), checked: Boolean(entry.checked), rows, stats: languageStats(entry) }
   }
   const used = fontsUsed(draft)
   return {
     id: pageId(draft),
+    trial,
     categoryKey: draft.categoryKey,
     zipKey: draft.zipKey,
     category: draft.category,
@@ -89,13 +90,14 @@ export function templateData(draft, { image, fontFiles }) {
   }
 }
 
-export function indexData(pages, createdAt) {
+export function indexData(pages, createdAt, trial = null) {
   const byLanguage = LANGUAGE_CODES.map(code => ({
     code, name: languageName(code), ...sumStats(pages.filter(page => page.languages[code]).map(page => page.languages[code].stats)),
     templates: pages.filter(page => page.languages[code]).length,
   }))
   return {
     createdAt,
+    trial,
     languages: byLanguage,
     templates: pages.map(page => ({
       id: page.id, category: page.category, zip: page.zip, image: page.image, sensitive: page.sensitive,
@@ -104,6 +106,8 @@ export function indexData(pages, createdAt) {
     })),
   }
 }
+
+export { languageName, RTL }
 
 export function renderPage({ title, script, data, root }) {
   const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')

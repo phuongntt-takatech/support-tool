@@ -5,7 +5,8 @@ import { describeIssue, normalizeText, unstack, verifyLayer } from './verify.js'
 
 export const CORRECTIONS_KIND = 'translate-corrections'
 
-export function parseCorrections(text) {
+/** A trial and the main draft can hold the same template, so a file only fits the place it was made for. */
+export function parseCorrections(text, trial = null) {
   let data
   try {
     data = JSON.parse(text)
@@ -16,16 +17,19 @@ export function parseCorrections(text) {
     throw new Error('not a corrections file from the report')
   }
   for (const item of data.templates) {
-    if (typeof item?.categoryKey !== 'string' || typeof item.zipKey !== 'string' || !item.edits || typeof item.edits !== 'object') {
+    if (typeof item?.categoryKey !== 'string' || typeof item.zipKey !== 'string' || !item.edits || typeof item.edits !== 'object' || (item.checked !== undefined && (item.checked === null || typeof item.checked !== 'object'))) {
       throw new Error('a template in the corrections file is incomplete')
     }
+  }
+  if ((data.trial ?? null) !== trial) {
+    throw new Error(data.trial ? `these corrections belong to a trial, add --trial ${data.trial}` : 'these corrections belong to the main draft, leave out --trial')
   }
   return data.templates
 }
 
 /** Applies what a person changed in the report. An edit that would block publishing is refused and the old text stays. */
-export function applyCorrections({ draft, context, edits, fonts, now = () => new Date().toISOString() }) {
-  const result = { applied: 0, unchanged: 0, rejected: [] }
+export function applyCorrections({ draft, context, edits, checked = {}, fonts, now = () => new Date().toISOString() }) {
+  const result = { applied: 0, unchanged: 0, checked: 0, rejected: [] }
   for (const [language, layers] of Object.entries(edits)) {
     for (const [id, edit] of Object.entries(layers ?? {})) {
       const reject = reason => result.rejected.push({ language, layer: id, reason })
@@ -55,10 +59,21 @@ export function applyCorrections({ draft, context, edits, fonts, now = () => new
         reject(errors.map(describeIssue).join('; '))
         continue
       }
-      entry.layers[id] = { text, edited: true, at: now(), before: saved?.edited ? saved.before : saved?.text ?? null }
+      const was = saved?.edited ? saved.was : {
+        review: saved?.review ?? null,
+        codes: [...new Set(entry.issues.filter(issue => issue.layer === id).map(issue => issue.code))],
+      }
+      entry.layers[id] = { text, edited: true, at: now(), before: saved?.edited ? saved.before : saved?.text ?? null, was }
       entry.issues = [...entry.issues.filter(issue => issue.layer !== id), ...issues]
       result.applied++
     }
+  }
+  for (const [language, done] of Object.entries(checked)) {
+    const entry = Object.hasOwn(LANGUAGES, language) && Object.hasOwn(draft.languages, language) ? draft.languages[language] : null
+    if (!entry || result.rejected.some(item => item.language === language)) continue
+    if (done) entry.checked = now()
+    else delete entry.checked
+    result.checked++
   }
   if (result.applied) updateFonts({ context, draft, fonts })
   return result

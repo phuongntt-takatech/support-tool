@@ -23,3 +23,4 @@ details { margin: 12px 0; } summary { cursor: pointer; } .scroll { overflow-x: a
 .line { display: flex; gap: 8px; align-items: center; margin-top: 4px; } .note { margin: 0 0 6px; } .error-text { color: var(--error); } .warn-text { color: var(--warn); } .samples { display: grid; gap: 6px; margin: 6px 0; } .sample { padding: 6px 8px; background: var(--bg); border-radius: 6px; }
 @media (max-width: 1200px) { .row { grid-template-columns: 1fr 1fr; } .cell { border-left: 0; } }
 @media (max-width: 760px) { .split, .row { grid-template-columns: minmax(0, 1fr); } aside { position: static; max-height: none; } }
+main > .split + .split, main div > .split + .split { margin-top: 24px; } .numbers.compare td { vertical-align: top; } .numbers.compare tbody th { padding-top: 12px; text-align: left; }

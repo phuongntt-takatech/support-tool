@@ -12,20 +12,26 @@ import { buildContext } from './lib/translate/context.js'
 import { applyCorrections, parseCorrections } from './lib/translate/corrections.js'
 import { buildWorkbook, exportRows } from './lib/translate/export.js'
 import { connectFirebase, readPublished, readTree, TRANSLATIONS_PATH } from './lib/translate/firebase.js'
+import { evaluateTrials } from './lib/translate/evaluate.js'
 import { loadFontSupport } from './lib/translate/fonts.js'
 import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
 import { translateRequest } from './lib/translate/prompt.js'
 import { planJobs, runPlans, summarize } from './lib/translate/run.js'
+import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
+import { buildSample, describeTemplate, sampleGroup } from './lib/translate/sample.js'
 import { addLayout, createStore, hasLayout } from './lib/translate/store.js'
 import { groupTargets } from './lib/translate/translate.js'
 import { downloadTemplate } from './lib/translate/template.js'
+import { createRunLog, readRuns, readTrial, saveTrial, trialDir, trialSetup } from './lib/translate/trial.js'
 
 const projectDir = dirname(fileURLToPath(import.meta.url))
 const outputDir = join(projectDir, 'output', 'translate')
 const DOWNLOADS = 6
+const sampleFile = join(outputDir, 'sample.json')
+const rootOf = trial => (trial === undefined ? outputDir : trialDir(outputDir, trial))
 
 const USAGE = `Usage:
   node translate.js list --collection "New Year"   list the text to translate and the text to keep (read-only)
@@ -34,6 +40,13 @@ const USAGE = `Usage:
   node translate.js import <file>                  save the corrections downloaded from the report
   node translate.js publish --collection "New Year" add finished translations to Firebase debug (asks first)
   node translate.js export                         write the drafts to an Excel file
+
+Trying models on a sample, apart from the main draft:
+  node translate.js sample                         choose 20 difficult templates (read-only)
+  node translate.js run --trial a --sample compare translate a part of the sample into the trial "a"
+  node translate.js report --trial a               build the review report of one trial
+  node translate.js import --trial a <file>        save the corrections of one trial
+  node translate.js compare a b                    compare trials: text, quality, tokens and estimated cost
 
 Options:
   --all                every category (list, run, publish)
@@ -45,6 +58,12 @@ Options:
   --retry-failed       try again what failed or was blocked last time (run)
   --redo               translate again from the start, replacing the draft (run)
   --discard-edits      with --redo: also replace text corrected by a person (run)
+  --trial <name>       keep everything in output/translate/trial/<name> (run, report, import)
+  --sample <part>      compare (first 5), image (first 2), rest (the other 15) or all (run, with --trial)
+  --model <name>       translation model of this trial (run, with --trial)
+  --no-image           do not send the poster image (run, with --trial)
+  --skip <zip>         replace this template in the sample, can be repeated (sample)
+  --redo               choose the sample again from the start (sample)
 
 Only "publish" writes to Firebase, and only below poster-maker/debug-template-translations.`
 
@@ -96,24 +115,39 @@ const STATUS = {
 
 async function runTranslate(options) {
   const { template: only = [], limit, redo = false, 'retry-failed': retryFailed = false, 'dry-run': dryRun = false, 'discard-edits': discardEdits = false } = options
+  const { trial, sample: part, model } = options
+  const noImage = options['no-image'] ?? false
+  if (trial === undefined && (part !== undefined || model !== undefined || noImage)) throw new Error('--sample, --model and --no-image only work together with --trial.')
+  if (trial !== undefined && (options.collection || options.all)) throw new Error('With --trial choose --sample <part> or --template <zip>.')
+  if (part !== undefined && only.length) throw new Error('Choose either --sample <part> or --template <zip>.')
+  const root = rootOf(trial)
+  const picked = part === undefined ? null : new Set(sampleGroup(await loadSample(), part).map(item => `${item.categoryKey}/${item.zip}`))
   if (discardEdits && !redo) throw new Error('--discard-edits only works together with --redo.')
   if (options.collection && options.all) throw new Error('Choose either --collection <name> or --all.')
-  if (!options.collection && !options.all && !only.length) throw new Error('Choose --collection <name>, --template <zip> or --all.')
+  if (!options.collection && !options.all && !only.length && !picked) throw new Error(trial === undefined ? 'Choose --collection <name>, --template <zip> or --all.' : 'Choose --sample <part> or --template <zip>.')
   const max = limit === undefined ? Infinity : Number(limit)
   if (!(max > 0) || (limit !== undefined && !Number.isInteger(max))) throw new Error('--limit must be a whole number of 1 or more.')
 
+  await loadEnvFile(join(projectDir, '.env'))
+  const config = trial === undefined && dryRun ? null : readTranslateConfig()
+  const setup = trial === undefined ? null : trialSetup(await readTrial(root), { model, noImage }, config)
+
   const plans = await withCategories(options, async ({ db, bucket, categories }) => {
     const jobs = categories.flatMap(({ key, title, zips }) => zips
-      .filter(zip => !only.length || only.includes(zip))
+      .filter(zip => (picked ? picked.has(`${key}/${zip}`) : !only.length || only.includes(zip)))
       .map(zip => ({ categoryKey: key, category: title, zip })))
     const unknown = only.filter(zip => !jobs.some(job => job.zip === zip))
     if (unknown.length) throw new Error(`Template not found in the debug tree: ${unknown.join(', ')}`)
+    if (picked && jobs.length < picked.size) console.log(`${picked.size - jobs.length} template trong mẫu không còn trên debug. Chạy "sample --redo" để chọn lại.`)
     const keys = [...new Set(jobs.map(job => job.categoryKey))]
-    const published = Object.fromEntries(await Promise.all(keys.map(async key => [key, await readPublished(db, key, LANGUAGE_CODES)])))
+    const published = trial === undefined && Object.fromEntries(await Promise.all(keys.map(async key => [key, await readPublished(db, key, LANGUAGE_CODES)])))
     return planJobs({
-      jobs, store: createStore(join(outputDir, 'draft')), redo, retryFailed, discardEdits,
-      load: job => downloadTemplate(bucket, job.category, job.zip),
-      publishedOf: (key, zipKey) => Object.fromEntries(LANGUAGE_CODES.map(language => [language, published[key][language][zipKey]])),
+      jobs, store: createStore(join(root, 'draft')), redo, retryFailed, discardEdits,
+      load: async job => {
+        const template = await downloadTemplate(bucket, job.category, job.zip)
+        return setup && !setup.image ? { ...template, preview: null } : template
+      },
+      publishedOf: (key, zipKey) => trial === undefined ? Object.fromEntries(LANGUAGE_CODES.map(language => [language, published[key][language][zipKey]])) : {},
     })
   })
 
@@ -146,9 +180,13 @@ async function runTranslate(options) {
     return
   }
 
-  const config = readTranslateConfig()
-  console.log(`Model dịch: ${config.model}. Model kiểm tra chéo: ${config.reviewModel}.`)
-  const { stopped, stats, drafts } = await runPlans({ plans: work, config, store: createStore(join(outputDir, 'draft')) })
+  const models = setup ? { ...config, model: setup.model, reviewModel: setup.reviewModel } : config
+  if (setup) await saveTrial(root, setup)
+  console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.model}. Model kiểm tra chéo: ${models.reviewModel}.`)
+  const { stopped, stats, drafts } = await runPlans({
+    plans: work, config: models, store: createStore(join(root, 'draft')),
+    onUsage: await createRunLog(root, { model: models.model, reviewModel: models.reviewModel, templates: work.length }),
+  })
   const total = summarize(drafts)
   console.log(`\nĐã dịch ${total.layers} chữ. Bị chặn: ${total.blocked}. Cảnh báo: ${total.warnings}. AI nghi có lỗi: ${total.suspicious}. Chưa kiểm tra chéo: ${total.unreviewed}. Đổi font: ${total.fonts}.`)
   for (const [model, usage] of Object.entries(stats)) console.log(`${model}: ${usage.requests} yêu cầu, ${usage.promptTokens} token vào, ${usage.outputTokens + usage.thoughtsTokens} token ra`)
@@ -189,12 +227,23 @@ async function loadContexts(drafts, action) {
   }
 }
 
-async function runReport() {
-  const store = createStore(join(outputDir, 'draft'))
+async function runReport({ trial }) {
+  const root = rootOf(trial)
+  const store = createStore(join(root, 'draft'))
   const drafts = await store.loadAll()
   if (!drafts.length) throw new Error('No draft to report. Use "run" first.')
-  const directory = join(outputDir, 'report')
+  const directory = join(root, 'report')
+  await prepareReport({ directory, drafts, store })
 
+  await loadEnvFile(join(projectDir, '.env'))
+  const posterMakerDir = resolve(projectDir, process.env.POSTERMAKER_DIR || '../../PosterMaker')
+  const { file, missingFonts } = await writeReport({ directory, drafts, trial: trial ?? null, fontPaths: await findFontFiles(posterMakerDir) })
+  if (missingFonts.length) console.log(`Không tìm thấy ${missingFonts.length} file font trong ${posterMakerDir}, chữ đó được vẽ bằng font của máy.`)
+  console.log(`${drafts.length} template. Mở báo cáo bằng trình duyệt: ${file}`)
+}
+
+/** Downloads the poster images a report still misses. */
+async function prepareReport({ directory, drafts, store }) {
   const incomplete = []
   for (const draft of drafts) if (!hasLayout(draft) || !await exists(imageFile(directory, draft))) incomplete.push(draft)
   if (incomplete.length) {
@@ -208,28 +257,99 @@ async function runReport() {
       }
     })
   }
+}
 
+async function loadSample() {
+  try {
+    return JSON.parse(await readFile(sampleFile, 'utf8'))
+  } catch (error) {
+    if (error.code === 'ENOENT') throw new Error('No sample yet. Run "node translate.js sample" first.')
+    throw error
+  }
+}
+
+function printSample({ templates, population }) {
+  templates.forEach(({ category, zip, layers, reasons }, index) => {
+    const parts = [index < 5 && 'compare', index < 2 && 'image', index >= 5 && 'rest'].filter(Boolean).join(', ')
+    console.log(`${String(index + 1).padStart(2)}. [${parts}] ${category}/${zip}: ${layers} layer, ${reasons.join(', ') || 'thường'}`)
+  })
+  console.log(`\nTrên debug: ${population.templates} template, ${population.withText} có chữ cần dịch, ${population.texts} chữ cho 43 ngôn ngữ.`)
+  console.log(`Danh sách: ${sampleFile}`)
+}
+
+async function runSample({ skip = [], redo = false }) {
+  const saved = redo ? null : await loadSample().catch(error => { if (error.message.startsWith('No sample')) return null; throw error })
+  if (saved && !skip.length) return printSample(saved)
+  const templates = await withCategories({}, async ({ bucket, categories }) => {
+    const jobs = categories.flatMap(({ key, title, zips }) => zips.map(zip => ({ categoryKey: key, category: title, zip })))
+    const unknown = skip.filter(zip => !jobs.some(job => job.zip === zip))
+    if (unknown.length) throw new Error(`Template not found in the debug tree: ${unknown.join(', ')}`)
+    console.log(`Đọc ${jobs.length} template trên debug...`)
+    const limit = pLimit(DOWNLOADS)
+    const results = await Promise.all(jobs.map(job => limit(async () => {
+      try {
+        const { layers } = await downloadTemplate(bucket, job.category, job.zip)
+        return describeTemplate({ ...job, context: buildContext({ category: job.category, zip: job.zip, layers: classifyLayers(layers) }) })
+      } catch (error) {
+        console.error(`LỖI ${job.category}/${job.zip}: ${error.message.split('\n')[0]}`)
+        return null
+      }
+    })))
+    return results.filter(Boolean)
+  })
+  const sample = buildSample(templates, { skip: [...new Set([...(saved?.skip ?? []), ...skip])] })
+  await mkdir(outputDir, { recursive: true })
+  await writeFile(sampleFile, JSON.stringify(sample, null, 2))
+  printSample(sample)
+}
+
+async function runCompare(options, names) {
+  if (new Set(names).size !== names.length) throw new Error('Each trial can be named only once.')
+  const { population } = await loadSample()
+  const trials = await Promise.all(names.map(async name => {
+    const root = trialDir(outputDir, name)
+    const setup = await readTrial(root)
+    const drafts = setup ? await createStore(join(root, 'draft')).loadAll() : []
+    if (!drafts.length) throw new Error(`Trial "${name}" has no translation yet.`)
+    return { name, setup, drafts, runs: await readRuns(root) }
+  }))
   await loadEnvFile(join(projectDir, '.env'))
-  const posterMakerDir = resolve(projectDir, process.env.POSTERMAKER_DIR || '../../PosterMaker')
-  const { file, missingFonts } = await writeReport({ directory, drafts, fontPaths: await findFontFiles(posterMakerDir) })
-  if (missingFonts.length) console.log(`Không tìm thấy ${missingFonts.length} file font trong ${posterMakerDir}, chữ đó được vẽ bằng font của máy.`)
-  console.log(`${drafts.length} template. Mở báo cáo bằng trình duyệt: ${file}`)
+  const { rpm } = readTranslateConfig()
+  const evaluation = evaluateTrials(trials, { population, rpm, date: new Date().toISOString().slice(0, 10) })
+  const directory = join(outputDir, 'compare')
+  await prepareReport({ directory, drafts: trials[0].drafts, store: createStore(join(trialDir(outputDir, names[0]), 'draft')) })
+  const data = compareData({ trials, evaluation, population, rpm, images: await findImages(directory, trials[0].drafts) })
+  const file = await writeCompare({ directory, name: names.join('-vs-'), data })
+
+  const share = value => (value === null ? 'chưa có' : `${(value * 100).toFixed(1)}%`)
+  for (const { name, setup, quality, usage, verdicts, estimate } of evaluation.trials) {
+    const cost = [estimate.translate?.cost, estimate.review?.cost]
+    console.log(`\n${name}: ${setup.model}${setup.image ? '' : ', không gửi ảnh'}`)
+    console.log(`  ${quality.templates} template, ${quality.texts} chữ chung. Bị chặn ${share(verdicts.blocked.value)}. Người sửa ${quality.checked.edited}/${quality.checked.texts} chữ đã soát.`)
+    console.log(`  AI kiểm tra bắt được ${quality.checked.caught}/${quality.checked.judged} lỗi người đã sửa.`)
+    console.log(`  Đã dùng ${usage.translate.requests} yêu cầu dịch, ${usage.review.requests} yêu cầu kiểm tra.`)
+    console.log(`  Ước tính ${population.withText} template: ${cost.map((value, index) => `${value == null ? 'chưa có' : `${value.toFixed(0)} USD`} tiền ${index ? 'kiểm tra' : 'dịch'}`).join(', ')}.`)
+  }
+  if (!evaluation.pairs.size) console.log('\nCác bản thử này không có template và ngôn ngữ nào chung.')
+  console.log(`\nMở trang so sánh bằng trình duyệt: ${file}`)
 }
 
 async function runImport(options, files) {
+  const { trial } = options
+  const root = rootOf(trial)
   const edits = new Map()
   for (const file of files) {
     let templates
     try {
-      templates = parseCorrections(await readFile(file, 'utf8'))
+      templates = parseCorrections(await readFile(file, 'utf8'), trial ?? null)
     } catch (error) {
       throw new Error(`${file}: ${error.message}`)
     }
-    for (const item of templates) edits.set(`${item.categoryKey}/${item.zipKey}`, [...(edits.get(`${item.categoryKey}/${item.zipKey}`) ?? []), item.edits])
+    for (const item of templates) edits.set(`${item.categoryKey}/${item.zipKey}`, [...(edits.get(`${item.categoryKey}/${item.zipKey}`) ?? []), item])
   }
-  const store = createStore(join(outputDir, 'draft'))
+  const store = createStore(join(root, 'draft'))
   const drafts = (await store.loadAll()).filter(draft => edits.has(`${draft.categoryKey}/${draft.zipKey}`))
-  const total = { applied: 0, unchanged: 0, rejected: 0 }
+  const total = { applied: 0, unchanged: 0, checked: 0, rejected: 0 }
   const known = new Set(drafts.map(draft => `${draft.categoryKey}/${draft.zipKey}`))
   for (const key of [...edits.keys()].filter(item => !known.has(item))) {
     console.error(`Không có bản nháp: ${key}`)
@@ -240,17 +360,18 @@ async function runImport(options, files) {
   if (drafts.length) {
     await loadContexts(drafts, async (draft, context) => {
       for (const item of edits.get(`${draft.categoryKey}/${draft.zipKey}`)) {
-        const { applied, unchanged, rejected } = applyCorrections({ draft, context, edits: item, fonts })
+        const { applied, unchanged, checked, rejected } = applyCorrections({ draft, context, edits: item.edits, checked: item.checked, fonts })
         total.applied += applied
         total.unchanged += unchanged
+        total.checked += checked
         total.rejected += rejected.length
         for (const { language, layer, reason } of rejected) console.error(`Không nhận ${draft.category}/${draft.zip} ${language} ${layer}: ${reason}`)
       }
       await store.save(draft)
     })
   }
-  console.log(`Đã lưu ${total.applied} chữ sửa. Đã có sẵn: ${total.unchanged}. Không nhận: ${total.rejected}.`)
-  if (total.applied) console.log('Chạy "node translate.js report" để xem báo cáo mới.')
+  console.log(`Đã lưu ${total.applied} chữ sửa. Đã có sẵn: ${total.unchanged}. Đánh dấu soát: ${total.checked} ngôn ngữ. Không nhận: ${total.rejected}.`)
+  if (total.applied || total.checked) console.log(`Chạy "node translate.js report${trial ? ` --trial ${trial}` : ''}" để xem báo cáo mới.`)
   if (total.rejected) process.exitCode = 1
 }
 
@@ -349,9 +470,11 @@ async function runPublish(options) {
 
 const COMMANDS = {
   list: { action: runList, options: ['collection', 'all'] },
-  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo', 'discard-edits'] },
-  report: { action: runReport, options: [] },
-  import: { action: runImport, options: [], files: true },
+  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo', 'discard-edits', 'trial', 'sample', 'model', 'no-image'] },
+  report: { action: runReport, options: ['trial'] },
+  import: { action: runImport, options: ['trial'], files: 'ban-sua.json' },
+  sample: { action: runSample, options: ['skip', 'redo'] },
+  compare: { action: runCompare, options: [], files: 'a b' },
   publish: { action: runPublish, options: ['collection', 'all', 'template', 'dry-run', 'replace'] },
   export: { action: runExport, options: ['template'] },
 }
@@ -369,6 +492,11 @@ async function main() {
       redo: { type: 'boolean' },
       'discard-edits': { type: 'boolean' },
       replace: { type: 'boolean' },
+      trial: { type: 'string' },
+      sample: { type: 'string' },
+      model: { type: 'string' },
+      'no-image': { type: 'boolean' },
+      skip: { type: 'string', multiple: true },
       help: { type: 'boolean', short: 'h' },
     },
   })
@@ -378,7 +506,7 @@ async function main() {
   if (!command || (files.length && !command.files)) throw new Error(`Unknown command: ${positionals.join(' ')}\n${USAGE}`)
   const unused = Object.keys(values).filter(option => !command.options.includes(option))
   if (unused.length) throw new Error(`--${unused[0]} does not apply to "${name}".`)
-  if (command.files && !files.length) throw new Error(`"${name}" needs a file, for example: node translate.js ${name} ban-sua.json`)
+  if (command.files && !files.length) throw new Error(`"${name}" needs a name, for example: node translate.js ${name} ${command.files}`)
   return command.action(values, files)
 }
 
