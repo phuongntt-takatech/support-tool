@@ -152,6 +152,20 @@ Cách ước tính (thay bằng số của project bạn):
 
 Thứ tự trong chuỗi quyết định ai nhận yêu cầu trước. Đặt model mạnh nhất lên đầu thì mỗi ngày 20 template đầu có chất lượng tốt nhất, phần còn lại rơi xuống model sau (ở ví dụ trên là Flash Lite xử lý phần lớn). Đặt model có RPD lớn lên đầu thì đa số template nhất quán với nhau. Cách nào cũng cùng số ngày. Chất lượng của từng model chỉ biết khi chạy pilot: `report` cho thấy phân bố theo model và cảnh báo category bị trộn model.
 
+## Tool dịch chữ trong template: liệt kê chữ
+
+```powershell
+node translate.js list --collection "New Year"
+```
+
+Dùng `--all` để chạy mọi category (tải toàn bộ zip nên lâu và tốn băng thông). Lệnh chỉ đọc Firebase debug, không gọi Gemini. Màn hình in chữ sẽ dịch và chữ giữ nguyên theo từng lý do; file CSV nằm ở `output/translate/list/`.
+
+- Quy tắc phân loại: `lib/translate/classify.js`.
+- Từ bị cắt thành nhiều layer mà máy không tự nhận ra: thêm vào `lib/translate/data/split-words.json`.
+- Bảng thuật ngữ, tên mẫu, ngày giờ đã duyệt: `lib/translate/data/{glossary,names,datetime}.json`.
+
+Kế hoạch đầy đủ: [TRANSLATE_PLAN.md](TRANSLATE_PLAN.md).
+
 ## Bảng font cho tool dịch
 
 `lib/translate/data/font-support.json` ghi kiểu, gói, ngôn ngữ và các ký tự vẽ được của từng font trong app. File do script sinh ra, không sửa tay. `lib/translate/fonts.js` dùng bảng này để chọn font thay thế.

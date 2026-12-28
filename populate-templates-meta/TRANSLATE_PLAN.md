@@ -1,6 +1,6 @@
 # Kế hoạch: Tool dịch chữ trong template
 
-Ngày lập: 25/12/2026. Trạng thái: **T2 đã code; các bước khác chưa code**.
+Ngày lập: 25/12/2026. Trạng thái: **T1, T2, T3 xong; T4 trở đi chưa code**.
 
 Tài liệu này là kế hoạch triển khai trong repo `support-tool`. Thiết kế gốc nằm ở repo PosterMaker: `TEMPLATE_LANGUAGE_TOOL_PLAN.md`, `TEMPLATE_LANGUAGE_PLAN.md` (K1, K2, K3), `TEMPLATE_LANGUAGE_FONTS.md`.
 
@@ -23,15 +23,22 @@ Mỗi bước: nêu kế hoạch ngắn, chờ duyệt, code, chạy test, commi
 
 | Bước | Làm gì | Xong khi | Cần từ người duyệt |
 |---|---|---|---|
-| T1 | Đọc zip, phân loại chữ, lệnh `list` | In được danh sách category New Year, xuất CSV | Soát danh sách |
+| T1 (xong) | Đọc zip, phân loại chữ, lệnh `list` | In được danh sách category New Year, xuất CSV | Soát danh sách |
 | T2 (xong) | Tạo `font-support.json`, chọn font | Khớp với `TEMPLATE_LANGUAGE_FONTS.md` | Báo nếu có font mới |
-| T3 | Bảng 43 ngôn ngữ, tên mẫu, quy tắc ngày giờ, bảng thuật ngữ | Có bản nháp | BA duyệt trước khi sang T4 |
+| T3 (xong) | Bảng 43 ngôn ngữ, tên mẫu, quy tắc ngày giờ, bảng thuật ngữ | Có bản nháp | BA duyệt trước khi sang T4 |
 | T4 | Gọi Gemini, máy kiểm tra, AI kiểm tra chéo, lưu draft | Dịch được 5 template ra 43 ngôn ngữ | Duyệt 5 template mẫu |
 | T5 | Báo cáo HTML có ảnh gốc, bản dịch, câu dịch ngược, font, cờ lỗi | Mở được trên trình duyệt | Soát bản dịch |
 | T6 | Thêm mục vào menu, publish debug | 5 template có dữ liệu trên Firebase debug | Đồng ý publish, mở quyền đọc trong Rules |
 | T7 | Chạy 20 template khó, đo hiệu quả của kiểm tra chéo | Có số liệu chất lượng và quota | Chọn model, quyết định chạy toàn bộ |
 
 Sau T7 thì dừng, chờ Editor trên app thử xong mới dịch toàn bộ.
+
+### Còn phải chốt trước T4
+
+| Việc | Ví dụ |
+|---|---|
+| Chữ xếp dọc: bản dịch dài ngắn khác nhau nên không giữ được đúng số dòng | `P/a/r/t/y` (5 dòng) → `T/i/ệ/c` (4 dòng) |
+| `AM`, `PM` nằm riêng một layer, còn số giờ ở layer khác được giữ nguyên | `10:00` / `PM` với ngôn ngữ dùng giờ 24 tiếng |
 
 ### Mỗi lần chạy, template nào được dịch (T4)
 
@@ -63,10 +70,11 @@ Xét từng layer theo thứ tự trong bảng: khớp một dòng "Giữ nguyê
 | Chữ lẫn số điện thoại hoặc web | `CALL US: 609-791-3583` | Dịch, đánh dấu phần phải giữ |
 | Ngày giờ có chữ | `8 PM`, `25 DEC` | Dịch, gắn nhãn ngày giờ |
 | Cả từ trong một layer, chỉ giãn cách | `S A L E` | Dịch |
+| Chữ xếp dọc, mỗi dòng một ký tự | `P/a/r/t/y`, `新/年/快/乐` | Dịch, gắn nhãn xếp dọc |
 | Còn lại | `Grand Opening` | Dịch |
 
 - Layer giữ nguyên thì không ghi vào bản dịch, app dùng chữ gốc.
-- Từ bị xé thành các layer 1–2 chữ cái: máy tự nhận ra. Từ bị cắt thành đoạn dài hơn (`TROP` / `ICAL`): ghi vào danh sách cố định sau khi soát.
+- Từ bị xé thành các layer 1–2 chữ cái: máy tự nhận ra. Từ bị cắt thành đoạn dài hơn (`TROP` / `ICAL`): ghi vào danh sách cố định `lib/translate/data/split-words.json`.
 - Danh sách in ra gồm cả chữ giữ nguyên kèm lý do, để phát hiện phân loại nhầm.
 
 ## 4. Dịch và kiểm tra (T3, T4)
@@ -157,7 +165,7 @@ Trong một template, mỗi người dùng một tên khác nhau, và cùng mộ
 
 ### Bảng ngày giờ (T3)
 
-Nguồn: `output/translate/glossary/datetime.json` và `datetime-v3.xlsx`. Trạng thái: chờ duyệt.
+Nguồn: `lib/translate/data/datetime.json`. Trạng thái: đã duyệt 28/12/2026.
 
 - Tên tháng, tên thứ và mẫu ngày lấy từ chuẩn CLDR có sẵn trong Node, lưu cố định vào file. Cách ghi giờ và nhãn (Ngày, Thời gian, Địa điểm...) do AI soạn.
 - Ngôn ngữ kiểu 12 tiếng (es, vi, ar, fa, hi, bn, mr, ta, te, ko, zh-Hans, ms): AM/PM đổi thành buổi trong ngày, giữ số, `8 PM` → `8 giờ tối`.
@@ -253,6 +261,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Mỗi lần chạy chỉ dịch template hoặc phần còn thiếu trên debug; chữ gốc bị sửa thì báo, không tự dịch lại |
 | 28/12/2026 | Gửi ảnh preview kèm chữ để AI hiểu ngữ cảnh; khi dịch mẫu có thể so với cách không gửi ảnh |
 | 28/12/2026 | Làm T2 trước T1: tạo `font-support.json` và phần chọn font |
+| 28/12/2026 | Duyệt bảng ngày giờ v3 và nhóm A; ba bảng cố định đưa vào `lib/translate/data/` |
 | 28/12/2026 | Báo cáo phải hiện mọi layer bị đổi font để người soát xem |
 
 ## 9. Rủi ro
