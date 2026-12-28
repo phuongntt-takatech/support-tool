@@ -38,6 +38,10 @@ test('broken translations are blocked', () => {
 test('suspicious translations get a warning', () => {
   assert.deepEqual(check('Summer Beats', 'ru', 'Летние Beats'), ['warning:latin'])
   assert.deepEqual(check('Summer Beats', 'es', 'Summer Beats'), ['warning:identical'])
+  assert.deepEqual(check('12 Green Street', 'id', '12 Green Street').sort(), ['warning:english', 'warning:identical'])
+  assert.deepEqual(check('Add: 16 Snowman Str', 'fr', 'Adr. : 16 Snowman Str'), ['warning:english'])
+  assert.deepEqual(check('Add: 16 Snowman Str', 'de', 'Adresse: Snowman Str. 16'), [])
+  assert.deepEqual(check('123A Hue Street', 'ru', 'ул. Хюэ, 123A'), [])
   assert.deepEqual(check('OFF now', 'de', 'Jetzt mit großem Rabatt'), ['warning:long'])
 })
 
@@ -158,6 +162,13 @@ test('blocked layers are sent back once and stay blocked if still wrong', () => 
   assert.equal(summarize(second.drafts).blocked, 1)
   assert.equal((await plansFor(store, ['Great party']))[0].status, 'done')
   assert.deepEqual((await plansFor(store, ['Great party'], { retryFailed: true }))[0].targets, { vi: ['Text_0'] })
+}))
+
+test('new layers sent together with corrections still get their own second try', () => withStore(async store => {
+  await run(store, await plansFor(store, ['Great party']), fakeGemini({ bad: language => language === 'vi' }))
+  const gemini = fakeGemini({ bad: (language, id) => language === 'vi' && id === 'Text_1' })
+  await run(store, await plansFor(store, ['Great party', 'Free drinks'], { retryFailed: true }), gemini)
+  assert.deepEqual(gemini.calls.filter(call => call.model === 'T').at(-1).languages, ['vi'])
 }))
 
 test('running out of quota keeps finished work and continues later', () => withStore(async store => {

@@ -2,7 +2,7 @@ import { imagePart, textPart } from '../gemini.js'
 import { languageRules, layersFor, timesFor } from './context.js'
 import { graphemes, languageName } from './languages.js'
 
-export const PROMPT_VERSION = 1
+export const PROMPT_VERSION = 2
 
 const TRANSLATE_SYSTEM = `You localize the text of ready-made poster templates for a poster editing app. For each requested language, write what a native-speaking designer would put on this poster. Never translate word by word.
 
@@ -21,8 +21,8 @@ RULES
 7. "dates" gives the approved month names, weekday names, date patterns and labels. Drop English endings such as ST, ND, RD, TH. If day, month and weekday are in different layers, translate each one in its own layer. Do not correct a date.
 8. "terms" are approved translations of common phrases. Use them when the meaning fits, adapting grammar, word order and capital letters.
 9. Replace names of ordinary people (also inside sentences, couples, after DJ or MC, with titles) with "names", first names in the order listed, keeping gender. Use a surname only if the original has one, following "order". The same person always gets the same name; different people get different names. Do not replace famous, historical or religious figures, or placeholders such as "Your name".
-10. Streets, hotels, places and companies: translate the common words, write proper names in the script of the language, keep numbers.
-11. Write everything in the script of the language, with no leftover English words. Exceptions: protected parts, Lorem ipsum, and terms whose approved translation is in Latin letters.
+10. Addresses, streets, hotels, places and companies are translated too, even when they look like sample data: translate the common words (Street, Avenue, Hotel, Hall), and write the proper names in the script of the language, transliterating them where that script is not Latin. Keep numbers. Example "12 Green Lake Street": Indonesian "Jalan Green Lake 12", Russian "ул. Грин-Лейк, 12", Thai "12 ถนนกรีนเลค".
+11. Write everything in the script of the language, with no leftover English words and, for scripts other than Latin, no Latin letters. Exceptions: protected parts, Lorem ipsum, and terms whose approved translation is in Latin letters.
 12. "stacked": true means the word is written vertically, one character per line. Return the normal word on one line without spaces if possible, the shortest natural one, close to "maxCharacters".
 13. Follow the capitals of the original (ALL CAPS stays ALL CAPS) in scripts that have them. Never use capitals in Georgian.
 14. Read obvious typos in the original as what was meant.
@@ -33,7 +33,7 @@ Only JSON: {"<language code>": {"<layer id>": "<translation>"}}, with exactly th
 
 const REVIEW_SYSTEM = `You check translations of poster templates. You did not write them. For each language and layer, translate the text back into English literally, then judge it against the original poster.
 
-Set "ok" to false only for a real problem: wrong meaning, missing or added information, wrong grammar or spelling, wording a native speaker would not put on such a poster, a register that clashes with the other layers, or text left in another language.
+Set "ok" to false only for a real problem: wrong meaning, missing or added information, wrong grammar or spelling, wording a native speaker would not put on such a poster, a register that clashes with the other layers, or text left in another language. English words left in an address count as a problem, and so do proper names left in Latin letters when the language uses another script.
 
 These are intended and are NOT problems:
 - names of people replaced by local names of the same gender;

@@ -11,11 +11,19 @@ export const ISSUES = {
   protected: 'Mất số điện thoại, web hoặc email',
   script: 'Sai hệ chữ',
   latin: 'Còn chữ Latin',
+  english: 'Còn từ tiếng Anh',
   identical: 'Giống hệt bản gốc',
   long: 'Dài hơn bản gốc nhiều',
   horizontal: 'Chữ xếp dọc phải viết ngang',
   sensitive: 'Chủ đề nhạy cảm, cần đọc kỹ',
 }
+
+const ENGLISH = /(?<!\p{L})(?:street|str|avenue|ave|road|lane|the|with|your|our|and|free)(?!\p{L})/giu
+
+const NATIVE_ABBREVIATION = { de: ['str'], ro: ['str'] }
+
+/** Worth asking the model again: every error, and text that was left untranslated. */
+export const needsRetry = issue => issue.level === 'error' || issue.code === 'latin' || issue.code === 'english'
 
 const MAX_GROWTH = 1 / 0.65
 const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
@@ -63,8 +71,12 @@ function checkScript(layer, language, text) {
   const letters = plain.match(/\p{L}/gu) ?? []
   const foreign = letters.filter(char => !own.test(char) && !/[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(char))
   if (foreign.length) return { level: 'error', code: 'script', detail: [...new Set(foreign)].slice(0, 10).join(' ') }
-  if (usesLatin(language)) return null
-  const words = (plain.match(/\p{Script=Latin}+/gu) ?? []).filter(word => !allowedLatin(language).has(word.toLowerCase()))
+  if (usesLatin(language)) {
+    const source = new Set((layer.text.match(ENGLISH) ?? []).map(word => word.toLowerCase()))
+    const kept = (plain.match(ENGLISH) ?? []).filter(word => source.has(word.toLowerCase()) && !NATIVE_ABBREVIATION[language]?.includes(word.toLowerCase()))
+    return kept.length ? { level: 'warning', code: 'english', detail: kept.join(' ') } : null
+  }
+  const words = (plain.match(/(?<![\p{L}\d])\p{Script=Latin}+/gu) ?? []).filter(word => !allowedLatin(language).has(word.toLowerCase()))
   if (!words.length) return null
   if (!letters.some(char => own.test(char))) return { level: 'error', code: 'script', detail: words.join(' ') }
   return { level: 'warning', code: 'latin', detail: words.join(' ') }
@@ -73,15 +85,17 @@ function checkScript(layer, language, text) {
 const widest = (text, language) => Math.max(...text.split('\n').map(line => graphemes(line.trim(), language)
   .reduce((sum, char) => sum + (WIDE.test(char) ? 1.7 : 1), 0)))
 
-export function normalizeText(raw, language) {
+export function normalizeText(raw) {
   const text = String(raw).normalize('NFC').replace(/\r\n?/g, '\n').split('\n').map(line => line.trim()).join('\n').trim()
-  return language === 'ka' ? text.toLowerCase() : text
+  return text.replace(/[\u1c90-\u1cbf]/g, char => char.toLowerCase())
 }
 
 export function stackText(text, language) {
   const word = text.replace(/\s+/g, ' ')
   return canStack(language) ? graphemes(word, language).map(char => char.trim()).join('\n') : word
 }
+
+export const unstack = text => text.split('\n').map(char => char || ' ').join('')
 
 /** Returns the text to store and what is wrong with it. An error blocks publishing, a warning asks for a look. */
 export function verifyLayer(layer, language, raw) {
@@ -91,7 +105,7 @@ export function verifyLayer(layer, language, raw) {
     add('error', 'missing')
     return { text: null, issues }
   }
-  const plain = normalizeText(raw, language)
+  const plain = normalizeText(raw)
   if (!plain) {
     add('error', 'empty')
     return { text: null, issues }

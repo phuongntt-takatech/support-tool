@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { hashText, layersFor } from './context.js'
 import { LANGUAGE_CODES } from './languages.js'
+import { needsRetry, unstack, verifyLayer } from './verify.js'
 
 export const DRAFT_VERSION = 1
 
@@ -69,6 +70,17 @@ export function newDraft({ categoryKey, zipKey, context }) {
   }
 }
 
+/** Checks saved translations again, so drafts follow the current rules. */
+export function recheck(draft, context) {
+  for (const [language, entry] of Object.entries(draft.languages)) {
+    for (const layer of context.layers.filter(item => item.translate && entry.layers[item.id])) {
+      const saved = entry.layers[layer.id].text
+      const { issues } = verifyLayer(layer, language, layer.stacked ? unstack(saved) : saved)
+      entry.issues = [...entry.issues.filter(issue => issue.layer !== layer.id), ...issues]
+    }
+  }
+}
+
 /** Decides what one template still needs. published: { <language>: { <layer id>: ... } } from Firebase. */
 export function planTemplate({ context, draft, published = {}, redo = false, retryFailed = false }) {
   const changed = redo ? [] : context.layers
@@ -81,7 +93,7 @@ export function planTemplate({ context, draft, published = {}, redo = false, ret
 
   for (const language of LANGUAGE_CODES) {
     const saved = draft?.languages[language]
-    const broken = new Set((saved?.issues ?? []).filter(issue => issue.level === 'error').map(issue => issue.layer))
+    const broken = new Set((saved?.issues ?? []).filter(needsRetry).map(issue => issue.layer))
     const missing = layersFor(context, language).map(layer => layer.id).filter(id => {
       if (redo) return true
       if (broken.has(id)) return retryFailed

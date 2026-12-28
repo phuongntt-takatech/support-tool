@@ -5,10 +5,10 @@ import { createProgress } from '../progress.js'
 import { classifyLayers } from './classify.js'
 import { buildContext } from './context.js'
 import { loadFontSupport } from './fonts.js'
-import { newDraft, planTemplate } from './store.js'
+import { newDraft, planTemplate, recheck } from './store.js'
 import { pendingReview, reviewTemplate, translateTemplate } from './translate.js'
 
-const TEMPLATES_AT_ONCE = 2
+const TEMPLATES_AT_ONCE = 4
 const DOWNLOADS = 6
 
 /** Reads the templates and decides what each one needs. jobs: [{ categoryKey, category, zip }] */
@@ -20,6 +20,7 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
       const { layers, preview } = await load(job)
       const context = buildContext({ category: job.category, zip: job.zip, layers: classifyLayers(layers) })
       const saved = await store.load(job.categoryKey, zipKey)
+      if (saved && !redo) recheck(saved, context)
       const plan = planTemplate({ context, draft: saved, published: publishedOf(job.categoryKey, zipKey), redo, retryFailed })
       const draft = saved && !redo ? saved : newDraft({ categoryKey: job.categoryKey, zipKey, context })
       const review = plan.status === 'changed' ? 0 : Object.keys(pendingReview(draft)).length

@@ -166,6 +166,29 @@ Dùng `--all` để chạy mọi category (tải toàn bộ zip nên lâu và t�
 
 Kế hoạch đầy đủ: [TRANSLATE_PLAN.md](TRANSLATE_PLAN.md).
 
+## Tool dịch chữ trong template: dịch và xuất Excel
+
+```powershell
+node translate.js run --collection "New Year"
+node translate.js export
+```
+
+`run` chỉ dịch phần còn thiếu và lưu bản nháp ở `output/translate/draft/<category>/<zip>.json`. Hết lượt Gemini thì chạy lại đúng lệnh cũ để làm tiếp. Không lệnh nào ghi lên Firebase.
+
+| Tuỳ chọn của `run` | Tác dụng |
+|---|---|
+| `--all` | Mọi category |
+| `--template <zip>` | Chỉ template này, dùng được nhiều lần |
+| `--limit <n>` | Tối đa n template còn phải làm |
+| `--dry-run` | Xem kế hoạch, lưu nội dung sẽ gửi ở `output/translate/prompt/`, không gọi Gemini |
+| `--retry-failed` | Gửi lại phần lỗi hoặc còn chữ chưa dịch |
+| `--redo` | Dịch lại từ đầu, thay bản nháp cũ |
+
+- Model: `TRANSLATE_MODEL` (mặc định `gemini-3.8-flash`) và `TRANSLATE_REVIEW_MODEL` (mặc định `gemini-3.6-flash`), phải khác nhau. Khoá API và `GEMINI_RPM` dùng chung với tool Search.
+- Mỗi template tốn 3 yêu cầu dịch, tối đa 1 yêu cầu gửi lại và khoảng 3 yêu cầu kiểm tra chéo.
+- Sửa prompt trong `lib/translate/prompt.js` thì tăng `PROMPT_VERSION`.
+- Quy tắc máy kiểm tra: `lib/translate/verify.js`. Bản nháp cũ được kiểm tra lại theo quy tắc mới mỗi lần chạy.
+
 ## Bảng font cho tool dịch
 
 `lib/translate/data/font-support.json` ghi kiểu, gói, ngôn ngữ và các ký tự vẽ được của từng font trong app. File do script sinh ra, không sửa tay. `lib/translate/fonts.js` dùng bảng này để chọn font thay thế.

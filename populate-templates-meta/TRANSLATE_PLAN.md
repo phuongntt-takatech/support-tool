@@ -1,6 +1,6 @@
 # Kế hoạch: Tool dịch chữ trong template
 
-Ngày lập: 25/12/2026. Trạng thái: **T1, T2, T3 xong; T4 trở đi chưa code**.
+Ngày lập: 25/12/2026. Trạng thái: **T1–T3 xong; T4 đã code, đang dịch 5 mẫu; T5 trở đi chưa code**.
 
 Tài liệu này là kế hoạch triển khai trong repo `support-tool`. Thiết kế gốc nằm ở repo PosterMaker: `TEMPLATE_LANGUAGE_TOOL_PLAN.md`, `TEMPLATE_LANGUAGE_PLAN.md` (K1, K2, K3), `TEMPLATE_LANGUAGE_FONTS.md`.
 
@@ -26,7 +26,7 @@ Mỗi bước: nêu kế hoạch ngắn, chờ duyệt, code, chạy test, commi
 | T1 (xong) | Đọc zip, phân loại chữ, lệnh `list` | In được danh sách category New Year, xuất CSV | Soát danh sách |
 | T2 (xong) | Tạo `font-support.json`, chọn font | Khớp với `TEMPLATE_LANGUAGE_FONTS.md` | Báo nếu có font mới |
 | T3 (xong) | Bảng 43 ngôn ngữ, tên mẫu, quy tắc ngày giờ, bảng thuật ngữ | Có bản nháp | BA duyệt trước khi sang T4 |
-| T4 | Gọi Gemini, máy kiểm tra, AI kiểm tra chéo, lưu draft | Dịch được 5 template ra 43 ngôn ngữ | Duyệt 5 template mẫu |
+| T4 (đã code) | Gọi Gemini, máy kiểm tra, AI kiểm tra chéo, lưu draft | Dịch được 5 template ra 43 ngôn ngữ | Duyệt 5 template mẫu |
 | T5 | Báo cáo HTML có ảnh gốc, bản dịch, câu dịch ngược, font, cờ lỗi | Mở được trên trình duyệt | Soát bản dịch |
 | T6 | Thêm mục vào menu, publish debug | 5 template có dữ liệu trên Firebase debug | Đồng ý publish, mở quyền đọc trong Rules |
 | T7 | Chạy 20 template khó, đo hiệu quả của kiểm tra chéo | Có số liệu chất lượng và quota | Chọn model, quyết định chạy toàn bộ |
@@ -46,7 +46,7 @@ So `debug-template-tree` với `debug-template-translations` và bản nháp tr�
 | Không có chữ cần dịch | Bỏ qua, ghi lý do |
 | Chữ gốc đã đổi so với lần dịch trước | Báo cho người chạy, không tự dịch lại |
 
-- Để biết chữ gốc có đổi không, tool lưu mã băm của chữ gốc từng layer vào một file trên máy, trong `output/translate/`. Không ghi lên Firebase.
+- Để biết chữ gốc có đổi không, tool lưu mã băm của chữ gốc từng layer trong bản nháp, ở `output/translate/draft/`. Không ghi lên Firebase.
 - Giới hạn: chỉ nhận ra thay đổi trên máy đã chạy lần trước.
 
 ## 3. Phân loại chữ (T1)
@@ -73,7 +73,7 @@ Xét từng layer theo thứ tự trong bảng: khớp một dòng "Giữ nguyê
 ## 4. Dịch và kiểm tra (T3, T4)
 
 - Mỗi template gửi 3 yêu cầu, mỗi yêu cầu một nhóm ngôn ngữ, kèm toàn bộ chữ và ảnh preview.
-- Lỗi thì gửi lại riêng phần lỗi một lần; vẫn lỗi thì gắn cờ cho người soát.
+- Lỗi, còn chữ Latin hoặc còn từ tiếng Anh thì gửi lại riêng phần đó một lần; vẫn chưa được thì gắn cờ cho người soát.
 - Tên mẫu và quy tắc ngày giờ lấy từ bảng cố định, AI không tự nghĩ.
 - Giữ đúng số dòng và mọi chữ số, luôn dùng chữ số 0–9. Riêng giờ theo quy tắc từng ngôn ngữ trong bảng ngày giờ, nên `7:00 PM` có thể thành 19:00.
 
@@ -85,6 +85,7 @@ Xét từng layer theo thứ tự trong bảng: khớp một dòng "Giữ nguyê
 | Sai hệ chữ | Chặn publish |
 | Font không có trong app | Chặn publish |
 | Còn chữ Latin trong bản dịch của ngôn ngữ dùng hệ chữ khác (trừ web, email, Lorem ipsum, từ được phép trong bảng) | Cảnh báo |
+| Còn từ tiếng Anh như `Street`, `your` trong bản dịch dùng chữ Latin | Cảnh báo |
 | Giống hệt bản gốc | Cảnh báo |
 | Quá dài | Cảnh báo |
 | AI kiểm tra chéo nghi lệch nghĩa | Cảnh báo |
