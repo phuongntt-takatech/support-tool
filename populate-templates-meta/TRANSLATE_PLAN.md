@@ -33,12 +33,6 @@ Mỗi bước: nêu kế hoạch ngắn, chờ duyệt, code, chạy test, commi
 
 Sau T7 thì dừng, chờ Editor trên app thử xong mới dịch toàn bộ.
 
-### Còn phải chốt trước T4
-
-| Việc | Ví dụ |
-|---|---|
-| `AM`, `PM` nằm riêng một layer, còn số giờ ở layer khác được giữ nguyên | `10:00` / `PM` với ngôn ngữ dùng giờ 24 tiếng |
-
 ### Mỗi lần chạy, template nào được dịch (T4)
 
 So `debug-template-tree` với `debug-template-translations` và bản nháp trên máy. Có thể giới hạn theo category.
@@ -182,6 +176,7 @@ Nguồn: `lib/translate/data/datetime.json`. Trạng thái: đã duyệt 28/12/2
 - Ngày chỉ có số giữ nguyên, không đảo ngày và tháng. Năm luôn là năm dương lịch.
 - Tiếng Việt, Nhật, Hàn, Trung, Mông Cổ viết tháng bằng số, nên bản dịch có thêm số tháng. Khi kiểm tra chữ số ở T4: chỉ cho phép thêm đúng số của tháng có trong bản gốc.
 - Layer chỉ có `ST`, `ND`, `RD`, `TH` giữ nguyên và gắn cờ.
+- `AM`, `PM` nằm riêng một layer: dịch thành buổi trong ngày theo số giờ ở layer gần đó, số giờ giữ nguyên (`10:00` / `PM` → tiếng Đức `10:00` / `abends`). Amharic và Swahili giữ `AM`, `PM`, vì đếm giờ lệch 6 tiếng.
 
 ## 5. Chọn font (T2)
 
@@ -269,6 +264,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Làm T2 trước T1: tạo `font-support.json` và phần chọn font |
 | 28/12/2026 | Duyệt bảng ngày giờ v3 và nhóm A; ba bảng cố định đưa vào `lib/translate/data/` |
 | 28/12/2026 | Chữ xếp dọc được đổi số dòng, tách theo cụm ký tự; Ả Rập và Ba Tư viết ngang |
+| 28/12/2026 | `AM`, `PM` đứng riêng layer thì dịch thành buổi, trừ Amharic và Swahili |
 | 28/12/2026 | Báo cáo phải hiện mọi layer bị đổi font để người soát xem |
 
 ## 9. Rủi ro
