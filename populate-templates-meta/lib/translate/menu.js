@@ -1,3 +1,5 @@
+const LINE = '─'.repeat(64)
+
 const ITEMS = [
   ['1', 'Xem còn template nào chưa dịch đủ (không gọi Gemini)'],
   ['2', 'Dịch phần còn thiếu'],
@@ -36,18 +38,20 @@ export async function runTranslateItem(choice, { ask, run, log, openReport }) {
 }
 
 export async function runTranslateMenu(tools) {
-  const { ask, log } = tools
+  const { ask, log, isReady = async () => true } = tools
   for (;;) {
-    log('\n  DỊCH CHỮ TRONG TEMPLATE\n  Làm lần lượt 2 → 4 → 5 → 7.\n')
+    log(`\n${LINE}\n  DỊCH CHỮ TRONG TEMPLATE\n${LINE}\n  Làm lần lượt 2 → 4 → 5 → 7.\n`)
     for (const [key, label] of ITEMS) log(`  ${key}. ${label}`)
-    log('  0. Quay lại menu chính')
+    log('  0. Quay lại chọn công cụ')
     const choice = await ask('\nChọn: ')
     if (choice === null || choice === '0') return
     if (!choice) continue
+    log(LINE)
     try {
-      await runTranslateItem(choice, tools)
+      if (await isReady()) await runTranslateItem(choice, tools)
     } catch (error) {
       log(`\nLỗi: ${error.message}`)
     }
+    if (await ask('\nNhấn Enter để quay lại menu...') === null) return
   }
 }

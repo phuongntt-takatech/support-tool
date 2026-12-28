@@ -80,7 +80,7 @@ Gói miễn phí có giới hạn yêu cầu **theo ngày**. Khi hết:
    node populate.js generate --target debug --resume
    ```
 
-   (hoặc `menu.bat` rồi chọn 2). Tool bỏ qua mọi template đã có trong draft, chỉ làm phần còn lại. Mỗi lần chạy tiếp bắt đầu lại từ model chính.
+   (hoặc `menu.bat`, chọn 1 rồi chọn 2). Tool bỏ qua mọi template đã có trong draft, chỉ làm phần còn lại. Mỗi lần chạy tiếp bắt đầu lại từ model chính.
 5. **Không dùng `--regenerate`** khi draft còn dở: nó bỏ draft hiện tại (chuyển vào `output/debug/archive/draft.replaced-<giờ>.json`) và làm lại từ đầu, tốn lại quota.
 
 ## Chạy tiếp và làm lại

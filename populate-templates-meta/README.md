@@ -6,7 +6,7 @@ Template đã có metadata trên Firebase debug được **tự bỏ qua**. Bạ
 
 ## Có template mới thì làm gì?
 
-Double-click **`menu.bat`**, rồi chọn lần lượt **1 → 2 → 3 → 4**:
+Double-click **`menu.bat`**, chọn **1. Tìm kiếm template**, rồi chọn lần lượt **1 → 2 → 3 → 4**:
 
 | Bước | Chọn | Việc xảy ra | Bạn cần làm |
 |---|---|---|---|
@@ -35,11 +35,21 @@ Xong thì chọn lại **1** để chắc chắn còn thiếu 0, rồi thử tì
    | `PREVIEW_ROOT` | Thư mục ảnh preview trong source app trên máy bạn, để báo cáo hiện ảnh. Sai đường dẫn thì báo cáo vẫn có, chỉ thiếu ảnh |
 
    Các dòng khác giữ nguyên.
-5. Quay lại menu, chọn **1**. Thấy số template là đã cài xong; thiếu gì thì menu sẽ báo.
+5. Quay lại menu, chọn **1. Tìm kiếm template**, rồi chọn **1**. Thấy số template là đã cài xong; thiếu gì thì menu sẽ báo.
 
 `sa.json` và `.env` là **bí mật**: không commit, không gửi qua chat hay email.
 
 ## Menu
+
+Mở menu, chọn công cụ trước:
+
+```text
+  1. Tìm kiếm template: sinh tên, màu, từ khoá để người dùng tìm thấy template
+  2. Dịch chữ trong template: dịch chữ trên poster ra 43 ngôn ngữ
+  0. Thoát
+```
+
+**1. Tìm kiếm template** (các mục được nhắc trong file này đều nằm ở đây)
 
 ```text
   1. Kiểm tra: còn template nào chưa có metadata
@@ -49,11 +59,25 @@ Xong thì chọn lại **1** để chắc chắn còn thiếu 0, rồi thử tì
   5. Thử lại các template bị lỗi
   6. Mở thư mục kết quả (draft.json, báo cáo)
   7. Publish draft lên PRODUCTION (chỉ Reviewer)
-  8. Dịch chữ trong template ra 43 ngôn ngữ
-  0. Thoát
+  0. Quay lại chọn công cụ
 ```
 
-Dòng `Draft:` ở đầu menu cho biết bạn đang ở bước nào. Chỉ mục **4** và **7** ghi lên Firebase, và luôn hỏi xác nhận trước. Mục **8** mở menu riêng của tool dịch; trong đó chỉ mục đẩy lên DEBUG mới ghi, và cũng hỏi xác nhận. Xem [TECHNICAL.md](TECHNICAL.md).
+Dòng `Draft:` ở đầu cho biết bạn đang ở bước nào. Chỉ mục **4** và **7** ghi lên Firebase, và luôn hỏi xác nhận trước.
+
+**2. Dịch chữ trong template**
+
+```text
+  1. Xem còn template nào chưa dịch đủ (không gọi Gemini)
+  2. Dịch phần còn thiếu
+  3. Gửi lại phần lỗi hoặc còn tiếng Anh
+  4. Tạo và mở báo cáo để soát
+  5. Nhập bản sửa tải từ báo cáo
+  6. Xem trước phần sẽ đẩy lên DEBUG (không ghi gì)
+  7. Đẩy bản dịch lên DEBUG
+  0. Quay lại chọn công cụ
+```
+
+Chỉ mục **7** ghi lên Firebase debug, và cũng hỏi xác nhận trước. Xem [TECHNICAL.md](TECHNICAL.md).
 
 ## Soát những gì
 

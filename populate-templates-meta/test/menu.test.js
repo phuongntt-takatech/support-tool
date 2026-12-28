@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { describeDraft, draftState, runMenuItem, setupProblems } from '../lib/menu.js'
+import { describeDraft, draftState, runMenuItem, runToolMenu, setupProblems } from '../lib/menu.js'
+import { runTranslateMenu } from '../lib/translate/menu.js'
 
 const draft = (extra = {}) => ({ complete: true, records: [{}, {}], failures: [], runs: [{ startedAt: '2026-10-23T03:00:00.000Z' }], ...extra })
 
@@ -20,7 +21,6 @@ async function choose(choice, draftValue, answers = []) {
     log: line => logs.push(line),
     openReport: makeReport => makeReport(),
     openOutput: () => calls.push('open'),
-    openTranslate: () => calls.push('translate'),
   })
   assert.equal(answers.length, 0, 'every answer is used')
   return { calls, logs }
@@ -79,11 +79,27 @@ test('the other items run their command, and a broken draft is never used', asyn
   assert.deepEqual((await choose('9', null)).calls, [])
 })
 
-test('the translate menu opens whatever state the search draft is in', async () => {
-  for (const kind of ['none', 'broken', 'ready']) {
+test('the first screen only offers the two tools and opens the chosen one', async () => {
+  const calls = []
+  const logs = []
+  const answers = ['1', '', '9', 'toString', '2', '0']
+  await runToolMenu({
+    ask: async () => answers.shift(),
+    log: line => logs.push(line),
+    tools: { 1: async () => calls.push('search'), 2: async () => { calls.push('translate'); throw new Error('hỏng') } },
+  })
+  assert.deepEqual([calls, answers], [['search', 'translate'], []])
+  assert.equal(logs.filter(line => line === 'Không có mục này.').length, 2)
+  assert.ok(logs.some(line => line.includes('hỏng')))
+  assert.equal(logs.some(line => /Publish|Draft/.test(line)), false)
+})
+
+test('the translate menu runs nothing until the setup is complete', async () => {
+  for (const ready of [false, true]) {
+    const answers = ['4', '', '0']
     const calls = []
-    await runMenuItem('8', { state: { kind }, log: () => {}, openTranslate: () => calls.push('translate') })
-    assert.deepEqual(calls, ['translate'])
+    await runTranslateMenu({ ask: async () => answers.shift(), log: () => {}, isReady: async () => ready, run: async () => 0, openReport: async () => calls.push('report') })
+    assert.deepEqual([calls, answers], [ready ? ['report'] : [], []])
   }
 })
 
