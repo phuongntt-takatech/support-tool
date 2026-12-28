@@ -1,0 +1,130 @@
+const KEY = STORE + DATA.id
+const FALLBACK = 'Roboto, "Noto Sans", system-ui, sans-serif'
+const LEVELS = {
+  same: ['Font cùng kiểu', ''],
+  pack: ['Font phải tải thêm', 'warn'],
+  default: ['Font mặc định của Android', 'error'],
+}
+const KEEP = {
+  empty: 'rỗng', symbols: 'số hoặc ký hiệu', contact: 'web, email, số điện thoại', lorem: 'Lorem ipsum',
+  'split-word': 'từ bị xé thành nhiều layer', 'single-letter': 'một chữ cái', ordinal: 'đuôi số thứ tự',
+}
+
+const families = {}
+document.head.append(el('style', {}, Object.entries(DATA.fonts).map(([name, file], index) => {
+  families[name] = `report-font-${index}`
+  return `@font-face { font-family: "${families[name]}"; src: url("../fonts/${file}"); }`
+}).join('\n')))
+const familyOf = name => (families[name] ? `"${families[name]}", ${FALLBACK}` : FALLBACK)
+
+const saved = JSON.parse(storage.get(KEY) ?? 'null') ?? { categoryKey: DATA.categoryKey, zipKey: DATA.zipKey, edits: {} }
+for (const [code, layers] of Object.entries(saved.edits)) {
+  for (const [id, edit] of Object.entries(layers)) {
+    const row = DATA.languages[code]?.rows.find(item => item.id === id)
+    if (!row || row.text.trim() === edit.text.trim()) delete layers[id]
+  }
+}
+persist()
+
+function persist() {
+  if (countEdits(saved)) storage.set(KEY, JSON.stringify(saved))
+  else storage.remove(KEY)
+  refreshDownload()
+}
+
+function setEdit(code, row, text) {
+  const layers = saved.edits[code] ??= {}
+  if (text === row.text) delete layers[row.id]
+  else layers[row.id] = { base: layers[row.id]?.base ?? row.text, text }
+  persist()
+}
+
+const codes = Object.keys(DATA.languages)
+let language = codes.includes(location.hash.slice(1)) ? location.hash.slice(1) : codes.includes('vi') ? 'vi' : codes[0]
+const problems = row => row.errors.length + row.warnings.length + (row.doubt ? 1 : 0)
+const picker = el('select', { onchange: () => choose(picker.value) }, codes.map(code => {
+  const item = DATA.languages[code]
+  const count = item.rows.filter(problems).length
+  return el('option', { value: code }, `${item.name} (${code})${count ? ` · ${count} cần xem` : ''}`)
+}))
+const onlyProblems = el('input', { type: 'checkbox', onchange: () => draw() })
+const table = el('div', { class: 'rows' })
+
+function choose(code) {
+  language = code
+  history.replaceState(null, '', `#${code}`)
+  draw()
+}
+const step = move => choose(codes[(codes.indexOf(language) + move + codes.length) % codes.length])
+
+function fontCell(row) {
+  if (!row.change) return el('div', { class: 'muted small' }, `Giữ font gốc: ${row.font || 'không ghi'}`)
+  const [label, kind] = LEVELS[row.change.level]
+  const reason = row.change.reason === 'unknown-font' ? 'Font lạ, không có trong bảng font'
+    : row.change.missing.length ? `Font gốc không vẽ được: ${row.change.missing.join(' ')}` : 'Font gốc không hỗ trợ đủ ngôn ngữ này'
+  const sample = (title, name) => el('div', { class: 'sample' }, el('span', { class: 'muted small' }, title),
+    el('div', { class: 'draw', dir: 'auto', style: { fontFamily: familyOf(name) } }, row.shown))
+  return el('div', {}, badge(label, kind),
+    el('div', { class: 'samples' }, sample(`Trước: ${row.change.from}`, row.change.from), sample(`Sau: ${row.font === 'default' ? 'font mặc định (gần đúng)' : row.font}`, row.font)),
+    el('div', { class: 'small' }, reason, row.change.pack && row.change.pack !== 'common' ? ` · gói ${row.change.pack}` : ''))
+}
+
+function rowView(row) {
+  const item = DATA.languages[language]
+  const source = DATA.source[row.id]
+  const edit = saved.edits[language]?.[row.id]
+  const undo = el('button', { class: 'small', onclick: () => { setEdit(language, row, row.text); draw() } }, 'Hoàn tác')
+  const lineNote = el('span', { class: 'small error-text' })
+  const input = el('textarea', {
+    value: edit?.text ?? row.text, dir: item.rtl ? 'rtl' : 'ltr', spellcheck: false, rows: Math.max(source.stacked ? 1 : source.lines ?? 1, 1),
+    style: { fontFamily: familyOf(row.font) }, 'aria-label': `Bản dịch ${row.id}`,
+    oninput: () => { setEdit(language, row, input.value); mark() },
+  })
+  const view = el('section', { class: 'row' },
+    el('div', { class: 'cell' }, el('h3', {}, 'Chữ gốc ', el('span', { class: 'muted' }, row.id)),
+      el('div', { class: 'draw', style: { fontFamily: familyOf(source.fontName) } }, source.text), source.stacked && badge('Xếp dọc, sửa như từ bình thường')),
+    el('div', { class: 'cell' }, el('h3', {}, 'Bản dịch ', row.state === 'edited' && badge('Người sửa', 'ok')), input, el('div', { class: 'line' }, undo, lineNote)),
+    el('div', { class: 'cell' }, el('h3', {}, 'Dịch ngược'),
+      row.back ? el('div', { class: 'back' }, row.back) : el('div', { class: 'muted' }, row.state === 'edited' ? 'Không có, vì người đã sửa' : 'Chưa kiểm tra chéo')),
+    el('div', { class: 'cell' }, el('h3', {}, 'Lỗi và cảnh báo'),
+      row.errors.map(text => el('p', { class: 'note error-text' }, `Chặn: ${text}`)),
+      row.warnings.map(text => el('p', { class: 'note' }, text)),
+      row.doubt && el('p', { class: 'note warn-text' }, `AI kiểm tra: ${row.doubt}`),
+      !problems(row) && el('div', { class: 'muted' }, 'Không có')),
+    el('div', { class: 'cell' }, el('h3', {}, 'Font'), fontCell(row)))
+
+  function mark() {
+    const changed = Boolean(saved.edits[language]?.[row.id])
+    view.classList.toggle('changed', changed)
+    undo.hidden = !changed
+    const lines = input.value.trim().split('\n').length
+    lineNote.textContent = changed && !source.stacked && source.lines && lines !== source.lines ? `Cần ${source.lines} dòng, đang có ${lines}` : ''
+  }
+  mark()
+  return view
+}
+
+function draw() {
+  const item = DATA.languages[language]
+  picker.value = language
+  const rows = item.rows.filter(row => !onlyProblems.checked || problems(row))
+  table.replaceChildren(...(rows.length ? rows.map(rowView) : [el('p', { class: 'muted' }, 'Không có dòng nào cần xem ở ngôn ngữ này.')]))
+}
+
+const kept = Object.entries(DATA.source).filter(([, source]) => source.action === 'keep')
+document.body.append(
+  el('header', {}, el('a', { href: '../index.html' }, '← Danh sách'), el('h1', {}, DATA.category), el('span', { class: 'muted small' }, DATA.zip), el('span', { class: 'grow' }), downloadButton),
+  el('main', { class: 'split' },
+    el('aside', {},
+      DATA.image ? el('img', { src: `../${DATA.image}`, alt: 'Poster gốc' }) : el('div', { class: 'no-image' }, 'Không có ảnh'),
+      DATA.sensitive.length > 0 && el('p', { class: 'note warn-text' }, `Chủ đề nhạy cảm (${DATA.sensitive.join(', ')}), hãy đọc hết các ngôn ngữ.`),
+      DATA.notTranslated.length > 0 && el('p', { class: 'note warn-text' }, `Chưa dịch đủ: ${DATA.notTranslated.join(', ')}`),
+      Object.entries(DATA.failures).map(([code, text]) => el('p', { class: 'note error-text' }, `${code}: ${text}`)),
+      DATA.fontsMissing.length > 0 && el('p', { class: 'note muted' }, `Không tìm thấy file font để vẽ thử: ${DATA.fontsMissing.join(', ')}`),
+      kept.length > 0 && el('details', {}, el('summary', {}, `Chữ giữ nguyên (${kept.length})`),
+        kept.map(([id, source]) => el('p', { class: 'small' }, `${id}: ${source.text || '(trống)'} `, el('span', { class: 'muted' }, KEEP[source.reason] ?? ''))))),
+    el('div', {},
+      el('div', { class: 'toolbar' }, el('button', { onclick: () => step(-1), 'aria-label': 'Ngôn ngữ trước' }, '‹'), picker, el('button', { onclick: () => step(1), 'aria-label': 'Ngôn ngữ sau' }, '›'),
+        el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem')),
+      table)))
+if (language) draw()

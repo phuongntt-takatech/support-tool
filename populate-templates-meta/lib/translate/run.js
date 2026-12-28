@@ -5,14 +5,14 @@ import { createProgress } from '../progress.js'
 import { classifyLayers } from './classify.js'
 import { buildContext } from './context.js'
 import { loadFontSupport } from './fonts.js'
-import { newDraft, planTemplate, recheck } from './store.js'
+import { addLayout, newDraft, planTemplate, recheck } from './store.js'
 import { pendingReview, reviewTemplate, translateTemplate } from './translate.js'
 
 const TEMPLATES_AT_ONCE = 4
 const DOWNLOADS = 6
 
 /** Reads the templates and decides what each one needs. jobs: [{ categoryKey, category, zip }] */
-export async function planJobs({ jobs, load, store, publishedOf, redo, retryFailed }) {
+export async function planJobs({ jobs, load, store, publishedOf, redo, retryFailed, discardEdits }) {
   const limit = pLimit(DOWNLOADS)
   return Promise.all(jobs.map(job => limit(async () => {
     try {
@@ -20,10 +20,13 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
       const { layers, preview } = await load(job)
       const context = buildContext({ category: job.category, zip: job.zip, layers: classifyLayers(layers) })
       const saved = await store.load(job.categoryKey, zipKey)
-      if (saved && !redo) recheck(saved, context)
-      const plan = planTemplate({ context, draft: saved, published: publishedOf(job.categoryKey, zipKey), redo, retryFailed })
-      const draft = saved && !redo ? saved : newDraft({ categoryKey: job.categoryKey, zipKey, context })
-      const review = plan.status === 'changed' ? 0 : Object.keys(pendingReview(draft)).length
+      if (saved && !redo) {
+        addLayout(saved, context)
+        recheck(saved, context)
+      }
+      const plan = planTemplate({ context, draft: saved, published: publishedOf(job.categoryKey, zipKey), redo, retryFailed, discardEdits })
+      const draft = saved && (!redo || plan.status === 'edited') ? saved : newDraft({ categoryKey: job.categoryKey, zipKey, context })
+      const review = ['changed', 'edited'].includes(plan.status) ? 0 : Object.keys(pendingReview(draft)).length
       return { ...job, ...plan, context, preview, draft, review }
     } catch (error) {
       return { ...job, status: 'error', error: error.message.split('\n')[0], targets: {}, changed: [], failed: [], review: 0 }
@@ -87,7 +90,7 @@ export function summarize(drafts) {
       total.blocked += distinct('error')
       total.warnings += distinct('warning')
       total.suspicious += layers.filter(layer => layer.review && !layer.review.ok).length
-      total.unreviewed += layers.filter(layer => !layer.review).length
+      total.unreviewed += layers.filter(layer => !layer.review && !layer.edited).length
       total.fonts += layers.filter(layer => layer.font).length
     }
   }

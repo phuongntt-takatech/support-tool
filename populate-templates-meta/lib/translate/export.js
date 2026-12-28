@@ -1,11 +1,9 @@
 import AdmZip from 'adm-zip'
 import { languageName } from './languages.js'
-import { ISSUES } from './verify.js'
+import { describeIssue, ISSUES } from './verify.js'
 
 const HEADER = ['Category', 'Template', 'Mã', 'Ngôn ngữ', 'Layer', 'Chữ gốc', 'Bản dịch', 'Dịch ngược', 'Lỗi chặn publish', 'Cảnh báo', 'AI kiểm tra', 'Font gốc', 'Font mới', 'Model dịch']
 const WIDTHS = [14, 26, 9, 20, 10, 36, 36, 36, 26, 26, 40, 22, 22, 18]
-
-const describe = issue => `${ISSUES[issue.code]}${issue.detail ? ` (${issue.detail})` : ''}`
 
 export function exportRows(drafts) {
   const rows = []
@@ -15,12 +13,12 @@ export function exportRows(drafts) {
       for (const id of ids) {
         const layer = entry.layers[id]
         const issues = entry.issues.filter(issue => issue.layer === id)
-        const pick = level => issues.filter(issue => issue.level === level).map(describe)
+        const pick = level => issues.filter(issue => issue.level === level).map(describeIssue)
         const warnings = [...pick('warning'), ...(draft.sensitive.length ? [`${ISSUES.sensitive} (${draft.sensitive.join(', ')})`] : [])]
         rows.push([
           draft.category, draft.zip, language, languageName(language), id, draft.source[id].text, layer?.text ?? '',
           layer?.review?.back ?? '', pick('error').join('; '), warnings.join('; '),
-          layer?.review ? (layer.review.ok ? 'Đạt' : layer.review.issue || 'Nghi có lỗi') : 'Chưa kiểm tra',
+          layer?.edited ? 'Người sửa' : layer?.review ? (layer.review.ok ? 'Đạt' : layer.review.issue || 'Nghi có lỗi') : 'Chưa kiểm tra',
           draft.source[id].fontName, layer?.font ?? '', layer?.model ?? '',
         ])
       }
@@ -40,7 +38,7 @@ export function buildWorkbook(rows) {
   const relations = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
   const content = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
   const row = (cells, y, style) => `<row r="${y}">${cells.map((value, x) => (value === '' ? '' : `<c r="${column(x)}${y}" s="${style(x)}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(value)}</t></is></c>`)).join('')}</row>`
-  const body = rows.map((cells, index) => row(cells, index + 2, x => (x === 8 ? 2 : (x === 9 || (x === 10 && cells[10] !== 'Đạt')) ? 3 : 1)))
+  const body = rows.map((cells, index) => row(cells, index + 2, x => (x === 8 ? 2 : (x === 9 || (x === 10 && !['Đạt', 'Người sửa'].includes(cells[10]))) ? 3 : 1)))
   const fill = color => `<fill><patternFill patternType="solid"><fgColor rgb="${color}"/></patternFill></fill>`
   const style = (font, fillId) => `<xf numFmtId="0" fontId="${font}" fillId="${fillId}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>`
   const files = {

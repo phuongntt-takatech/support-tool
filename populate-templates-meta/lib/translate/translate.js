@@ -122,7 +122,7 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
 export function pendingReview(draft) {
   const pending = {}
   for (const [language, entry] of Object.entries(draft.languages)) {
-    const ids = Object.keys(entry.layers).filter(id => !entry.layers[id].review)
+    const ids = Object.keys(entry.layers).filter(id => !entry.layers[id].review && !entry.layers[id].edited)
     if (ids.length) pending[language] = ids
   }
   return pending

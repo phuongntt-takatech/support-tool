@@ -54,6 +54,30 @@ export function createStore(directory) {
   return { load, save, loadAll }
 }
 
+function describeSource(layer) {
+  return {
+    text: layer.text,
+    fontName: layer.fontName,
+    action: layer.action,
+    reason: layer.reason,
+    lines: layer.lines,
+    stacked: Boolean(layer.stacked),
+    hash: hashText(layer.text),
+  }
+}
+
+/** Drafts saved by an older version do not say how the source is laid out. */
+export const hasLayout = draft => Object.values(draft.source).every(source => 'stacked' in source)
+
+export function addLayout(draft, context) {
+  for (const layer of context.layers) {
+    const source = draft.source[layer.id]
+    if (source?.hash === hashText(layer.text)) Object.assign(source, { lines: layer.lines, stacked: Boolean(layer.stacked) })
+  }
+}
+
+export const hasEdits = draft => Object.values(draft.languages).some(entry => Object.values(entry.layers).some(layer => layer.edited))
+
 export function newDraft({ categoryKey, zipKey, context }) {
   return {
     version: DRAFT_VERSION,
@@ -62,9 +86,7 @@ export function newDraft({ categoryKey, zipKey, context }) {
     category: context.category,
     zip: context.zip,
     sensitive: context.sensitive,
-    source: Object.fromEntries(context.layers.map(layer => [layer.id, {
-      text: layer.text, fontName: layer.fontName, action: layer.action, reason: layer.reason, hash: hashText(layer.text),
-    }])),
+    source: Object.fromEntries(context.layers.map(layer => [layer.id, describeSource(layer)])),
     languages: {},
     failures: {},
   }
@@ -82,7 +104,7 @@ export function recheck(draft, context) {
 }
 
 /** Decides what one template still needs. published: { <language>: { <layer id>: ... } } from Firebase. */
-export function planTemplate({ context, draft, published = {}, redo = false, retryFailed = false }) {
+export function planTemplate({ context, draft, published = {}, redo = false, retryFailed = false, discardEdits = false }) {
   const changed = redo ? [] : context.layers
     .filter(layer => draft?.source[layer.id] && draft.source[layer.id].hash !== hashText(layer.text))
     .map(layer => layer.id)
@@ -91,9 +113,12 @@ export function planTemplate({ context, draft, published = {}, redo = false, ret
   if (!context.layers.some(layer => layer.translate)) return { status: 'no-text', targets, changed, failed }
   if (changed.length) return { status: 'changed', targets, changed, failed }
 
+  if (redo && !discardEdits && draft && hasEdits(draft)) return { status: 'edited', targets, changed, failed }
+
   for (const language of LANGUAGE_CODES) {
     const saved = draft?.languages[language]
-    const broken = new Set((saved?.issues ?? []).filter(needsRetry).map(issue => issue.layer))
+    const broken = new Set((saved?.issues ?? []).filter(needsRetry).map(issue => issue.layer)
+      .filter(id => !saved.layers[id]?.edited))
     const missing = layersFor(context, language).map(layer => layer.id).filter(id => {
       if (redo) return true
       if (broken.has(id)) return retryFailed

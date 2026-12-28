@@ -97,6 +97,10 @@ export function stackText(text, language) {
 
 export const unstack = text => text.split('\n').map(char => char || ' ').join('')
 
+export function describeIssue({ code, detail }) {
+  return `${ISSUES[code]}${detail ? ` (${detail})` : ''}`
+}
+
 /** Returns the text to store and what is wrong with it. An error blocks publishing, a warning asks for a look. */
 export function verifyLayer(layer, language, raw) {
   const issues = []

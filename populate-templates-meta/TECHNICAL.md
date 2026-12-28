@@ -183,11 +183,26 @@ node translate.js export
 | `--dry-run` | Xem kế hoạch, lưu nội dung sẽ gửi ở `output/translate/prompt/`, không gọi Gemini |
 | `--retry-failed` | Gửi lại phần lỗi hoặc còn chữ chưa dịch |
 | `--redo` | Dịch lại từ đầu, thay bản nháp cũ |
+| `--discard-edits` | Đi kèm `--redo`: bỏ cả chữ người đã sửa |
 
 - Model: `TRANSLATE_MODEL` (mặc định `gemini-3.8-flash`) và `TRANSLATE_REVIEW_MODEL` (mặc định `gemini-3.6-flash`), phải khác nhau. Khoá API và `GEMINI_RPM` dùng chung với tool Search.
 - Mỗi template tốn 3 yêu cầu dịch, tối đa 1 yêu cầu gửi lại và khoảng 3 yêu cầu kiểm tra chéo.
 - Sửa prompt trong `lib/translate/prompt.js` thì tăng `PROMPT_VERSION`.
 - Quy tắc máy kiểm tra: `lib/translate/verify.js`. Bản nháp cũ được kiểm tra lại theo quy tắc mới mỗi lần chạy.
+
+## Tool dịch chữ trong template: soát và sửa
+
+```powershell
+node translate.js report
+node translate.js import "C:\Users\...\Downloads\ban-sua-....json"
+```
+
+`report` tạo `output/translate/report/index.html` từ bản nháp, tải ảnh còn thiếu từ Firebase debug. Sửa chữ ngay trong trang, bấm "Tải bản sửa", nhập file bằng `import`, rồi chạy lại `report` để xem kết quả. Hai lệnh này không gọi Gemini và không ghi lên Firebase.
+
+- Bản sửa chưa tải được trình duyệt nhớ tạm. Edge và Chrome gom bản sửa của mọi template vào một file.
+- Font vẽ thử lấy từ dự án PosterMaker, mặc định `../../PosterMaker`; đổi bằng `POSTERMAKER_DIR` trong `.env`.
+- Báo cáo không ghép chữ lên poster; tràn khung hay lệch phải xem trên app.
+- Muốn gửi cho người khác thì nén cả thư mục `report`. Trong đó có file font, chỉ gửi trong nội bộ.
 
 ## Bảng font cho tool dịch
 

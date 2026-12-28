@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { mkdir, writeFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import pLimit from 'p-limit'
@@ -8,13 +8,17 @@ import { loadEnvFile } from './lib/env.js'
 import { listCategories } from './lib/tree.js'
 import { classifyLayers } from './lib/translate/classify.js'
 import { readTranslateConfig } from './lib/translate/config.js'
+import { buildContext } from './lib/translate/context.js'
+import { applyCorrections, parseCorrections } from './lib/translate/corrections.js'
 import { buildWorkbook, exportRows } from './lib/translate/export.js'
 import { connectFirebase, readPublished, readTree } from './lib/translate/firebase.js'
+import { loadFontSupport } from './lib/translate/fonts.js'
 import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { translateRequest } from './lib/translate/prompt.js'
 import { planJobs, runPlans, summarize } from './lib/translate/run.js'
-import { createStore } from './lib/translate/store.js'
+import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
+import { addLayout, createStore, hasLayout } from './lib/translate/store.js'
 import { groupTargets } from './lib/translate/translate.js'
 import { downloadTemplate } from './lib/translate/template.js'
 
@@ -25,6 +29,8 @@ const DOWNLOADS = 6
 const USAGE = `Usage:
   node translate.js list --collection "New Year"   list the text to translate and the text to keep (read-only)
   node translate.js run --collection "New Year"    translate what is still missing into 43 languages and save it as a draft
+  node translate.js report                         build the review report (HTML) from the drafts
+  node translate.js import <file>                  save the corrections downloaded from the report
   node translate.js export                         write the drafts to an Excel file
 
 Options:
@@ -34,6 +40,7 @@ Options:
   --dry-run            show the plan and save the prompts, without calling Gemini (run)
   --retry-failed       try again what failed or was blocked last time (run)
   --redo               translate again from the start, replacing the draft (run)
+  --discard-edits      with --redo: also replace text corrected by a person (run)
 
 Reads Firebase debug only and never writes to it. Results go to output/translate/.`
 
@@ -79,11 +86,13 @@ async function withCategories({ collection, all }, action) {
 
 const STATUS = {
   translate: 'Cần dịch', done: 'Đã đủ, bỏ qua', failed: 'Lần trước lỗi, bỏ qua (dùng --retry-failed)', 'no-text': 'Không có chữ cần dịch',
+  edited: 'Có chữ người đã sửa, chưa dịch lại (thêm --discard-edits nếu muốn bỏ chữ đã sửa)',
   changed: 'Chữ gốc đã đổi, chưa dịch lại (dùng --redo)', error: 'Không đọc được',
 }
 
 async function runTranslate(options) {
-  const { template: only = [], limit, redo = false, 'retry-failed': retryFailed = false, 'dry-run': dryRun = false } = options
+  const { template: only = [], limit, redo = false, 'retry-failed': retryFailed = false, 'dry-run': dryRun = false, 'discard-edits': discardEdits = false } = options
+  if (discardEdits && !redo) throw new Error('--discard-edits only works together with --redo.')
   if (options.collection && options.all) throw new Error('Choose either --collection <name> or --all.')
   if (!options.collection && !options.all && !only.length) throw new Error('Choose --collection <name>, --template <zip> or --all.')
   const max = limit === undefined ? Infinity : Number(limit)
@@ -98,7 +107,7 @@ async function runTranslate(options) {
     const keys = [...new Set(jobs.map(job => job.categoryKey))]
     const published = Object.fromEntries(await Promise.all(keys.map(async key => [key, await readPublished(db, key, LANGUAGE_CODES)])))
     return planJobs({
-      jobs, store: createStore(join(outputDir, 'draft')), redo, retryFailed,
+      jobs, store: createStore(join(outputDir, 'draft')), redo, retryFailed, discardEdits,
       load: job => downloadTemplate(bucket, job.category, job.zip),
       publishedOf: (key, zipKey) => Object.fromEntries(LANGUAGE_CODES.map(language => [language, published[key][language][zipKey]])),
     })
@@ -109,6 +118,7 @@ async function runTranslate(options) {
     if (!matching.length) continue
     console.log(`${STATUS[status]}: ${matching.length} template`)
     if (status === 'changed') for (const plan of matching) console.log(`  ${plan.category}/${plan.zip}: ${plan.changed.join(', ')}`)
+    if (status === 'edited') for (const plan of matching) console.log(`  ${plan.category}/${plan.zip}`)
     if (status === 'error') for (const plan of matching) console.error(`  ${plan.category}/${plan.zip}: ${plan.error}`)
   }
   if (plans.some(plan => plan.status === 'error')) process.exitCode = 1
@@ -156,9 +166,95 @@ async function runExport({ template: only = [] }) {
   console.log(`${drafts.length} template, ${rows.length} dòng: ${file}`)
 }
 
+async function loadContexts(drafts, action) {
+  const limit = pLimit(DOWNLOADS)
+  await loadEnvFile(join(projectDir, '.env'))
+  const { bucket, close } = await connectFirebase(projectDir)
+  try {
+    await Promise.all(drafts.map(draft => limit(async () => {
+      try {
+        const { layers, preview } = await downloadTemplate(bucket, draft.category, draft.zip)
+        await action(draft, buildContext({ category: draft.category, zip: draft.zip, layers: classifyLayers(layers) }), preview)
+      } catch (error) {
+        console.error(`LỖI ${draft.category}/${draft.zip}: ${error.message.split('\n')[0]}`)
+        process.exitCode = 1
+      }
+    })))
+  } finally {
+    await close()
+  }
+}
+
+async function runReport() {
+  const store = createStore(join(outputDir, 'draft'))
+  const drafts = await store.loadAll()
+  if (!drafts.length) throw new Error('No draft to report. Use "run" first.')
+  const directory = join(outputDir, 'report')
+
+  const incomplete = []
+  for (const draft of drafts) if (!hasLayout(draft) || !await exists(imageFile(directory, draft))) incomplete.push(draft)
+  if (incomplete.length) {
+    console.log(`Tải ảnh của ${incomplete.length} template...`)
+    await mkdir(join(directory, 'images'), { recursive: true })
+    await loadContexts(incomplete, async (draft, context, preview) => {
+      if (preview) await writeFile(imageFile(directory, draft), preview)
+      if (!hasLayout(draft)) {
+        addLayout(draft, context)
+        await store.save(draft)
+      }
+    })
+  }
+
+  await loadEnvFile(join(projectDir, '.env'))
+  const posterMakerDir = resolve(projectDir, process.env.POSTERMAKER_DIR || '../../PosterMaker')
+  const { file, missingFonts } = await writeReport({ directory, drafts, fontPaths: await findFontFiles(posterMakerDir) })
+  if (missingFonts.length) console.log(`Không tìm thấy ${missingFonts.length} file font trong ${posterMakerDir}, chữ đó được vẽ bằng font của máy.`)
+  console.log(`${drafts.length} template. Mở báo cáo bằng trình duyệt: ${file}`)
+}
+
+async function runImport(options, files) {
+  const edits = new Map()
+  for (const file of files) {
+    let templates
+    try {
+      templates = parseCorrections(await readFile(file, 'utf8'))
+    } catch (error) {
+      throw new Error(`${file}: ${error.message}`)
+    }
+    for (const item of templates) edits.set(`${item.categoryKey}/${item.zipKey}`, [...(edits.get(`${item.categoryKey}/${item.zipKey}`) ?? []), item.edits])
+  }
+  const store = createStore(join(outputDir, 'draft'))
+  const drafts = (await store.loadAll()).filter(draft => edits.has(`${draft.categoryKey}/${draft.zipKey}`))
+  const total = { applied: 0, unchanged: 0, rejected: 0 }
+  const known = new Set(drafts.map(draft => `${draft.categoryKey}/${draft.zipKey}`))
+  for (const key of [...edits.keys()].filter(item => !known.has(item))) {
+    console.error(`Không có bản nháp: ${key}`)
+    process.exitCode = 1
+  }
+
+  const fonts = await loadFontSupport()
+  if (drafts.length) {
+    await loadContexts(drafts, async (draft, context) => {
+      for (const item of edits.get(`${draft.categoryKey}/${draft.zipKey}`)) {
+        const { applied, unchanged, rejected } = applyCorrections({ draft, context, edits: item, fonts })
+        total.applied += applied
+        total.unchanged += unchanged
+        total.rejected += rejected.length
+        for (const { language, layer, reason } of rejected) console.error(`Không nhận ${draft.category}/${draft.zip} ${language} ${layer}: ${reason}`)
+      }
+      await store.save(draft)
+    })
+  }
+  console.log(`Đã lưu ${total.applied} chữ sửa. Đã có sẵn: ${total.unchanged}. Không nhận: ${total.rejected}.`)
+  if (total.applied) console.log('Chạy "node translate.js report" để xem báo cáo mới.')
+  if (total.rejected) process.exitCode = 1
+}
+
 const COMMANDS = {
   list: { action: runList, options: ['collection', 'all'] },
-  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo'] },
+  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo', 'discard-edits'] },
+  report: { action: runReport, options: [] },
+  import: { action: runImport, options: [], files: true },
   export: { action: runExport, options: ['template'] },
 }
 
@@ -173,15 +269,18 @@ async function main() {
       'dry-run': { type: 'boolean' },
       'retry-failed': { type: 'boolean' },
       redo: { type: 'boolean' },
+      'discard-edits': { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   })
   if (values.help || !positionals.length) return console.log(USAGE)
-  const command = positionals.length === 1 && Object.hasOwn(COMMANDS, positionals[0]) ? COMMANDS[positionals[0]] : null
-  if (!command) throw new Error(`Unknown command: ${positionals.join(' ')}\n${USAGE}`)
-  const unused = Object.keys(values).filter(name => !command.options.includes(name))
-  if (unused.length) throw new Error(`--${unused[0]} does not apply to "${positionals[0]}".`)
-  return command.action(values)
+  const [name, ...files] = positionals
+  const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null
+  if (!command || (files.length && !command.files)) throw new Error(`Unknown command: ${positionals.join(' ')}\n${USAGE}`)
+  const unused = Object.keys(values).filter(option => !command.options.includes(option))
+  if (unused.length) throw new Error(`--${unused[0]} does not apply to "${name}".`)
+  if (command.files && !files.length) throw new Error(`"${name}" needs a file, for example: node translate.js ${name} ban-sua.json`)
+  return command.action(values, files)
 }
 
 try {

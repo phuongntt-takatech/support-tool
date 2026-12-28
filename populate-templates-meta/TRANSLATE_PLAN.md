@@ -1,6 +1,6 @@
 # Kế hoạch: Tool dịch chữ trong template
 
-Ngày lập: 25/12/2026. Trạng thái: **T1–T3 xong; T4 đã code, đang dịch 5 mẫu; T5 trở đi chưa code**.
+Ngày lập: 25/12/2026. Trạng thái: **T1–T3 xong; T4, T5 đã code, 5 mẫu chưa dịch đủ; T6 trở đi chưa code**.
 
 Tài liệu này là kế hoạch triển khai trong repo `support-tool`. Thiết kế gốc nằm ở repo PosterMaker: `TEMPLATE_LANGUAGE_TOOL_PLAN.md`, `TEMPLATE_LANGUAGE_PLAN.md` (K1, K2, K3), `TEMPLATE_LANGUAGE_FONTS.md`.
 
@@ -27,7 +27,7 @@ Mỗi bước: nêu kế hoạch ngắn, chờ duyệt, code, chạy test, commi
 | T2 (xong) | Tạo `font-support.json`, chọn font | Khớp với `TEMPLATE_LANGUAGE_FONTS.md` | Báo nếu có font mới |
 | T3 (xong) | Bảng 43 ngôn ngữ, tên mẫu, quy tắc ngày giờ, bảng thuật ngữ | Có bản nháp | BA duyệt trước khi sang T4 |
 | T4 (đã code) | Gọi Gemini, máy kiểm tra, AI kiểm tra chéo, lưu draft | Dịch được 5 template ra 43 ngôn ngữ | Duyệt 5 template mẫu |
-| T5 | Báo cáo HTML có ảnh gốc, bản dịch, câu dịch ngược, font, cờ lỗi | Mở được trên trình duyệt | Soát bản dịch |
+| T5 (đã code) | Báo cáo HTML có ảnh gốc, bản dịch, câu dịch ngược, font, cờ lỗi | Mở được trên trình duyệt | Soát bản dịch |
 | T6 | Thêm mục vào menu, publish debug | 5 template có dữ liệu trên Firebase debug | Đồng ý publish, mở quyền đọc trong Rules |
 | T7 | Chạy 20 template khó, đo hiệu quả của kiểm tra chéo | Có số liệu chất lượng và quota | Chọn model, quyết định chạy toàn bộ |
 
@@ -196,6 +196,13 @@ Kiểm tra theo hình vẽ, không chỉ theo bảng ký tự, vì 25 font có k
 Bảng: `lib/translate/data/font-support.json`. Code: `lib/translate/fonts.js`. Script đo font đã chuyển vào `scripts/font-scan/`; cách cập nhật khi có font mới ghi ở `TECHNICAL.md`.
 
 Lưu ý cho T4: không đổi chữ Georgian sang chữ hoa, vì máy sẽ tạo ra bộ chữ hoa riêng (Mtavruli) mà nhiều font không có.
+
+### Sửa bản dịch trong báo cáo (T5)
+
+- Người soát sửa trong báo cáo, bấm "Tải bản sửa", rồi nhập file bằng `node translate.js import <file>`.
+- Bản sửa qua cùng quy tắc máy kiểm tra. Lỗi thuộc loại chặn publish thì không nhận, giữ chữ cũ và báo lý do.
+- Bản nháp đã đổi sau khi tạo báo cáo thì không nhận bản sửa của chữ đó, để không ghi đè nhầm.
+- Chữ người đã sửa không bị dịch lại hay gửi AI kiểm tra. `--redo` bỏ qua template đó, trừ khi thêm `--discard-edits`.
 
 ### Đổi font trong báo cáo (T5)
 
