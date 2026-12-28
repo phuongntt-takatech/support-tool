@@ -48,7 +48,7 @@ const list = el('div', {})
 
 function answerView(answer, trial, rtl) {
   return el('div', { class: 'cell' }, el('h3', {}, `${trial.name}: ${trial.setup.model}`),
-    el('div', { class: 'draw', dir: rtl ? 'rtl' : 'ltr' }, answer.text || '(chưa có)'),
+    el('div', { class: 'draw', dir: rtl ? 'rtl' : 'ltr' }, answer.kept ? '(giữ nguyên, trang trí)' : answer.text || '(chưa có)'),
     answer.back && el('p', { class: 'note muted' }, `Dịch ngược: ${answer.back}`),
     answer.issues.map(text => el('p', { class: 'note' }, text)),
     answer.doubt && el('p', { class: 'note warn-text' }, `AI kiểm tra: ${answer.doubt}`),

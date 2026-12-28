@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { encodeKey } from '../keys.js'
 import { chunkUpdates } from '../publish.js'
 import { layersFor } from './context.js'
+import { applyDecor, needsAI } from './decor.js'
 import { TRANSLATIONS_PATH } from './firebase.js'
 import { DEFAULT_FONT } from './fonts.js'
 import { LANGUAGE_CODES } from './languages.js'
@@ -39,10 +40,15 @@ export function assertSafeUpdates(updates, categories) {
 /** Decides what one draft may publish. published: { <language>: value on Firebase or undefined } */
 export function planPublish({ draft, context, published, fonts, replace = false }) {
   const plan = { add: {}, replace: {}, same: [], existing: [], blocked: [], warnings: 0, suspicious: 0, unreviewed: 0 }
+  applyDecor(context, draft)
   const { changed } = planTemplate({ context, draft })
   const removed = Object.keys(draft.source).filter(id => !context.layers.some(layer => layer.id === id))
   if (changed.length || removed.length) {
     plan.blocked.push({ language: null, reason: `chữ gốc đã đổi (${[...changed, ...removed].join(', ')}), cần dịch lại` })
+    return plan
+  }
+  if (needsAI(context, draft)) {
+    plan.blocked.push({ language: null, reason: 'chưa xét chữ nào là trang trí, chạy lại "run" cho template này' })
     return plan
   }
   addLayout(draft, context)

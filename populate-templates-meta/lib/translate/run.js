@@ -4,6 +4,7 @@ import { encodeKey } from '../keys.js'
 import { createProgress } from '../progress.js'
 import { classifyLayers } from './classify.js'
 import { buildContext } from './context.js'
+import { applyDecor, decideDecor, needsAI, undecided } from './decor.js'
 import { loadFontSupport } from './fonts.js'
 import { addLayout, newDraft, planTemplate, recheck } from './store.js'
 import { pendingReview, reviewTemplate, translateTemplate } from './translate.js'
@@ -17,25 +18,32 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
   return Promise.all(jobs.map(job => limit(async () => {
     try {
       const zipKey = encodeKey(job.zip)
-      const { layers, preview } = await load(job)
+      const { layers, preview, poster = preview } = await load(job)
       const context = buildContext({ category: job.category, zip: job.zip, layers: classifyLayers(layers) })
       const saved = await store.load(job.categoryKey, zipKey)
+      const chosen = Object.fromEntries(Object.entries(saved?.decor ?? {}).filter(([, item]) => item.by === 'person' && !discardEdits))
+      applyDecor(context, redo ? { decor: chosen } : saved)
       if (saved && !redo) {
         addLayout(saved, context)
         recheck(saved, context)
       }
       const plan = planTemplate({ context, draft: saved, published: publishedOf(job.categoryKey, zipKey), redo, retryFailed, discardEdits })
       const draft = saved && (!redo || plan.status === 'edited') ? saved : newDraft({ categoryKey: job.categoryKey, zipKey, context })
+      if (draft !== saved) {
+        draft.decor = chosen
+      }
+      const open = !['changed', 'edited', 'no-text'].includes(plan.status)
+      const decor = open && undecided(context, draft).length > 0
       const review = ['changed', 'edited'].includes(plan.status) ? 0 : Object.keys(pendingReview(draft)).length
-      return { ...job, ...plan, context, preview, draft, review }
+      return { ...job, ...plan, context, preview, poster, draft, review, decor, asksAI: decor && needsAI(context, draft) }
     } catch (error) {
       return { ...job, status: 'error', error: error.message.split('\n')[0], targets: {}, changed: [], failed: [], review: 0 }
     }
   })))
 }
 
-export async function runPlans({ plans, config, store, log = console.log, onUsage = async () => {}, clock = Date.now, geminiFactory = createGemini }) {
-  const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review)
+export async function runPlans({ plans, config, store, decorOnly = false, log = console.log, onUsage = async () => {}, clock = Date.now, geminiFactory = createGemini }) {
+  const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review || plan.decor)
   const progress = createProgress({ total: work.length, log })
   const onEvent = event => { if (event.type === 'retry') progress.retry(event) }
   const translator = geminiFactory({ apiKey: config.apiKey, models: [config.model], rpm: config.rpm, onEvent })
@@ -56,9 +64,26 @@ export async function runPlans({ plans, config, store, log = console.log, onUsag
     await Promise.all(work.map(plan => limit(async () => {
       if (stopped.size === 2) return
       const label = { collectionTitle: plan.category, zipName: plan.zip }
-      const { context, draft, preview, targets } = plan
+      const { context, draft, preview, poster } = plan
       let outcome = 'done'
       progress.start(label)
+      if (plan.decor) {
+        try {
+          if (plan.asksAI && stopped.has(config.reviewModel)) outcome = 'skipped'
+          else await decideDecor({ context, draft, poster, gemini: reviewer, fonts, save: store.save })
+        } catch (error) {
+          outcome = 'failed'
+          if (error instanceof QuotaExhaustedError) { stopped.add(config.reviewModel); outcome = 'skipped' }
+          else log(`  Chưa xét được chữ trang trí, lần sau chạy lại: ${plan.category}/${plan.zip}: ${error.message.split('\n')[0]}`)
+        }
+      }
+      if (outcome !== 'done' || decorOnly) {
+        progress.finish(outcome, label)
+        return reportUsage()
+      }
+      const targets = Object.fromEntries(Object.entries(plan.targets)
+        .map(([language, ids]) => [language, ids.filter(id => context.layers.find(layer => layer.id === id)?.translate)])
+        .filter(([, ids]) => ids.length))
       if (Object.keys(targets).length) {
         try {
           if (stopped.has(config.model)) outcome = 'skipped'
@@ -89,8 +114,9 @@ export async function runPlans({ plans, config, store, log = console.log, onUsag
 }
 
 export function summarize(drafts) {
-  const total = { layers: 0, blocked: 0, warnings: 0, suspicious: 0, unreviewed: 0, fonts: 0, failedLanguages: 0 }
+  const total = { layers: 0, blocked: 0, warnings: 0, suspicious: 0, unreviewed: 0, fonts: 0, decor: 0, failedLanguages: 0 }
   for (const draft of drafts) {
+    total.decor += Object.values(draft.source).filter(source => source.reason === 'decoration').length
     total.failedLanguages += Object.keys(draft.failures).length
     for (const entry of Object.values(draft.languages)) {
       const layers = Object.values(entry.layers)

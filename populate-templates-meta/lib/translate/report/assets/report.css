@@ -24,3 +24,4 @@ details { margin: 12px 0; } summary { cursor: pointer; } .scroll { overflow-x: a
 @media (max-width: 1200px) { .row { grid-template-columns: 1fr 1fr; } .cell { border-left: 0; } }
 @media (max-width: 760px) { .split, .row { grid-template-columns: minmax(0, 1fr); } aside { position: static; max-height: none; } }
 main > .split + .split, main div > .split + .split { margin-top: 24px; } .numbers.compare td { vertical-align: top; } .numbers.compare tbody th { padding-top: 12px; text-align: left; }
+.decor { margin: 0 0 14px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; } .choice { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; }

@@ -87,6 +87,9 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
     languages,
     notTranslated: LANGUAGE_CODES.filter(code => !draft.languages[code] || draft.languages[code].issues.some(issue => issue.code === 'missing')),
     failures: draft.failures,
+    decor: Object.entries(draft.source).filter(([, source]) => source.action === 'translate' || source.reason === 'decoration').map(([id, source]) => ({
+      id, text: source.text, keep: source.reason === 'decoration', by: draft.decor?.[id]?.by ?? null, reason: draft.decor?.[id]?.reason ?? '',
+    })),
   }
 }
 
@@ -101,6 +104,7 @@ export function indexData(pages, createdAt, trial = null) {
     languages: byLanguage,
     templates: pages.map(page => ({
       id: page.id, category: page.category, zip: page.zip, image: page.image, sensitive: page.sensitive,
+      decor: page.decor.filter(item => item.keep).length,
       done: LANGUAGE_CODES.length - page.notTranslated.length, total: LANGUAGE_CODES.length,
       ...sumStats(Object.values(page.languages).map(language => language.stats)),
     })),

@@ -72,7 +72,7 @@ export const hasLayout = draft => Object.values(draft.source).every(source => 's
 export function addLayout(draft, context) {
   for (const layer of context.layers) {
     const source = draft.source[layer.id]
-    if (source?.hash === hashText(layer.text)) Object.assign(source, { lines: layer.lines, stacked: Boolean(layer.stacked) })
+    if (source?.hash === hashText(layer.text)) Object.assign(source, { action: layer.action, reason: layer.reason, lines: layer.lines, stacked: Boolean(layer.stacked) })
   }
 }
 

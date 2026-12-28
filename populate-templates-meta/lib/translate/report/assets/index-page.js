@@ -5,6 +5,7 @@ const FILTERS = [
   ['suspicious', 'AI nghi có lỗi', item => item.suspicious],
   ['fonts', 'Có đổi font', item => item.fontSame + item.fontPack + item.fontDefault],
   ['default', 'Dùng font mặc định', item => item.fontDefault],
+  ['decor', 'Có chữ trang trí', item => item.decor],
   ['missing', 'Thiếu ngôn ngữ', item => item.done < item.total],
   ['sensitive', 'Chủ đề nhạy cảm', item => item.sensitive.length],
   ['edited', 'Đã sửa', item => item.edited],
@@ -34,6 +35,7 @@ function tile(item) {
       item.suspicious > 0 && badge(`${item.suspicious} AI nghi lỗi`, 'warn'),
       fonts > 0 && badge(`${fonts} đổi font`),
       item.sensitive.length > 0 && badge(`Nhạy cảm: ${item.sensitive.join(', ')}`, 'warn'),
+      item.decor > 0 && badge(`${item.decor} chữ trang trí`),
       item.edited > 0 && badge(`${item.edited} đã sửa`, 'ok')))
 }
 

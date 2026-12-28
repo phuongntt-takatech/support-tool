@@ -91,12 +91,18 @@ const SAMPLE = { Latin: 'abc', Cyrillic: 'где', Greek: 'αβγ', Georgian: '�
 const { LANGUAGES } = await import('../lib/translate/languages.js')
 const word = language => SAMPLE[LANGUAGES[language][1]]
 
-function fakeGemini({ fail = () => null, bad = () => false } = {}) {
+function fakeGemini({ fail = () => null, bad = () => false, decor = {} } = {}) {
   const calls = []
   const factory = ({ models }) => ({
     stats: () => ({ requests: 0, promptTokens: 0, outputTokens: 0, thoughtsTokens: 0 }),
     async generateJson({ parts }) {
       const request = JSON.parse(parts.find(part => part.text).text)
+      if (request.judge) {
+        calls.push({ model: models[0], judge: request.judge, languages: [] })
+        const error = fail(calls.at(-1), calls)
+        if (error) throw error
+        return { json: decor, model: models[0] }
+      }
       const call = { model: models[0], languages: Object.keys(request.languages), correction: parts.at(-1).text.startsWith('Your previous') }
       calls.push(call)
       const error = fail(call, calls)
@@ -200,6 +206,42 @@ test('a finished translation is reviewed later when the reviewer had no quota', 
   const later = fakeGemini()
   await run(store, [plan], later)
   assert.deepEqual([...new Set(later.calls.map(call => call.model))], ['R'])
+}))
+
+const PARTY = { Text_1: { role: 'decoration', reason: 'Trên lồng đèn' } }
+
+test('decoration is decided once, before translating, and left out of every language', () => withStore(async store => {
+  const gemini = fakeGemini({ decor: PARTY })
+  const { drafts } = await run(store, await plansFor(store, ['Happy New Year', 'P\na\nr\nt\ny']), gemini)
+  assert.deepEqual([gemini.calls[0].model, gemini.calls[0].judge, gemini.calls.filter(call => call.judge).length], ['R', ['Text_0', 'Text_1'], 1])
+  assert.ok(Object.values(drafts[0].languages).every(entry => !entry.layers.Text_1 && entry.layers.Text_0))
+  assert.deepEqual([drafts[0].source.Text_1.reason, summarize(drafts).decor, summarize(drafts).blocked], ['decoration', 1, 0])
+  const [again] = await plansFor(store, ['Happy New Year', 'P\na\nr\nt\ny'])
+  assert.deepEqual([again.status, again.decor], ['done', false])
+}))
+
+test('a decision made again with --redo can turn decoration into content', () => withStore(async store => {
+  await run(store, await plansFor(store, ['Happy New Year', 'Party']), fakeGemini({ decor: PARTY }))
+  const { drafts } = await run(store, await plansFor(store, ['Happy New Year', 'Party'], { redo: true }), fakeGemini())
+  assert.equal(drafts[0].languages.vi.layers.Text_1.text, 'abc')
+}))
+
+test('nothing is translated while the decoration is unknown', () => withStore(async store => {
+  for (const error of [new Error('refused'), new QuotaExhaustedError(['R'])]) {
+    const gemini = fakeGemini({ fail: call => (call.judge ? error : null) })
+    await run(store, await plansFor(store, ['Happy New Year', 'Party']), gemini)
+    assert.equal(gemini.calls.filter(call => call.model === 'T').length, 0)
+  }
+  const [plan] = await plansFor(store, ['Happy New Year', 'Party'])
+  assert.deepEqual([plan.asksAI, Object.keys(plan.targets).length], [true, 43])
+}))
+
+test('decoration can be decided without translating', () => withStore(async store => {
+  const gemini = fakeGemini({ decor: PARTY })
+  await runPlans({ plans: await plansFor(store, ['Happy New Year', 'Party']), config, store, decorOnly: true, geminiFactory: gemini.factory, log: () => {} })
+  assert.equal(gemini.calls.length, 1)
+  const [plan] = await plansFor(store, ['Happy New Year', 'Party'])
+  assert.deepEqual([plan.decor, plan.targets.vi], [false, ['Text_0']])
 }))
 
 test('layers already on Firebase are not translated again', () => withStore(async store => {

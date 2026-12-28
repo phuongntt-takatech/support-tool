@@ -45,6 +45,45 @@ These are intended and are NOT problems:
 OUTPUT
 Only JSON: {"<language code>": {"<layer id>": {"back": "<literal English>", "ok": true, "issue": ""}}}. When "ok" is false, "issue" is one short sentence in Vietnamese saying what is wrong and suggesting a better wording.`
 
+const DECOR_SYSTEM = `You look at one poster template and decide, for every text layer in "judge", whether it is content or decoration. The poster will be offered in many languages: content gets translated, decoration stays exactly as it is, like a part of the drawing.
+
+Ask yourself: if this text were removed, would a reader lose any information or message?
+
+DECORATION: text that works as part of the artwork and tells the reader nothing new. Usually it is small, faint, or drawn onto an object or ornament (a lantern, a tag, a stamp, a pattern, a border, a mock logo on a product), and the poster says the same thing elsewhere or does not need it. Example: a New Year invitation with a title, wishes, date and address, where a small vertical "party" is written on a hanging lantern: that word is decoration. The same word as the title, or as a line the reader is meant to read, is content.
+
+CONTENT, always:
+- titles, greetings, slogans, offers, prices, dates, times, places, names, contacts, calls to action;
+- placeholders the user fills in, such as "Your name", "Your logo" or "Text here";
+- a part of a sentence or phrase that continues in another layer (read neighbouring layers together: "BIG" + "SALE");
+- labels that explain something ("Free entry", "Up to", "Hospitals");
+- a copy of a text that is content, such as a shadow or echo of the title: both must change together.
+
+Being small, vertical, rotated or in a decorative font does not make a text decoration. Judge its role in the picture. A vertical or rotated word can be the title. When you are not sure, answer "content".
+
+INPUT
+- The poster image, if there is one.
+- "layers": all text layers. "size" is the text height compared with the largest text (100). "left" and "top" are the position of the layer's corner in percent of the poster. "angle" is the rotation in degrees, "opacity" is in percent.
+- "judge": the layer ids to decide.
+
+OUTPUT
+Only JSON: {"<layer id>": {"role": "content" or "decoration", "reason": "<one short sentence in Vietnamese>"}}, with exactly the ids in "judge".`
+
+export function decorRequest({ context, poster, ids }) {
+  const largest = Math.max(0, ...context.layers.map(layer => layer.look?.size ?? 0))
+  const percent = value => Math.round(value * 100)
+  const layers = context.layers.filter(layer => layer.text).map(({ id, text, look }) => ({
+    id,
+    text,
+    ...(look && largest ? { size: percent(look.size / largest) } : {}),
+    ...(look?.left != null && look.top != null ? { left: percent(look.left), top: percent(look.top) } : {}),
+    ...(look?.angle ? { angle: look.angle } : {}),
+    ...(look && look.opacity < 1 ? { opacity: percent(look.opacity) } : {}),
+  }))
+  const parts = poster ? [imagePart(poster, 'image/webp')] : []
+  parts.push(textPart(JSON.stringify({ category: context.category, layers, judge: ids })))
+  return { systemInstruction: DECOR_SYSTEM, parts, maxOutputTokens: 65536 }
+}
+
 function describeLayer(layer) {
   if (!layer.translate) return { id: layer.id, text: layer.text, translate: false }
   return {

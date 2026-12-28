@@ -38,14 +38,14 @@ const storage = (() => {
   }
 })()
 
-const countEdits = saved => Object.values(saved.edits).reduce((sum, layers) => sum + Object.keys(layers).length, Object.keys(saved.checked ?? {}).length)
+const countEdits = saved => Object.values(saved.edits).reduce((sum, layers) => sum + Object.keys(layers).length, Object.keys(saved.checked ?? {}).length + Object.keys(saved.decor ?? {}).length)
 
 function allEdits() {
   return storage.keys().filter(key => key.startsWith(STORE)).map(key => JSON.parse(storage.get(key))).filter(countEdits)
 }
 
 function downloadEdits() {
-  const templates = allEdits().map(({ categoryKey, zipKey, edits, checked = {} }) => ({ categoryKey, zipKey, edits, checked }))
+  const templates = allEdits().map(({ categoryKey, zipKey, edits, checked = {}, decor = {} }) => ({ categoryKey, zipKey, edits, checked, decor }))
   const blob = new Blob([JSON.stringify({ kind: 'translate-corrections', version: 1, ...(DATA.trial ? { trial: DATA.trial } : {}), templates }, null, 2)], { type: 'application/json' })
   const now = new Date()
   const stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()]

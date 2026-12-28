@@ -7,7 +7,7 @@ const LEVELS = {
 }
 const KEEP = {
   empty: 'rỗng', symbols: 'số hoặc ký hiệu', contact: 'web, email, số điện thoại', lorem: 'Lorem ipsum',
-  'split-word': 'từ bị xé thành nhiều layer', 'single-letter': 'một chữ cái', ordinal: 'đuôi số thứ tự',
+  'split-word': 'từ bị xé thành nhiều layer', 'single-letter': 'một chữ cái', ordinal: 'đuôi số thứ tự', decoration: 'trang trí',
 }
 
 const families = {}
@@ -19,6 +19,8 @@ const familyOf = name => (families[name] ? `"${families[name]}", ${FALLBACK}` : 
 
 const saved = JSON.parse(storage.get(KEY) ?? 'null') ?? { categoryKey: DATA.categoryKey, zipKey: DATA.zipKey, edits: {} }
 saved.checked ??= {}
+saved.decor ??= {}
+for (const [id, keep] of Object.entries(saved.decor)) if (DATA.decor.find(item => item.id === id)?.keep === keep) delete saved.decor[id]
 for (const [code, done] of Object.entries(saved.checked)) if (Boolean(DATA.languages[code]?.checked) === done) delete saved.checked[code]
 for (const [code, layers] of Object.entries(saved.edits)) {
   for (const [id, edit] of Object.entries(layers)) {
@@ -119,7 +121,27 @@ function draw() {
   table.replaceChildren(...(rows.length ? rows.map(rowView) : [el('p', { class: 'muted' }, 'Không có dòng nào cần xem ở ngôn ngữ này.')]))
 }
 
-const kept = Object.entries(DATA.source).filter(([, source]) => source.action === 'keep')
+const BY = { ai: 'AI', code: 'Tool', person: 'Người soát' }
+const keptNow = item => saved.decor[item.id] ?? item.keep
+const decorTitle = el('summary', {})
+function countDecor() {
+  decorTitle.textContent = `Chữ trang trí, giữ nguyên ở mọi ngôn ngữ (${DATA.decor.filter(keptNow).length}/${DATA.decor.length})`
+}
+const decorView = el('details', { class: 'decor', open: DATA.decor.some(keptNow) }, decorTitle,
+  el('p', { class: 'muted small' }, 'Đánh dấu chữ chỉ để trang trí. Bỏ dấu nếu chữ đó cần dịch.'),
+  DATA.decor.map(item => {
+    const box = el('input', { type: 'checkbox', checked: keptNow(item), onchange: () => {
+      if (box.checked === item.keep) delete saved.decor[item.id]
+      else saved.decor[item.id] = box.checked
+      persist()
+      countDecor()
+    } })
+    return el('label', { class: 'choice' }, box, el('span', {}, el('b', {}, item.text.replace(/\s*\n\s*/g, ' / ')), ' ',
+      el('span', { class: 'muted small' }, `${item.id}. ${item.by ? `${BY[item.by]}: ${item.reason || (item.by === 'code' ? 'luôn là nội dung' : 'không ghi lý do')}` : 'Chưa xét'}`)))
+  }))
+countDecor()
+
+const kept = Object.entries(DATA.source).filter(([, source]) => source.action === 'keep' && source.reason !== 'decoration')
 document.body.append(
   el('header', {}, el('a', { href: '../index.html' }, '← Danh sách'), el('h1', {}, DATA.category), el('span', { class: 'muted small' }, DATA.zip), el('span', { class: 'grow' }), downloadButton),
   el('main', { class: 'split' },
@@ -131,7 +153,7 @@ document.body.append(
       DATA.fontsMissing.length > 0 && el('p', { class: 'note muted' }, `Không tìm thấy file font để vẽ thử: ${DATA.fontsMissing.join(', ')}`),
       kept.length > 0 && el('details', {}, el('summary', {}, `Chữ giữ nguyên (${kept.length})`),
         kept.map(([id, source]) => el('p', { class: 'small' }, `${id}: ${source.text || '(trống)'} `, el('span', { class: 'muted' }, KEEP[source.reason] ?? ''))))),
-    el('div', {},
+    el('div', {}, decorView,
       el('div', { class: 'toolbar' }, el('button', { onclick: () => step(-1), 'aria-label': 'Ngôn ngữ trước' }, '‹'), picker, el('button', { onclick: () => step(1), 'aria-label': 'Ngôn ngữ sau' }, '›'),
         el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem'), el('label', {}, checked, ' Đã soát xong ngôn ngữ này')),
       table)))

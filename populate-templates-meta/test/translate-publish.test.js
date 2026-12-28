@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { classifyLayers } from '../lib/translate/classify.js'
-import { buildContext } from '../lib/translate/context.js'
+import { buildContext, hashText } from '../lib/translate/context.js'
 import { TRANSLATIONS_PATH } from '../lib/translate/firebase.js'
 import { loadFontSupport } from '../lib/translate/fonts.js'
 import { runTranslateItem } from '../lib/translate/menu.js'
@@ -151,6 +151,7 @@ function draftOf(texts, translations) {
   const contextOf = list => buildContext({ category: 'Party', zip: 'a.zip', layers: classifyLayers(list.map((text, index) => ({ id: `Text_${index}`, fontName: 'BEBAS.ttf', text }))) })
   const context = contextOf(texts)
   const draft = newDraft({ categoryKey: 'Party', zipKey: 'a_zip', context })
+  draft.decor = Object.fromEntries(context.layers.map(layer => [layer.id, { keep: false, by: 'ai', hash: hashText(layer.text) }]))
   for (const [language, values] of Object.entries(translations)) {
     const entry = draft.languages[language] = { layers: {}, issues: [], fontChanges: [] }
     for (const [id, raw] of Object.entries(values)) {
@@ -180,6 +181,15 @@ test('entries already on Firebase are kept unless replacing is asked for', () =>
   const kept = planPublish({ draft, context, published, fonts })
   assert.deepEqual([kept.add, kept.replace, kept.existing, kept.same], [{}, {}, ['id/Party/a_zip'], ['sw/Party/a_zip']])
   assert.deepEqual(Object.keys(planPublish({ draft, context, published, fonts, replace: true }).replace), ['id/Party/a_zip'])
+})
+
+test('decoration is not published, and an undecided template waits', () => {
+  const { draft, context, contextOf } = draftOf(['Great food', 'Party'], { vi: { Text_0: 'Món ngon', Text_1: 'Tiệc' } })
+  draft.decor.Text_1.keep = true
+  assert.deepEqual(Object.keys(planPublish({ draft, context, published: {}, fonts }).add['vi/Party/a_zip']), ['Text_0'])
+  delete draft.decor
+  const waiting = planPublish({ draft, context: contextOf(['Great food', 'Party']), published: {}, fonts })
+  assert.deepEqual([waiting.add, waiting.blocked.length], [{}, 1])
 })
 
 test('a template whose text changed is not published', () => {

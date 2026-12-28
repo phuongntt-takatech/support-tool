@@ -8,8 +8,9 @@ import { loadEnvFile } from './lib/env.js'
 import { listCategories } from './lib/tree.js'
 import { classifyLayers } from './lib/translate/classify.js'
 import { readTranslateConfig } from './lib/translate/config.js'
-import { buildContext } from './lib/translate/context.js'
+import { buildContext, layersFor } from './lib/translate/context.js'
 import { applyCorrections, parseCorrections } from './lib/translate/corrections.js'
+import { surelyContent, undecided } from './lib/translate/decor.js'
 import { buildWorkbook, exportRows } from './lib/translate/export.js'
 import { connectFirebase, readPublished, readTree, TRANSLATIONS_PATH } from './lib/translate/firebase.js'
 import { evaluateTrials } from './lib/translate/evaluate.js'
@@ -17,7 +18,7 @@ import { loadFontSupport } from './lib/translate/fonts.js'
 import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
-import { translateRequest } from './lib/translate/prompt.js'
+import { decorRequest, translateRequest } from './lib/translate/prompt.js'
 import { planJobs, runPlans, summarize } from './lib/translate/run.js'
 import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
@@ -58,6 +59,7 @@ Options:
   --retry-failed       try again what failed or was blocked last time (run)
   --redo               translate again from the start, replacing the draft (run)
   --discard-edits      with --redo: also replace text corrected by a person (run)
+  --decor-only         only decide which text is decoration, without translating (run)
   --trial <name>       keep everything in output/translate/trial/<name> (run, report, import)
   --sample <part>      compare (first 5), image (first 2), rest (the other 15) or all (run, with --trial)
   --model <name>       translation model of this trial (run, with --trial)
@@ -116,6 +118,7 @@ const STATUS = {
 async function runTranslate(options) {
   const { template: only = [], limit, redo = false, 'retry-failed': retryFailed = false, 'dry-run': dryRun = false, 'discard-edits': discardEdits = false } = options
   const { trial, sample: part, model } = options
+  const decorOnly = options['decor-only'] ?? false
   const noImage = options['no-image'] ?? false
   if (trial === undefined && (part !== undefined || model !== undefined || noImage)) throw new Error('--sample, --model and --no-image only work together with --trial.')
   if (trial !== undefined && (options.collection || options.all)) throw new Error('With --trial choose --sample <part> or --template <zip>.')
@@ -145,7 +148,7 @@ async function runTranslate(options) {
       jobs, store: createStore(join(root, 'draft')), redo, retryFailed, discardEdits,
       load: async job => {
         const template = await downloadTemplate(bucket, job.category, job.zip)
-        return setup && !setup.image ? { ...template, preview: null } : template
+        return setup && !setup.image ? { ...template, preview: null, poster: template.preview } : template
       },
       publishedOf: (key, zipKey) => trial === undefined ? Object.fromEntries(LANGUAGE_CODES.map(language => [language, published[key][language][zipKey]])) : {},
     })
@@ -161,15 +164,20 @@ async function runTranslate(options) {
   }
   if (plans.some(plan => plan.status === 'error')) process.exitCode = 1
 
-  const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review).slice(0, max)
+  if (decorOnly) for (const plan of plans) Object.assign(plan, { targets: {}, review: 0 })
+  const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review || plan.decor).slice(0, max)
   const requests = work.reduce((sum, plan) => sum + groupTargets(plan.targets).length, 0)
-  console.log(`Lần này: ${work.length} template, ${requests} yêu cầu dịch, chưa tính gửi lại và kiểm tra chéo.`)
+  console.log(`Lần này: ${work.length} template, ${work.filter(plan => plan.asksAI).length} yêu cầu xét chữ trang trí, ${requests} yêu cầu dịch, chưa tính gửi lại và kiểm tra chéo.`)
   if (!work.length) return
 
   if (dryRun) {
     const folder = join(outputDir, 'prompt')
     await mkdir(folder, { recursive: true })
     for (const plan of work) {
+      if (plan.asksAI) {
+        const request = decorRequest({ context: plan.context, poster: null, ids: undecided(plan.context, plan.draft).filter(id => !surelyContent(plan.context).has(id)) })
+        await writeFile(join(folder, `${plan.draft.zipKey}.trang-tri.txt`), `${request.systemInstruction}\n\n${JSON.stringify(JSON.parse(request.parts[0].text), null, 2)}\n`)
+      }
       for (const [index, group] of groupTargets(plan.targets).entries()) {
         const request = translateRequest({ context: plan.context, preview: null, targets: group })
         const body = JSON.stringify(JSON.parse(request.parts[0].text), null, 2)
@@ -184,11 +192,11 @@ async function runTranslate(options) {
   if (setup) await saveTrial(root, setup)
   console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.model}. Model kiểm tra chéo: ${models.reviewModel}.`)
   const { stopped, stats, drafts } = await runPlans({
-    plans: work, config: models, store: createStore(join(root, 'draft')),
+    plans: work, config: models, store: createStore(join(root, 'draft')), decorOnly,
     onUsage: await createRunLog(root, { model: models.model, reviewModel: models.reviewModel, templates: work.length }),
   })
   const total = summarize(drafts)
-  console.log(`\nĐã dịch ${total.layers} chữ. Bị chặn: ${total.blocked}. Cảnh báo: ${total.warnings}. AI nghi có lỗi: ${total.suspicious}. Chưa kiểm tra chéo: ${total.unreviewed}. Đổi font: ${total.fonts}.`)
+  console.log(`\nĐã dịch ${total.layers} chữ. Bị chặn: ${total.blocked}. Cảnh báo: ${total.warnings}. AI nghi có lỗi: ${total.suspicious}. Chưa kiểm tra chéo: ${total.unreviewed}. Đổi font: ${total.fonts}. Chữ trang trí giữ nguyên: ${total.decor}.`)
   for (const [model, usage] of Object.entries(stats)) console.log(`${model}: ${usage.requests} yêu cầu, ${usage.promptTokens} token vào, ${usage.outputTokens + usage.thoughtsTokens} token ra`)
   for (const draft of drafts) {
     for (const [language, message] of Object.entries(draft.failures)) console.error(`LỖI ${draft.category}/${draft.zip} ${language}: ${message}`)
@@ -349,7 +357,7 @@ async function runImport(options, files) {
   }
   const store = createStore(join(root, 'draft'))
   const drafts = (await store.loadAll()).filter(draft => edits.has(`${draft.categoryKey}/${draft.zipKey}`))
-  const total = { applied: 0, unchanged: 0, checked: 0, rejected: 0 }
+  const total = { applied: 0, unchanged: 0, checked: 0, decor: 0, rejected: 0 }
   const known = new Set(drafts.map(draft => `${draft.categoryKey}/${draft.zipKey}`))
   for (const key of [...edits.keys()].filter(item => !known.has(item))) {
     console.error(`Không có bản nháp: ${key}`)
@@ -360,18 +368,21 @@ async function runImport(options, files) {
   if (drafts.length) {
     await loadContexts(drafts, async (draft, context) => {
       for (const item of edits.get(`${draft.categoryKey}/${draft.zipKey}`)) {
-        const { applied, unchanged, checked, rejected } = applyCorrections({ draft, context, edits: item.edits, checked: item.checked, fonts })
+        const { applied, unchanged, checked, decor, rejected } = applyCorrections({ draft, context, edits: item.edits, checked: item.checked, decor: item.decor, fonts })
         total.applied += applied
         total.unchanged += unchanged
         total.checked += checked
+        total.decor += decor
         total.rejected += rejected.length
         for (const { language, layer, reason } of rejected) console.error(`Không nhận ${draft.category}/${draft.zip} ${language} ${layer}: ${reason}`)
       }
+      const untranslated = LANGUAGE_CODES.some(language => draft.languages[language] && layersFor(context, language).some(({ id }) => !draft.languages[language].layers[id]))
+      if (untranslated) console.log(`Còn chữ chưa dịch: ${draft.category}/${draft.zip}. Chạy "run" cho template này.`)
       await store.save(draft)
     })
   }
-  console.log(`Đã lưu ${total.applied} chữ sửa. Đã có sẵn: ${total.unchanged}. Đánh dấu soát: ${total.checked} ngôn ngữ. Không nhận: ${total.rejected}.`)
-  if (total.applied || total.checked) console.log(`Chạy "node translate.js report${trial ? ` --trial ${trial}` : ''}" để xem báo cáo mới.`)
+  console.log(`Đã lưu ${total.applied} chữ sửa. Đã có sẵn: ${total.unchanged}. Đánh dấu soát: ${total.checked} ngôn ngữ. Đổi trang trí/nội dung: ${total.decor} chữ. Không nhận: ${total.rejected}.`)
+  if (total.applied || total.checked || total.decor) console.log(`Chạy "node translate.js report${trial ? ` --trial ${trial}` : ''}" để xem báo cáo mới.`)
   if (total.rejected) process.exitCode = 1
 }
 
@@ -470,7 +481,7 @@ async function runPublish(options) {
 
 const COMMANDS = {
   list: { action: runList, options: ['collection', 'all'] },
-  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo', 'discard-edits', 'trial', 'sample', 'model', 'no-image'] },
+  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo', 'discard-edits', 'trial', 'sample', 'model', 'no-image', 'decor-only'] },
   report: { action: runReport, options: ['trial'] },
   import: { action: runImport, options: ['trial'], files: 'ban-sua.json' },
   sample: { action: runSample, options: ['skip', 'redo'] },
@@ -496,6 +507,7 @@ async function main() {
       sample: { type: 'string' },
       model: { type: 'string' },
       'no-image': { type: 'boolean' },
+      'decor-only': { type: 'boolean' },
       skip: { type: 'string', multiple: true },
       help: { type: 'boolean', short: 'h' },
     },

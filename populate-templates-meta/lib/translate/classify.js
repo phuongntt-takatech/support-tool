@@ -8,6 +8,7 @@ export const KEEP_REASONS = {
   'split-word': 'Từ bị xé thành nhiều layer',
   'single-letter': 'Chỉ có một chữ cái',
   ordinal: 'Đuôi số thứ tự đứng riêng',
+  decoration: 'Chữ trang trí',
 }
 
 const TLD = '(?:com|net|org|info|biz|co|io|vn|shop|store|site|online|me|us|uk)'

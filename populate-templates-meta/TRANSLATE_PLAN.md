@@ -63,7 +63,7 @@ Xét từng layer theo thứ tự trong bảng: khớp một dòng "Giữ nguyê
 | Chữ lẫn số điện thoại hoặc web | `CALL US: 609-791-3583` | Dịch, đánh dấu phần phải giữ |
 | Ngày giờ có chữ | `8 PM`, `25 DEC` | Dịch, gắn nhãn ngày giờ |
 | Cả từ trong một layer, chỉ giãn cách | `S A L E` | Dịch |
-| Chữ xếp dọc, mỗi dòng một ký tự | `P/a/r/t/y`, `新/年/快/乐` | Dịch, gắn nhãn xếp dọc |
+| Chữ xếp dọc, mỗi dòng một ký tự | `P/a/r/t/y`, `新/年/快/乐` | Dịch nếu AI xét là nội dung, gắn nhãn xếp dọc |
 | Còn lại | `Grand Opening` | Dịch |
 
 - Layer giữ nguyên thì không ghi vào bản dịch, app dùng chữ gốc.
@@ -156,6 +156,16 @@ Trong một template, mỗi người dùng một tên khác nhau, và cùng mộ
 - Tách theo cụm ký tự (`Intl.Segmenter`, `granularity: 'grapheme'`), nên Hindi, Marathi, Bengali, Tamil, Telugu, Thái không bị rời dấu.
 - Ả Rập, Ba Tư viết ngang một dòng vì chữ phải nối liền; luôn gắn cờ để người soát xem.
 - Không bắt buộc đúng số dòng gốc. Vượt 1,5 lần số dòng gốc thì cảnh báo "quá dài" (app thu nhỏ tối đa còn 65%), không chặn publish.
+
+### Chữ trang trí
+
+- Trước khi dịch, AI xem ảnh và xét mọi chữ của mọi template là nội dung hay trang trí. Quyết định một lần, dùng chung cho 43 ngôn ngữ.
+- Câu hỏi để xét: bỏ chữ này đi thì người xem có mất thông tin hay thông điệp gì không. Không chắc thì coi là nội dung.
+- AI được biết cỡ chữ so với chữ lớn nhất, vị trí, góc xoay và độ mờ, lấy từ template. Xếp dọc hay nhỏ không đủ để coi là trang trí.
+- Code luôn coi là nội dung: chữ có số, ngày giờ, liên hệ; câu dài hơn 8 từ; chữ lớn nhất; chữ duy nhất của poster. Bản sao của một chữ được dịch cũng được dịch.
+- Chữ trang trí giữ nguyên chữ và font gốc, không ghi lên Firebase.
+- Người soát đổi lại được trong báo cáo, lựa chọn của người luôn thắng AI.
+- Chưa xét xong thì chưa dịch và chưa đẩy template đó.
 
 ### AI kiểm tra chéo (T4)
 
@@ -290,6 +300,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Duyệt bảng ngày giờ v3 và nhóm A; ba bảng cố định đưa vào `lib/translate/data/` |
 | 28/12/2026 | Chữ xếp dọc được đổi số dòng, tách theo cụm ký tự; Ả Rập và Ba Tư viết ngang |
 | 28/12/2026 | `AM`, `PM` đứng riêng layer thì dịch thành buổi, trừ Amharic và Swahili |
+| 28/12/2026 | AI tự xác định chữ trang trí để không dịch, áp dụng cho mọi chữ của mọi template |
 | 28/12/2026 | Báo cáo phải hiện mọi layer bị đổi font để người soát xem |
 
 ## 9. Rủi ro

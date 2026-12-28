@@ -184,6 +184,10 @@ node translate.js export
 | `--retry-failed` | Gửi lại phần lỗi hoặc còn chữ chưa dịch |
 | `--redo` | Dịch lại từ đầu, thay bản nháp cũ |
 | `--discard-edits` | Đi kèm `--redo`: bỏ cả chữ người đã sửa |
+| `--decor-only` | Chỉ xét chữ nào là trang trí, chưa dịch |
+
+- Trước khi dịch, `TRANSLATE_REVIEW_MODEL` xét chữ nào là trang trí để giữ nguyên, tối đa 1 yêu cầu mỗi template. Bản nháp cũ chưa có bước này thì `run` tự xét bổ sung, và `publish` chưa nhận.
+- Quy tắc: `lib/translate/decor.js` và `DECOR_SYSTEM` trong `lib/translate/prompt.js`. Đổi quyết định trong báo cáo, ở mục "Chữ trang trí".
 
 - Model: `TRANSLATE_MODEL` (mặc định `gemini-3.8-flash`) và `TRANSLATE_REVIEW_MODEL` (mặc định `gemini-3.6-flash`), phải khác nhau. Khoá API và `GEMINI_RPM` dùng chung với tool Search.
 - Mỗi template tốn 3 yêu cầu dịch, tối đa 1 yêu cầu gửi lại và khoảng 3 yêu cầu kiểm tra chéo.

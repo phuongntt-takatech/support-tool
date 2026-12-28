@@ -12,10 +12,11 @@ const assetDir = fileURLToPath(new URL('./assets/', import.meta.url))
 function answerOf(draft, language, id) {
   const entry = draft.languages[language]
   const layer = entry.layers[id]
-  const show = text => (text && draft.source[id].stacked ? unstack(text) : text ?? '')
+  const show = text => (text && draft.source[id]?.stacked ? unstack(text) : text ?? '')
   const review = layer?.edited ? layer.was?.review : layer?.review
   return {
     text: show(layer?.edited ? layer.before : layer?.text),
+    kept: draft.source[id]?.reason === 'decoration',
     edited: layer?.edited ? show(layer.text) : null,
     back: review?.back ?? '',
     doubt: review?.ok === false ? review.issue || 'AI nghi có lỗi' : '',
@@ -32,7 +33,7 @@ export function compareData({ trials, evaluation, population, rpm, images = {}, 
     return {
       category: draft.category, zip: draft.zip, image: images[pageId(draft)] ?? null,
       rows: Object.fromEntries(languages.map(language => [language, Object.entries(draft.source)
-        .filter(([, source]) => source.action !== 'keep')
+        .filter(([id]) => trials.some(trial => find(trial, draft).source[id]?.action !== 'keep'))
         .map(([id, source]) => ({ id, source: source.text, answers: trials.map(trial => answerOf(find(trial, draft), language, id)) }))
         .filter(row => row.answers.some(answer => answer.text || answer.issues.length))])),
     }

@@ -1,4 +1,5 @@
 import { hashText, layersFor } from './context.js'
+import { applyDecor, chooseDecor } from './decor.js'
 import { LANGUAGES } from './languages.js'
 import { updateFonts } from './translate.js'
 import { describeIssue, normalizeText, unstack, verifyLayer } from './verify.js'
@@ -17,7 +18,7 @@ export function parseCorrections(text, trial = null) {
     throw new Error('not a corrections file from the report')
   }
   for (const item of data.templates) {
-    if (typeof item?.categoryKey !== 'string' || typeof item.zipKey !== 'string' || !item.edits || typeof item.edits !== 'object' || (item.checked !== undefined && (item.checked === null || typeof item.checked !== 'object'))) {
+    if (typeof item?.categoryKey !== 'string' || typeof item.zipKey !== 'string' || !item.edits || typeof item.edits !== 'object' || ['checked', 'decor'].some(key => item[key] !== undefined && (item[key] === null || typeof item[key] !== 'object'))) {
       throw new Error('a template in the corrections file is incomplete')
     }
   }
@@ -28,8 +29,12 @@ export function parseCorrections(text, trial = null) {
 }
 
 /** Applies what a person changed in the report. An edit that would block publishing is refused and the old text stays. */
-export function applyCorrections({ draft, context, edits, checked = {}, fonts, now = () => new Date().toISOString() }) {
-  const result = { applied: 0, unchanged: 0, checked: 0, rejected: [] }
+export function applyCorrections({ draft, context, edits, checked = {}, decor = {}, fonts, now = () => new Date().toISOString() }) {
+  const result = { applied: 0, unchanged: 0, checked: 0, decor: 0, rejected: [] }
+  applyDecor(context, draft)
+  const choices = chooseDecor({ context, draft, choices: decor, fonts, now })
+  result.decor = choices.changed
+  result.rejected.push(...choices.rejected)
   for (const [language, layers] of Object.entries(edits)) {
     for (const [id, edit] of Object.entries(layers ?? {})) {
       const reject = reason => result.rejected.push({ language, layer: id, reason })
