@@ -11,10 +11,11 @@ import { readTranslateConfig } from './lib/translate/config.js'
 import { buildContext } from './lib/translate/context.js'
 import { applyCorrections, parseCorrections } from './lib/translate/corrections.js'
 import { buildWorkbook, exportRows } from './lib/translate/export.js'
-import { connectFirebase, readPublished, readTree } from './lib/translate/firebase.js'
+import { connectFirebase, readPublished, readTree, TRANSLATIONS_PATH } from './lib/translate/firebase.js'
 import { loadFontSupport } from './lib/translate/fonts.js'
 import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
+import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
 import { translateRequest } from './lib/translate/prompt.js'
 import { planJobs, runPlans, summarize } from './lib/translate/run.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
@@ -31,18 +32,21 @@ const USAGE = `Usage:
   node translate.js run --collection "New Year"    translate what is still missing into 43 languages and save it as a draft
   node translate.js report                         build the review report (HTML) from the drafts
   node translate.js import <file>                  save the corrections downloaded from the report
+  node translate.js publish --collection "New Year" add finished translations to Firebase debug (asks first)
   node translate.js export                         write the drafts to an Excel file
 
 Options:
-  --all                every category (list, run)
-  --template <zip>     only this template, can be repeated (run, export)
+  --all                every category (list, run, publish)
+  --template <zip>     only this template, can be repeated (run, publish, export)
   --limit <n>          at most n templates that still need work (run)
   --dry-run            show the plan and save the prompts, without calling Gemini (run)
+                       or show what would be written, without writing (publish)
+  --replace            also replace translations that are already on Firebase debug (publish)
   --retry-failed       try again what failed or was blocked last time (run)
   --redo               translate again from the start, replacing the draft (run)
   --discard-edits      with --redo: also replace text corrected by a person (run)
 
-Reads Firebase debug only and never writes to it. Results go to output/translate/.`
+Only "publish" writes to Firebase, and only below poster-maker/debug-template-translations.`
 
 async function runList({ collection, all }) {
   if (Boolean(collection) === Boolean(all)) throw new Error('Choose either --collection <name> or --all.')
@@ -250,11 +254,105 @@ async function runImport(options, files) {
   if (total.rejected) process.exitCode = 1
 }
 
+async function confirmPublish() {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error('Publishing needs a terminal to confirm. Use --dry-run to preview.')
+  const { createInterface } = await import('node:readline/promises')
+  const terminal = createInterface({ input: process.stdin, output: process.stdout })
+  try {
+    return (await terminal.question('\nGõ PUBLISH DEBUG để ghi, gõ khác là huỷ: ')).trim() === 'PUBLISH DEBUG'
+  } finally {
+    terminal.close()
+  }
+}
+
+async function runPublish(options) {
+  const { template: only = [], replace = false, 'dry-run': dryRun = false } = options
+  if (options.collection && options.all) throw new Error('Choose either --collection <name> or --all.')
+  if (!options.collection && !options.all && !only.length) throw new Error('Choose --collection <name>, --template <zip> or --all.')
+  const drafts = await createStore(join(outputDir, 'draft')).loadAll()
+  const fonts = await loadFontSupport()
+
+  await withCategories(options, async ({ db, bucket, categories }) => {
+    const selected = drafts.filter(draft => (options.all || only.length || categories.some(category => category.key === draft.categoryKey))
+      && (!options.collection || categories.some(category => category.key === draft.categoryKey))
+      && (!only.length || only.includes(draft.zip)))
+    if (!selected.length) throw new Error('No draft matches. Use "run" first.')
+
+    const readCategories = async keys => Object.fromEntries(await Promise.all([...new Set(keys)].map(async key => [key, await readPublished(db, key, LANGUAGE_CODES)])))
+    const read = async paths => {
+      const values = await readCategories(paths.map(path => path.split('/')[1]))
+      return Object.fromEntries(paths.map(path => {
+        const [language, categoryKey, zipKey] = path.split('/')
+        return [path, values[categoryKey][language][zipKey] ?? null]
+      }))
+    }
+
+    const published = await readCategories(selected.map(draft => draft.categoryKey))
+    const limit = pLimit(DOWNLOADS)
+    const plans = await Promise.all(selected.map(draft => limit(async () => {
+      const label = `${draft.category}/${draft.zip}`
+      const category = categories.find(item => item.key === draft.categoryKey)
+      let plan
+      try {
+        if (!category?.zips.includes(draft.zip)) throw new Error('template không còn trên debug')
+        const { layers } = await downloadTemplate(bucket, category.title, draft.zip)
+        const context = buildContext({ category: draft.category, zip: draft.zip, layers: classifyLayers(layers) })
+        plan = planPublish({
+          draft, context, fonts, replace,
+          published: Object.fromEntries(LANGUAGE_CODES.map(language => [language, published[draft.categoryKey][language][draft.zipKey]])),
+        })
+      } catch (error) {
+        plan = { ...mergePlans([]), blocked: [{ language: null, reason: error.message.split('\n')[0] }] }
+      }
+      plan.blocked = plan.blocked.map(item => ({ ...item, label }))
+      console.log(`${label}: thêm ${Object.keys(plan.add).length}, thay ${Object.keys(plan.replace).length}, đã có ${plan.same.length + plan.existing.length}, không đẩy ${plan.blocked.length}`)
+      return plan
+    })))
+
+    const plan = mergePlans(plans)
+    const updates = { ...plan.add, ...plan.replace }
+    assertSafeUpdates(updates, categories)
+    const paths = Object.keys(updates)
+    for (const { label, language, reason } of plan.blocked) console.log(`KHÔNG ĐẨY ${label} ${language ?? '(cả template)'}: ${reason}`)
+    console.log(`\nThêm mới: ${Object.keys(plan.add).length}. Thay bản cũ: ${Object.keys(plan.replace).length}. Giống hệt, bỏ qua: ${plan.same.length}. Đã có bản khác, giữ nguyên: ${plan.existing.length}. Không đẩy: ${plan.blocked.length}.`)
+    if (plan.existing.length) console.log('Muốn thay các bản đã có thì thêm --replace.')
+    if (plan.warnings || plan.suspicious || plan.unreviewed) console.log(`Trong phần sẽ đẩy: ${plan.warnings} chữ có cảnh báo, ${plan.suspicious} chữ AI nghi có lỗi, ${plan.unreviewed} chữ chưa kiểm tra chéo.`)
+    if (!paths.length) return console.log('Không có gì để đẩy.')
+
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')
+    const folder = join(outputDir, 'publish')
+    await mkdir(folder, { recursive: true })
+    const listFile = join(folder, `paths-${stamp}.txt`)
+    await writeFile(listFile, `${paths.map(path => `${path in plan.add ? 'THÊM' : 'THAY'} ${TRANSLATIONS_PATH}/${path}`).join('\n')}\n`)
+    console.log(`\nNơi ghi: Realtime Database của ${new URL(process.env.FIREBASE_DB_URL).hostname}`)
+    for (const path of paths.slice(0, 5)) console.log(`  ${TRANSLATIONS_PATH}/${path}`)
+    if (paths.length > 5) console.log(`  ... và ${paths.length - 5} đường dẫn nữa`)
+    console.log(`Danh sách đầy đủ: ${listFile}`)
+    if (dryRun) return console.log('Chỉ xem trước, chưa ghi gì.')
+    if (!await confirmPublish()) return console.log('Đã huỷ, chưa ghi gì.')
+
+    const before = Object.fromEntries(paths.map(path => {
+      const [language, categoryKey, zipKey] = path.split('/')
+      return [path, published[categoryKey][language][zipKey] ?? null]
+    }))
+    const { written } = await publishUpdates({
+      db, plan, categories, before, read,
+      backup: async record => {
+        const file = join(folder, `backup-${stamp}.json`)
+        await writeFile(file, JSON.stringify(record, null, 2))
+        console.log(`Đã lưu dữ liệu trước khi ghi: ${file}`)
+      },
+    })
+    console.log(`Đã ghi ${written} mục lên DEBUG và đọc lại đúng.`)
+  })
+}
+
 const COMMANDS = {
   list: { action: runList, options: ['collection', 'all'] },
   run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo', 'discard-edits'] },
   report: { action: runReport, options: [] },
   import: { action: runImport, options: [], files: true },
+  publish: { action: runPublish, options: ['collection', 'all', 'template', 'dry-run', 'replace'] },
   export: { action: runExport, options: ['template'] },
 }
 
@@ -270,6 +368,7 @@ async function main() {
       'retry-failed': { type: 'boolean' },
       redo: { type: 'boolean' },
       'discard-edits': { type: 'boolean' },
+      replace: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   })

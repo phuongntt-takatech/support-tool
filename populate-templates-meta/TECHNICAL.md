@@ -173,7 +173,7 @@ node translate.js run --collection "New Year"
 node translate.js export
 ```
 
-`run` chỉ dịch phần còn thiếu và lưu bản nháp ở `output/translate/draft/<category>/<zip>.json`. Hết lượt Gemini thì chạy lại đúng lệnh cũ để làm tiếp. Không lệnh nào ghi lên Firebase.
+`run` chỉ dịch phần còn thiếu và lưu bản nháp ở `output/translate/draft/<category>/<zip>.json`. Hết lượt Gemini thì chạy lại đúng lệnh cũ để làm tiếp. Hai lệnh này không ghi lên Firebase.
 
 | Tuỳ chọn của `run` | Tác dụng |
 |---|---|
@@ -203,6 +203,19 @@ node translate.js import "C:\Users\...\Downloads\ban-sua-....json"
 - Font vẽ thử lấy từ dự án PosterMaker, mặc định `../../PosterMaker`; đổi bằng `POSTERMAKER_DIR` trong `.env`.
 - Báo cáo không ghép chữ lên poster; tràn khung hay lệch phải xem trên app.
 - Muốn gửi cho người khác thì nén cả thư mục `report`. Trong đó có file font, chỉ gửi trong nội bộ.
+
+## Tool dịch chữ trong template: đẩy lên debug
+
+```powershell
+node translate.js publish --collection "New Year" --dry-run
+node translate.js publish --collection "New Year"
+```
+
+`--dry-run` chỉ đọc và liệt kê đường dẫn sẽ ghi. Lệnh thật hỏi lại, phải gõ `PUBLISH DEBUG`. Dùng `--template <zip>` để đẩy một template, `--replace` để thay bản dịch đã có.
+
+- Danh sách đường dẫn và bản sao dữ liệu trước khi ghi nằm ở `output/translate/publish/`.
+- Lớp chặn và lệnh ghi duy nhất: `lib/translate/publish.js`. Test: `test/translate-publish.test.js`.
+- App cần quyền chỉ đọc cho `debug-template-translations` trong Rules, giống `debug-template-meta`.
 
 ## Bảng font cho tool dịch
 

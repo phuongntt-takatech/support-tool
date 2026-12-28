@@ -7,6 +7,7 @@ import { copyFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { loadEnvFile } from './env.js'
+import { runTranslateMenu } from './translate/menu.js'
 
 const LINE = '─'.repeat(64)
 const REQUIRED_ENV = ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_DB_URL', 'FIREBASE_STORAGE_BUCKET', 'GEMINI_API_KEY', 'GEMINI_MODEL']
@@ -19,6 +20,7 @@ const ITEMS = [
   ['5', 'Thử lại các template bị lỗi'],
   ['6', 'Mở thư mục kết quả (draft.json, báo cáo)'],
   ['7', 'Publish draft lên PRODUCTION (chỉ Reviewer)'],
+  ['8', 'Dịch chữ trong template ra 43 ngôn ngữ'],
 ]
 
 export function setupProblems(env, fileExists) {
@@ -57,7 +59,8 @@ export function describeDraft({ kind, records, failures, publishedAt }) {
   }
 }
 
-export async function runMenuItem(choice, { state, ask, run, log, openReport, openOutput }) {
+export async function runMenuItem(choice, { state, ask, run, log, openReport, openOutput, openTranslate }) {
+  if (choice === '8') return openTranslate()
   const needsDraft = ['3', '4', '5', '7'].includes(choice)
   if (state.kind === 'broken' && choice !== '1' && choice !== '6') {
     log('File draft.json bị hỏng nên không dùng được. Chọn 6 để mở thư mục và kiểm tra file.')
@@ -188,10 +191,10 @@ export async function runMenu(projectDir) {
   }
 
   // Ctrl+C reaches the child too; the menu must outlive it.
-  const run = args => new Promise((done, fail) => {
+  const run = (args, script = 'populate.js') => new Promise((done, fail) => {
     const ignore = () => {}
     process.on('SIGINT', ignore)
-    const child = spawn(process.execPath, [join(projectDir, 'populate.js'), ...args], { cwd: projectDir, stdio: 'inherit' })
+    const child = spawn(process.execPath, [join(projectDir, script), ...args], { cwd: projectDir, stdio: 'inherit' })
     child.once('error', fail)
     child.once('close', code => {
       process.off('SIGINT', ignore)
@@ -215,6 +218,16 @@ export async function runMenu(projectDir) {
     openInWindows(outputDir)
   }
 
+  const openTranslate = () => runTranslateMenu({
+    ask: askTerminal,
+    log,
+    run: args => run(args, 'translate.js'),
+    openReport: async makeReport => {
+      if (await makeReport() !== 0) return log('\nBáo cáo có lỗi: đọc thông báo ở trên.')
+      openInWindows(join(projectDir, 'output', 'translate', 'report', 'index.html'))
+    },
+  })
+
   for (;;) {
     const state = draftState(readDraft(join(outputDir, 'draft.json')))
     log(`\n${LINE}\n  METADATA TÌM KIẾM CHO TEMPLATE POSTER MAKER\n${LINE}`)
@@ -237,7 +250,8 @@ export async function runMenu(projectDir) {
         for (const problem of problems) log(`  - ${problem}`)
         log('Xem mục "Cài đặt" trong README.md, sửa xong thì chọn lại (không cần mở lại menu).')
       } else {
-        await runMenuItem(choice, { state, ask: askTerminal, run, log, openReport, openOutput })
+        await runMenuItem(choice, { state, ask: askTerminal, run, log, openReport, openOutput, openTranslate })
+        if (choice === '8') continue
       }
     } catch (err) {
       log(`\nLỗi: ${err.message}`)

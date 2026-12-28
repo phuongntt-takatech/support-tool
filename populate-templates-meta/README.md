@@ -49,10 +49,11 @@ Xong thì chọn lại **1** để chắc chắn còn thiếu 0, rồi thử tì
   5. Thử lại các template bị lỗi
   6. Mở thư mục kết quả (draft.json, báo cáo)
   7. Publish draft lên PRODUCTION (chỉ Reviewer)
+  8. Dịch chữ trong template ra 43 ngôn ngữ
   0. Thoát
 ```
 
-Dòng `Draft:` ở đầu menu cho biết bạn đang ở bước nào. Chỉ mục **4** và **7** ghi lên Firebase, và luôn hỏi xác nhận trước.
+Dòng `Draft:` ở đầu menu cho biết bạn đang ở bước nào. Chỉ mục **4** và **7** ghi lên Firebase, và luôn hỏi xác nhận trước. Mục **8** mở menu riêng của tool dịch; trong đó chỉ mục đẩy lên DEBUG mới ghi, và cũng hỏi xác nhận. Xem [TECHNICAL.md](TECHNICAL.md).
 
 ## Soát những gì
 

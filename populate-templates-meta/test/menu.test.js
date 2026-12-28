@@ -20,6 +20,7 @@ async function choose(choice, draftValue, answers = []) {
     log: line => logs.push(line),
     openReport: makeReport => makeReport(),
     openOutput: () => calls.push('open'),
+    openTranslate: () => calls.push('translate'),
   })
   assert.equal(answers.length, 0, 'every answer is used')
   return { calls, logs }
@@ -76,6 +77,14 @@ test('the other items run their command, and a broken draft is never used', asyn
   assert.deepEqual((await choose('6', undefined)).calls, ['open'])
   assert.deepEqual((await choose('2', undefined)).calls, [])
   assert.deepEqual((await choose('9', null)).calls, [])
+})
+
+test('the translate menu opens whatever state the search draft is in', async () => {
+  for (const kind of ['none', 'broken', 'ready']) {
+    const calls = []
+    await runMenuItem('8', { state: { kind }, log: () => {}, openTranslate: () => calls.push('translate') })
+    assert.deepEqual(calls, ['translate'])
+  }
 })
 
 test('setupProblems reports missing values, placeholders and a missing key file', () => {

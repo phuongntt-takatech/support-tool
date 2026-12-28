@@ -1,6 +1,6 @@
 # Kế hoạch: Tool dịch chữ trong template
 
-Ngày lập: 25/12/2026. Trạng thái: **T1–T3 xong; T4, T5 đã code, 5 mẫu chưa dịch đủ; T6 trở đi chưa code**.
+Ngày lập: 25/12/2026. Trạng thái: **T1–T3 xong; T4–T6 đã code; 5 mẫu chưa dịch đủ, chưa đẩy lên debug; T7 chưa làm**.
 
 Tài liệu này là kế hoạch triển khai trong repo `support-tool`. Thiết kế gốc nằm ở repo PosterMaker: `TEMPLATE_LANGUAGE_TOOL_PLAN.md`, `TEMPLATE_LANGUAGE_PLAN.md` (K1, K2, K3), `TEMPLATE_LANGUAGE_FONTS.md`.
 
@@ -28,7 +28,7 @@ Mỗi bước: nêu kế hoạch ngắn, chờ duyệt, code, chạy test, commi
 | T3 (xong) | Bảng 43 ngôn ngữ, tên mẫu, quy tắc ngày giờ, bảng thuật ngữ | Có bản nháp | BA duyệt trước khi sang T4 |
 | T4 (đã code) | Gọi Gemini, máy kiểm tra, AI kiểm tra chéo, lưu draft | Dịch được 5 template ra 43 ngôn ngữ | Duyệt 5 template mẫu |
 | T5 (đã code) | Báo cáo HTML có ảnh gốc, bản dịch, câu dịch ngược, font, cờ lỗi | Mở được trên trình duyệt | Soát bản dịch |
-| T6 | Thêm mục vào menu, publish debug | 5 template có dữ liệu trên Firebase debug | Đồng ý publish, mở quyền đọc trong Rules |
+| T6 (đã code) | Thêm mục vào menu, publish debug | 5 template có dữ liệu trên Firebase debug | Đồng ý publish, mở quyền đọc trong Rules |
 | T7 | Chạy 20 template khó, đo hiệu quả của kiểm tra chéo | Có số liệu chất lượng và quota | Chọn model, quyết định chạy toàn bộ |
 
 Sau T7 thì dừng, chờ Editor trên app thử xong mới dịch toàn bộ.
@@ -196,6 +196,15 @@ Kiểm tra theo hình vẽ, không chỉ theo bảng ký tự, vì 25 font có k
 Bảng: `lib/translate/data/font-support.json`. Code: `lib/translate/fonts.js`. Script đo font đã chuyển vào `scripts/font-scan/`; cách cập nhật khi có font mới ghi ở `TECHNICAL.md`.
 
 Lưu ý cho T4: không đổi chữ Georgian sang chữ hoa, vì máy sẽ tạo ra bộ chữ hoa riêng (Mtavruli) mà nhiều font không có.
+
+### Đẩy lên Firebase debug (T6)
+
+- Ghi vào Realtime Database, chỉ dưới `poster-maker/debug-template-translations/<ngôn ngữ>/<category>/<zip>`. Không có lệnh production.
+- Lệnh ghi đi qua tham chiếu tới chính nhánh này với đường dẫn tương đối, nên không với tới nhánh khác. Sai một đường dẫn hoặc một giá trị thì không ghi gì.
+- Bản dịch đã có được giữ nguyên, trừ khi thêm `--replace`. Dữ liệu cũ được lưu về máy trước khi ghi.
+- Ngôn ngữ thiếu layer hoặc còn lỗi chặn thì không đẩy; chữ gốc đã đổi thì không đẩy cả template.
+- Firebase đổi sau lúc xem trước thì dừng. Ghi xong đọc lại để đối chiếu.
+- Tài khoản dịch vụ bỏ qua Rules, nên các lớp trên do code giữ.
 
 ### Sửa bản dịch trong báo cáo (T5)
 
