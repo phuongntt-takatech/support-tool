@@ -152,6 +152,23 @@ Cách ước tính (thay bằng số của project bạn):
 
 Thứ tự trong chuỗi quyết định ai nhận yêu cầu trước. Đặt model mạnh nhất lên đầu thì mỗi ngày 20 template đầu có chất lượng tốt nhất, phần còn lại rơi xuống model sau (ở ví dụ trên là Flash Lite xử lý phần lớn). Đặt model có RPD lớn lên đầu thì đa số template nhất quán với nhau. Cách nào cũng cùng số ngày. Chất lượng của từng model chỉ biết khi chạy pilot: `report` cho thấy phân bố theo model và cảnh báo category bị trộn model.
 
+## Bảng font cho tool dịch
+
+`lib/translate/data/font-support.json` ghi kiểu, gói, ngôn ngữ và các ký tự vẽ được của từng font trong app. File do script sinh ra, không sửa tay. `lib/translate/fonts.js` dùng bảng này để chọn font thay thế.
+
+Khi app có font mới:
+
+1. Xoá `scripts/font-scan/bad.json` nếu có.
+2. Thêm tên file vào cuối `scripts/font-scan/names.json`, thêm chữ cái chỉ kiểu vào cuối bảng `G` trong `scripts/font-scan/report.py`, cùng thứ tự.
+3. Từ thư mục gốc repo PosterMaker, chạy (cần Python và Pillow):
+
+```powershell
+python -X utf8 "<đường dẫn>/populate-templates-meta/scripts/font-scan/export.py"
+python -X utf8 "<đường dẫn>/populate-templates-meta/scripts/font-scan/md.py"
+```
+
+`export.py` ghi lại bảng JSON, `md.py` ghi đè `TEMPLATE_LANGUAGE_FONTS.md` trong PosterMaker. Sau đó sửa số font trong `test/translate-fonts.test.js` và chạy `npm test`.
+
 ## Cấu hình
 
 Các biến trong `.env` có chú thích ở `.env.example`.

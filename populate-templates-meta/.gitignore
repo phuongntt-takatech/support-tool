@@ -9,3 +9,7 @@ sa.json
 .DS_Store
 .idea/
 output/
+
+scripts/font-scan/bad.json
+scripts/font-scan/*.png
+__pycache__/
