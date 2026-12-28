@@ -37,7 +37,6 @@ Sau T7 thì dừng, chờ Editor trên app thử xong mới dịch toàn bộ.
 
 | Việc | Ví dụ |
 |---|---|
-| Chữ xếp dọc: bản dịch dài ngắn khác nhau nên không giữ được đúng số dòng | `P/a/r/t/y` (5 dòng) → `T/i/ệ/c` (4 dòng) |
 | `AM`, `PM` nằm riêng một layer, còn số giờ ở layer khác được giữ nguyên | `10:00` / `PM` với ngôn ngữ dùng giờ 24 tiếng |
 
 ### Mỗi lần chạy, template nào được dịch (T4)
@@ -87,7 +86,7 @@ Xét từng layer theo thứ tự trong bảng: khớp một dòng "Giữ nguyê
 | Kiểm tra | Mức |
 |---|---|
 | Thiếu hoặc thừa layer, chữ rỗng | Chặn publish |
-| Sai số dòng | Chặn publish |
+| Sai số dòng (trừ chữ xếp dọc) | Chặn publish |
 | Mất hoặc đổi chữ số (so đủ các cụm số, không so vị trí) | Chặn publish |
 | Sai hệ chữ | Chặn publish |
 | Font không có trong app | Chặn publish |
@@ -155,6 +154,13 @@ Mỗi ngôn ngữ có 4 tên nam, 4 tên nữ, 3 họ (họ nam và họ nữ ri
 Tên chọn theo hướng đẹp, hiện đại, có nét riêng của từng nước, tránh ghép trùng người nổi tiếng. Họ của nữ lệch một bậc so với nam để hai người trên cùng poster không trùng họ.
 
 Trong một template, mỗi người dùng một tên khác nhau, và cùng một người luôn dùng cùng một tên.
+
+### Chữ xếp dọc (T4)
+
+- AI dịch thành từ bình thường, code tự xếp dọc. Prompt cho biết số ký tự của chữ gốc và yêu cầu chọn từ ngắn nhất còn đúng nghĩa.
+- Tách theo cụm ký tự (`Intl.Segmenter`, `granularity: 'grapheme'`), nên Hindi, Marathi, Bengali, Tamil, Telugu, Thái không bị rời dấu.
+- Ả Rập, Ba Tư viết ngang một dòng vì chữ phải nối liền; luôn gắn cờ để người soát xem.
+- Không bắt buộc đúng số dòng gốc. Vượt 1,5 lần số dòng gốc thì cảnh báo "quá dài" (app thu nhỏ tối đa còn 65%), không chặn publish.
 
 ### AI kiểm tra chéo (T4)
 
@@ -262,6 +268,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Gửi ảnh preview kèm chữ để AI hiểu ngữ cảnh; khi dịch mẫu có thể so với cách không gửi ảnh |
 | 28/12/2026 | Làm T2 trước T1: tạo `font-support.json` và phần chọn font |
 | 28/12/2026 | Duyệt bảng ngày giờ v3 và nhóm A; ba bảng cố định đưa vào `lib/translate/data/` |
+| 28/12/2026 | Chữ xếp dọc được đổi số dòng, tách theo cụm ký tự; Ả Rập và Ba Tư viết ngang |
 | 28/12/2026 | Báo cáo phải hiện mọi layer bị đổi font để người soát xem |
 
 ## 9. Rủi ro
