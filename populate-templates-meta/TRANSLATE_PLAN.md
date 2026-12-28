@@ -143,7 +143,8 @@ Mỗi ngôn ngữ có 4 tên nam, 4 tên nữ, 3 họ (họ nam và họ nữ ri
 | DJ, MC kèm từ có nghĩa | `DJ PUMPKIN` | Dịch nghĩa nếu hợp chủ đề, không thì dùng tên trong bảng |
 | Tên tài khoản mạng xã hội | `IG. Jonathan's` | Tên mạng theo bảng nhóm A, tên người lấy trong bảng; tài khoản có @ giữ nguyên |
 | Địa chỉ web, email | `www.yourweb.com` | Giữ nguyên địa chỉ, dịch chữ đi kèm |
-| Tên đường, khách sạn, công ty | `88 Nguyen Hue Street` | Dịch từ chung, tên riêng viết theo hệ chữ của ngôn ngữ, giữ số |
+| Địa chỉ đường phố | `45 Sunset Street, Brooklyn, NY` | Giữ nguyên ở mọi ngôn ngữ, chỉ dịch nhãn đi kèm. AI chỉ ra phần địa chỉ khi đọc hiểu poster, code chặn publish nếu bị đổi |
+| Tên khách sạn, nhà thờ, công ty (không nằm trong địa chỉ) | `ST MICHEAL CHURCH` | Dịch từ chung, tên riêng viết theo hệ chữ của ngôn ngữ, giữ số |
 | Người nổi tiếng, nhân vật lịch sử, tôn giáo | `George Washington` | Không thay, dùng cách gọi quen thuộc |
 
 Tên chọn theo hướng đẹp, hiện đại, có nét riêng của từng nước, tránh ghép trùng người nổi tiếng. Họ của nữ lệch một bậc so với nam để hai người trên cùng poster không trùng họ.
@@ -162,6 +163,8 @@ Trong một template, mỗi người dùng một tên khác nhau, và cùng mộ
 - Lý do: "The / WEDDING / Celebration" từng ra "Lễ / THÀNH HÔN / Hạnh phúc", vì AI dịch từng layer rồi tự thêm từ để lấp chỗ.
 - Trước khi dịch, AI đọc poster một lần cho cả 43 ngôn ngữ: poster dành cho dịp gì, giọng điệu, layer nào đọc liền thành một cụm, chữ nhiều nghĩa mang nghĩa nào. Làm chung yêu cầu với bước xét chữ trang trí.
 - Dịch cả cụm trước rồi mới chia vào các layer. Ghép lại phải đúng ngữ pháp, đủ ý, không thêm ý.
+- Không chèn danh từ mới như "ngày", "buổi lễ" và không tách một ý thành hai bằng chữ "và" để lấp chỗ. AI kiểm tra so từng ý với bản gốc.
+- Câu dài, lời chúc, khẩu hiệu: viết như người bản ngữ, không bám cấu trúc câu tiếng Anh.
 - Kiểm tra chéo ghép các layer lại và xét cả cụm. Cụm bị nghi sai được dịch lại khi chạy `--retry-failed`.
 - Từ nhiều nghĩa trong bảng thuật ngữ có nhiều cách dịch theo ngữ cảnh. Hiện có CELEBRATION: buổi lễ, tiệc mừng, lễ hội, ăn mừng thành tựu.
 - Báo cáo hiện dòng "Đọc liền" và cách AI hiểu poster.
@@ -309,6 +312,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Duyệt bảng ngày giờ v3 và nhóm A; ba bảng cố định đưa vào `lib/translate/data/` |
 | 28/12/2026 | Chữ xếp dọc được đổi số dòng, tách theo cụm ký tự; Ả Rập và Ba Tư viết ngang |
 | 28/12/2026 | `AM`, `PM` đứng riêng layer thì dịch thành buổi, trừ Amharic và Swahili |
+| 28/12/2026 | Giữ nguyên địa chỉ đường phố ở mọi ngôn ngữ, thay cho quy tắc dịch tên đường trước đây |
 | 28/12/2026 | Hết lượt thì tự chuyển sang model kế tiếp trong danh sách của tool Search; mỗi template chỉ một model dịch |
 | 28/12/2026 | AI đọc hiểu poster trước, dịch và kiểm tra theo cả cụm khi một câu bị tách nhiều layer |
 | 28/12/2026 | AI tự xác định chữ trang trí để không dịch, áp dụng cho mọi chữ của mọi template |

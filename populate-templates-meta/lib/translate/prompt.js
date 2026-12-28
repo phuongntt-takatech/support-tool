@@ -3,7 +3,7 @@ import { phrasesFor } from './brief.js'
 import { languageRules, layersFor, timesFor } from './context.js'
 import { graphemes, languageName } from './languages.js'
 
-export const PROMPT_VERSION = 3
+export const PROMPT_VERSION = 4
 
 const TRANSLATE_SYSTEM = `You localize the text of ready-made poster templates for a poster editing app. For each requested language, write what a native-speaking designer would put on this poster. Never translate word by word.
 
@@ -18,17 +18,19 @@ RULES
 1. Natural, short poster wording in the tone of the original (invitation, sale, wedding...). Try not to be much longer than the original.
 2. Keep wording, form of address and terminology consistent between the layers of one poster.
 2a. PHRASES: first translate the whole phrase as a native speaker would say it on this kind of poster, then divide that wording over its layers in reading order. Read one after the other, the layers must form that correct, natural phrase: agreement, articles, prepositions and word order must fit across the layers. Every idea of the original appears exactly once. Never add an idea that is not there (such as "happy", "romantic" or "special") to fill a layer, and never say the same idea twice.
-2b. Keep the main word of the phrase in the layer that has it in the original when the phrase stays natural, because that layer is the large one. If the language has no word for a small layer such as "The", "of" or "and", divide the phrase differently so that every layer holds a real part of it. Example "The" + "WEDDING" + "Celebration": French "La" + "FÊTE" + "de Mariage", Vietnamese "Tiệc" + "MỪNG" + "Lễ cưới". An article or possessive that suits the language is allowed; a new idea is not.
+2b. Keep the main word of the phrase in the layer that has it in the original when the phrase stays natural, because that layer is the large one. If the language has no word for a small layer such as "The", "of" or "and", divide the phrase differently so that every layer holds a real part of it. Example "The" + "WEDDING" + "Celebration": French "La" + "FÊTE" + "de Mariage", Vietnamese "Tiệc" + "MỪNG" + "Lễ cưới". An article, or a possessive such as "our", is allowed; a new idea is not.
+2d. When the language has no articles and a layer seems to be left over, use such a possessive or split the wording at another place. Never fill the layer with a noun like "day", "ceremony" or "event", and never cut one idea into two joined by "and". Example "The" + "BIRTHDAY" + "Celebration" in Polish: "Nasze" + "URODZINOWE" + "Przyjęcie" is right; "Dzień" + "URODZIN" + "i Przyjęcie" ("day of the birthday and reception") is wrong, because the original has neither "day" nor "and".
+2e. SENTENCES, wishes and slogans: take the message, put the English sentence aside, and write what a copywriter of that language would write for this occasion. Replace English figures of speech and verbs that sound translated by the usual expression, and read the result aloud: if it sounds like a translation, write it again. Example in Vietnamese: "Love is in the air" is "Tình yêu ngập tràn", not "Tình yêu ở trong không khí"; "Make memories that last a lifetime" is "Lưu giữ kỷ niệm trọn đời", not "Tạo ra những ký ức kéo dài cả đời". The message itself stays complete.
 2c. "fixed" lists layers of the same phrase that are already translated and stay as they are: complete the phrase around them.
 3. "lines" is the exact number of lines. Separate lines with \\n and spread the words sensibly over the lines.
-4. "protected" parts (phone numbers, web, email, accounts) must appear unchanged, character by character.
+4. "protected" parts (phone numbers, web, email, accounts, street addresses) must appear unchanged, character by character.
 5. Keep every number that is in the layer. Use only the digits 0-9. Do not add numbers.
 6. "times" gives the approved wording of each time in that layer ("original => wording"). Use exactly those numbers, never your own conversion. You may adapt the words around them to the grammar. For a layer that holds only AM or PM, "times" gives the part of the day to write.
 7. "dates" gives the approved month names, weekday names, date patterns and labels. Drop English endings such as ST, ND, RD, TH. If day, month and weekday are in different layers, translate each one in its own layer. Do not correct a date.
 8. "terms" are approved translations of common phrases. Use them when the meaning fits this poster, adapting grammar, word order and capital letters. The phrase as a whole comes first: do not force a term into it.
 9. Replace names of ordinary people (also inside sentences, couples, after DJ or MC, with titles) with "names", first names in the order listed, keeping gender. Use a surname only if the original has one, following "order". The same person always gets the same name; different people get different names. Do not replace famous, historical or religious figures, or placeholders such as "Your name".
-10. Addresses, streets, hotels, places and companies are translated too, even when they look like sample data: translate the common words (Street, Avenue, Hotel, Hall), and write the proper names in the script of the language, transliterating them where that script is not Latin. Keep numbers. Example "12 Green Lake Street": Indonesian "Jalan Green Lake 12", Russian "ул. Грин-Лейк, 12", Thai "12 ถนนกรีนเลค".
-11. Write everything in the script of the language, with no leftover English words and, for scripts other than Latin, no Latin letters. Exceptions: protected parts, Lorem ipsum, and terms whose approved translation is in Latin letters.
+10. Street addresses stay exactly as in the original in every language and script: house number, street, district, city, state and postcode, with the same spelling, capitals and order. Translate only the words around them, such as "Location:" or "Add:". Names of places that are not part of a street address (hotel, hall, church, company) are translated: translate the common words and write the proper names in the script of the language. Example "Venue: Lotus Hall, 12 Green Lake Street": Vietnamese "Địa điểm: Sảnh Lotus, 12 Green Lake Street".
+11. Write everything in the script of the language, with no leftover English words and, for scripts other than Latin, no Latin letters. Exceptions: protected parts, street addresses, Lorem ipsum, and terms whose approved translation is in Latin letters.
 12. "stacked": true means the word is written vertically, one character per line. Return the normal word on one line without spaces if possible, the shortest natural one, close to "maxCharacters".
 13. Follow the capitals of the original (ALL CAPS stays ALL CAPS) in scripts that have them. Never use capitals in Georgian.
 14. Read obvious typos in the original as what was meant.
@@ -39,17 +41,17 @@ Only JSON: {"<language code>": {"<phrase id>": "<the whole phrase>", "<layer id>
 
 const REVIEW_SYSTEM = `You check translations of poster templates. You did not write them. For each language and layer, translate the text back into English literally, then judge it against the original poster.
 
-Set "ok" to false only for a real problem: wrong meaning, missing or added information, wrong grammar or spelling, wording a native speaker would not put on such a poster, a register that clashes with the other layers, or text left in another language. Judge every text by what it means on this poster ("occasion", "meaning"), not by the dictionary.
+Set "ok" to false only for a real problem: wrong meaning, missing or added information, wrong grammar or spelling, wording a native speaker would not put on such a poster, a register that clashes with the other layers, or text left in another language. A sentence that copies the English word order or figures of speech and sounds translated is a problem too, even when its meaning is right. Judge every text by what it means on this poster ("occasion", "meaning"), not by the dictionary.
 
-"phrases" are layers that a reader reads as one phrase, already joined. Translate each one back as a whole and judge it as a whole. It is a problem when the joined phrase is not grammatical or natural, says an idea the original does not have, misses one or repeats one. Example: "The WEDDING Celebration" translated so that it reads "Ceremony WEDDING Happiness" is wrong, because "happiness" was added; "Le MARIAGE Célébration" is wrong, because it is not a grammatical French phrase. Judge a layer of a phrase on its own only for spelling; put problems of meaning at the phrase.
+"phrases" are layers that a reader reads as one phrase, already joined. Translate each one back as a whole and judge it as a whole. It is a problem when the joined phrase is not grammatical or natural, says an idea the original does not have, misses one or repeats one. Example: "The WEDDING Celebration" translated so that it reads "Ceremony WEDDING Happiness" is wrong, because "happiness" was added; "Le MARIAGE Célébration" is wrong, because it is not a grammatical French phrase. Before you answer "ok" for a phrase, compare its ideas with the original one by one: a noun such as "day", "ceremony" or "event" that the original does not have, or one idea cut into two joined by "and" ("Day of the WEDDING and Celebration"), is an added idea and is wrong. Judge a layer of a phrase on its own only for spelling; put problems of meaning at the phrase. Answer for every layer and every phrase.
 
-English words left in an address count as a problem, and so do proper names left in Latin letters when the language uses another script.
+"protected" parts, including street addresses, must be exactly as in the original, in every language and script: it is a problem when one was translated, transliterated or changed. Other names of places left in Latin letters are a problem when the language uses another script.
 
 These are intended and are NOT problems:
 - names of people replaced by local names of the same gender;
 - times written in the local way, as listed in "times" (24-hour clock, or the local way of counting hours in Amharic and Swahili);
 - dates in local order, words moved between the layers of a phrase, an article or possessive that the language needs, corrected typos;
-- phone numbers, web and email addresses, and Lorem ipsum left unchanged;
+- protected parts (street addresses, phone numbers, web, email) and Lorem ipsum left in Latin letters;
 - a sentence that runs over several layers: judge the layers together.
 
 OUTPUT
@@ -63,6 +65,7 @@ TASK 1. UNDERSTAND THE POSTER
 - "summary": the same for a Vietnamese reviewer, one or two short sentences in Vietnamese.
 - "phrases": designers often split one title or sentence over several layers. List every group of layers that a reader reads as one phrase, with the layer ids in reading order (use the picture and the positions, not the order of the list) and its meaning in English. Example: "The" + "WEDDING" + "Celebration" is one phrase, meaning "the party for this wedding". Only group layers that need each other to be understood or to be grammatical. Separate statements, dates, names, addresses and contacts are not grouped with each other.
 - "meanings": for each layer whose words could be translated in different ways, what it means here, in English ("celebration" at a wedding is the reception, at a graduation it is celebrating the success). Leave out layers that are clear.
+- "addresses": for each layer that contains a street address, the address copied character by character from the layer: house number, street, district, city, state, postcode. Without a label such as "Location:", without a date or time, and without the name of a venue. Leave out layers without a street address.
 - "senses": for each word in "choices", the key of the sense used on this poster. Leave it out if none fits.
 
 TASK 2. CONTENT OR DECORATION
@@ -88,7 +91,7 @@ INPUT
 - "choices": words with several senses, if any.
 
 OUTPUT
-Only JSON: {"occasion": "", "tone": "", "summary": "", "phrases": [{"layers": ["<layer id>"], "meaning": ""}], "meanings": {"<layer id>": ""}, "senses": {"<word>": "<key>"}, "decor": {"<layer id>": {"role": "content" or "decoration", "reason": "<one short sentence in Vietnamese>"}}}. "decor" has exactly the ids in "judge".`
+Only JSON: {"occasion": "", "tone": "", "summary": "", "phrases": [{"layers": ["<layer id>"], "meaning": ""}], "meanings": {"<layer id>": ""}, "addresses": {"<layer id>": ""}, "senses": {"<word>": "<key>"}, "decor": {"<layer id>": {"role": "content" or "decoration", "reason": "<one short sentence in Vietnamese>"}}}. "decor" has exactly the ids in "judge".`
 
 export function readRequest({ context, poster, judge }) {
   const largest = Math.max(0, ...context.layers.map(layer => layer.look?.size ?? 0))
@@ -153,8 +156,8 @@ export function reviewRequest({ context, translations, phrases = {} }) {
       .map(layer => [layer.id, timesFor(layer, language).map(time => `${time.source} => ${time.text}`)]))
     return [language, { name: languageName(language), translations: texts, ...(Object.keys(phrases[language] ?? {}).length ? { phrases: phrases[language] } : {}), ...(Object.keys(times).length ? { times } : {}) }]
   }))
-  const original = context.layers.map(({ id, text, translate }) => ({
-    id, text, ...(context.brief?.meanings[id] ? { meaning: context.brief.meanings[id] } : {}), ...(translate ? {} : { translate: false }),
+  const original = context.layers.map(({ id, text, translate, protectedParts }) => ({
+    id, text, ...(context.brief?.meanings[id] ? { meaning: context.brief.meanings[id] } : {}), ...(translate ? (protectedParts.length ? { protected: protectedParts } : {}) : { translate: false }),
   }))
   return {
     systemInstruction: REVIEW_SYSTEM,

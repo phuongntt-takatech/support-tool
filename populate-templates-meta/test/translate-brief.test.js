@@ -11,6 +11,7 @@ import { LANGUAGE_CODES } from '../lib/translate/languages.js'
 import { readRequest, reviewRequest, translateRequest } from '../lib/translate/prompt.js'
 import { templateData } from '../lib/translate/report/build.js'
 import { newDraft } from '../lib/translate/store.js'
+import { reviewTemplate } from '../lib/translate/translate.js'
 import { verifyLayer } from '../lib/translate/verify.js'
 
 const contextOf = texts => buildContext({ category: 'Wedding', zip: 'a.zip', layers: classifyLayers(texts.map((text, index) => ({ id: `Text_${index}`, fontName: 'BEBAS.ttf', text }))) })
@@ -75,6 +76,38 @@ test('the requests carry the phrase, its meaning and the layers that stay', () =
   assert.deepEqual(sent.languages.vi.fixed, { Text_0: 'Tiệc', Text_1: 'MỪNG' })
   const review = payload(reviewRequest({ context, translations: { vi: { Text_2: 'x' } }, phrases: { vi: { 'phrase:1': 'x y' } } }))
   assert.deepEqual(review.languages.vi.phrases, { 'phrase:1': 'x y' })
+})
+
+test('a street address stays as it is in every script', () => {
+  const context = contextOf(['Time: 6 PM\nLocation: 45 Sunset Street, Brooklyn, NY', 'Call 609-791-3583\n12 Green Street', 'Join us', '10 Feb, 7 PM, 8 Hue Street'])
+  const draft = newDraft({ categoryKey: 'Wedding', zipKey: 'a_zip', context })
+  draft.brief = readBrief({ context, answer: { addresses: {
+    Text_0: 'Location: 45 Sunset Street, Brooklyn, NY', Text_1: 'Call 609-791-3583\n12 Green Street', Text_2: '1 Other Street', Text_3: '10 Feb, 7 PM, 8 Hue Street', Text_9: 'x',
+  } } })
+  assert.deepEqual(draft.brief.addresses, { Text_0: ['45 Sunset Street, Brooklyn, NY'], Text_1: ['12 Green Street'] })
+  applyBrief(context, draft)
+  applyBrief(context, draft)
+  assert.deepEqual(context.layers.map(layer => layer.protectedParts), [['45 Sunset Street, Brooklyn, NY'], ['609-791-3583', '12 Green Street'], [], []])
+  const codes = (language, text) => verifyLayer(context.layers[0], language, text).issues.map(issue => `${issue.level}:${issue.code}`)
+  assert.deepEqual(codes('es', 'Hora: 6 p. m.\nLugar: 45 Sunset Street, Brooklyn, NY'), [])
+  assert.deepEqual(codes('ru', 'Время: 18:00\nМесто: 45 Sunset Street, Brooklyn, NY'), [])
+  assert.ok(codes('es', 'Hora: 6 p. m.\nLugar: Calle Sunset 45, Brooklyn, NY').includes('error:protected'))
+  assert.equal(needsBrief(contextOf(['12 Green Street']), {}), true)
+})
+
+test('a layer that AI judged only inside its phrase is not in doubt', async () => {
+  const { context, draft } = wedding()
+  draft.languages.vi = { layers: { Text_0: { text: 'Tiệc' }, Text_1: { text: 'MỪNG' }, Text_2: { text: 'Đám cưới' } }, issues: [], fontChanges: [] }
+  const answer = async json => {
+    for (const layer of Object.values(draft.languages.vi.layers)) delete layer.review
+    await reviewTemplate({ context, draft, gemini: { generateJson: async () => ({ json, model: 'R' }) }, save: async () => {} })
+    const page = templateData(draft, { image: null, fontFiles: {} }).languages.vi
+    return [page.stats.suspicious, page.rows.map(row => row.state)]
+  }
+  const id = 'phrase:Text_0+Text_1+Text_2'
+  assert.deepEqual(await answer({ vi: { [id]: { back: 'The wedding party', ok: true } } }), [0, ['reviewed', 'reviewed', 'reviewed']])
+  assert.deepEqual(await answer({ vi: { [id]: { back: 'x', ok: false, issue: 'Thừa ý' }, Text_0: { back: 'x', ok: false, issue: 'Sai' } } }), [2, ['reviewed', 'reviewed', 'reviewed']])
+  assert.deepEqual(await answer({}), [0, ['unreviewed', 'unreviewed', 'unreviewed']])
 })
 
 test('the report reads the phrase as one text and forgets a doubt once it is corrected', async () => {

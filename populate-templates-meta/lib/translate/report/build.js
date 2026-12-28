@@ -1,4 +1,4 @@
-import { doubtedPhrases, readPhrases } from '../brief.js'
+import { doubtedPhrases, isDoubted, isUnchecked, readPhrases } from '../brief.js'
 import { hashText } from '../context.js'
 import { LANGUAGE_CODES } from '../languages.js'
 import { DEFAULT_FONT } from '../fonts.js'
@@ -35,7 +35,7 @@ function languageStats(entry, doubts = 0) {
     layers: layers.length,
     errors: layersWith('error'),
     warnings: layersWith('warning'),
-    suspicious: layers.filter(layer => layer.review && !layer.review.ok).length + doubts,
+    suspicious: layers.filter(isDoubted).length + doubts,
     edited: layers.filter(layer => layer.edited).length,
     fontSame: changed('same'),
     fontPack: changed('pack'),
@@ -63,8 +63,8 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
           shown: layer?.text ?? '',
           font: layer?.font ?? draft.source[id].fontName,
           back: layer?.review?.back ?? '',
-          doubt: layer?.review && !layer.review.ok ? layer.review.issue || 'AI nghi có lỗi' : '',
-          state: layer?.edited ? 'edited' : layer?.review ? 'reviewed' : 'unreviewed',
+          doubt: layer && isDoubted(layer) ? layer.review.issue || 'AI nghi có lỗi' : '',
+          state: layer?.edited ? 'edited' : layer && !isUnchecked(layer) ? 'reviewed' : 'unreviewed',
           errors: entry.issues.filter(issue => issue.layer === id && issue.level === 'error').map(describeIssue),
           warnings: entry.issues.filter(issue => issue.layer === id && issue.level === 'warning').map(describeIssue),
           ...(change ? { change: { from: change.from, level: fontLevel(change), reason: change.reason, missing: change.missing, pack: change.pack } } : {}),

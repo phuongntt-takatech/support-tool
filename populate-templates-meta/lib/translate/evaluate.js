@@ -1,5 +1,5 @@
 import prices from './data/prices.json' with { type: 'json' }
-import { doubtedPhrases } from './brief.js'
+import { doubtedPhrases, isUnchecked } from './brief.js'
 import { LANGUAGE_CODES } from './languages.js'
 
 export const LIMITS = { blocked: 0.01, edited: 0.05, caught: 0.5 }
@@ -31,7 +31,7 @@ export function measureQuality(drafts, pairs) {
       total.blocked += errors.size
       total.warnings += layersWith('warning').size
       total.edited += layers.filter(layer => layer.edited).length
-      total.unreviewed += layers.filter(layer => !layer.review && !layer.edited).length
+      total.unreviewed += layers.filter(isUnchecked).length
       const reviewOf = layer => (layer.edited ? layer.was?.review : inDoubt.has(layer) ? { ok: false } : layer.review)
       total.doubted += layers.filter(layer => reviewOf(layer)?.ok === false).length
 

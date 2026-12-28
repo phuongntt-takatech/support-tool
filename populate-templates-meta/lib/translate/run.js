@@ -4,7 +4,7 @@ import { encodeKey } from '../keys.js'
 import { createProgress } from '../progress.js'
 import { classifyLayers } from './classify.js'
 import { buildContext } from './context.js'
-import { doubtedPhrases } from './brief.js'
+import { doubtedPhrases, isDoubted, isUnchecked } from './brief.js'
 import { applyDecor, needsReading, readPoster, undecided } from './decor.js'
 import { loadFontSupport } from './fonts.js'
 import { addLayout, newDraft, planTemplate, recheck } from './store.js'
@@ -142,8 +142,8 @@ export function summarize(drafts) {
       total.layers += layers.length
       total.blocked += distinct('error')
       total.warnings += distinct('warning')
-      total.suspicious += layers.filter(layer => layer.review && !layer.review.ok).length
-      total.unreviewed += layers.filter(layer => !layer.review && !layer.edited).length
+      total.suspicious += layers.filter(isDoubted).length
+      total.unreviewed += layers.filter(isUnchecked).length
       total.fonts += layers.filter(layer => layer.font).length
     }
   }

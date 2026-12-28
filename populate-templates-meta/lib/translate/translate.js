@@ -167,9 +167,12 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
       ? { back: review.back, ok: review.ok !== false, issue: review.ok === false ? String(review.issue ?? '') : '', model }
       : { back: '', ok: null, issue: 'AI kiểm tra không trả lời', model })
     for (const [language, ids] of Object.entries(group)) {
+      const answers = json?.[language] ?? {}
+      const covered = new Set(phrases[language].filter(({ id }) => typeof answers[id]?.back === 'string').flatMap(({ layers }) => layers))
       for (const id of ids) {
-        const layer = draft.languages[language].layers[id]
-        layer.review = readAnswer(json?.[language]?.[id])
+        const review = readAnswer(answers[id])
+        // AI often answers for the phrase only. Its verdict is kept there, so the layer is not in doubt itself.
+        draft.languages[language].layers[id].review = review.ok === null && covered.has(id) ? { back: '', ok: true, issue: '', model } : review
       }
       for (const { id, text } of phrases[language]) (draft.languages[language].phrases ??= {})[id] = { text, ...readAnswer(json?.[language]?.[id]) }
     }
