@@ -11,7 +11,7 @@ const ITEMS = [
 ]
 
 async function askScope(ask) {
-  const collection = await ask('Tên category (Enter = tất cả): ')
+  const collection = await ask('Gõ tên category rồi Enter (để trống = tất cả, sẽ lâu hơn): ')
   if (collection === null) return null
   return collection ? ['--collection', collection] : ['--all']
 }

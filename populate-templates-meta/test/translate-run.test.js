@@ -12,7 +12,7 @@ import { buildWorkbook, exportRows } from '../lib/translate/export.js'
 import { LANGUAGE_CODES } from '../lib/translate/languages.js'
 import { translateRequest } from '../lib/translate/prompt.js'
 import { modelsOf, translatorsOf } from '../lib/translate/models.js'
-import { planJobs, runPlans, summarize } from '../lib/translate/run.js'
+import { hasWork, planJobs, runPlans, summarize } from '../lib/translate/run.js'
 import { createStore } from '../lib/translate/store.js'
 import { stackText, verifyLayer } from '../lib/translate/verify.js'
 
@@ -368,6 +368,18 @@ test('the review moves on too and never uses the model that translated', () => w
   const alone = fakeGemini()
   const only = await plansFor(store, ['Great party'], { redo: true })
   assert.equal(summarize((await runChain(store, only, alone, { ...chain, models: ['A'], reviewModels: ['A'] })).drafts).unreviewed, 43)
+}))
+
+test('reading stops once enough templates need work', () => withStore(async store => {
+  const read = []
+  const jobs = Array.from({ length: 40 }, (_, index) => ({ categoryKey: 'Party', category: 'Party', zip: `${index}.zip` }))
+  const plan = max => planJobs({ jobs, max, store, publishedOf: () => ({}), onRead: (...args) => read.push(args),
+    load: async ({ zip }) => ({ layers: layersOf([Number.parseInt(zip, 10) < 3 ? '2026' : 'Great party']), preview: null }) })
+  const plans = await plan(2)
+  assert.ok(plans.length < 15)
+  assert.deepEqual(plans.filter(item => hasWork(item)).slice(0, 2).map(item => item.zip), ['3.zip', '4.zip'])
+  assert.deepEqual(read.at(-1), [plans.length, 40])
+  assert.equal((await plan()).length, 40)
 }))
 
 test('layers already on Firebase are not translated again', () => withStore(async store => {

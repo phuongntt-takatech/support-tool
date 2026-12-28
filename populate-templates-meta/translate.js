@@ -19,7 +19,7 @@ import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
 import { readRequest, translateRequest } from './lib/translate/prompt.js'
-import { planJobs, runPlans, summarize } from './lib/translate/run.js'
+import { hasWork, planJobs, runPlans, summarize } from './lib/translate/run.js'
 import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
 import { buildSample, describeTemplate, sampleGroup } from './lib/translate/sample.js'
@@ -31,6 +31,8 @@ import { createRunLog, readRuns, readTrial, saveTrial, trialDir, trialSetup } fr
 const projectDir = dirname(fileURLToPath(import.meta.url))
 const outputDir = join(projectDir, 'output', 'translate')
 const DOWNLOADS = 6
+const READ_NOTE_MS = 5000
+const MOST_PROMPTS = 20
 const sampleFile = join(outputDir, 'sample.json')
 const rootOf = trial => (trial === undefined ? outputDir : trialDir(outputDir, trial))
 
@@ -142,10 +144,17 @@ async function runTranslate(options) {
     const unknown = only.filter(zip => !jobs.some(job => job.zip === zip))
     if (unknown.length) throw new Error(`Template not found in the debug tree: ${unknown.join(', ')}`)
     if (picked && jobs.length < picked.size) console.log(`${picked.size - jobs.length} template trong mẫu không còn trên debug. Chạy "sample --redo" để chọn lại.`)
+    console.log(`Đang đọc ${max < jobs.length ? `tới khi đủ ${max} template cần làm` : `${jobs.length} template`} từ Firebase, chưa gọi Gemini...`)
+    let noted = Date.now()
+    const onRead = (done, count) => {
+      if (Date.now() - noted < READ_NOTE_MS) return
+      noted = Date.now()
+      console.log(`  ... đã đọc ${done}/${count} template`)
+    }
     const keys = [...new Set(jobs.map(job => job.categoryKey))]
     const published = trial === undefined && Object.fromEntries(await Promise.all(keys.map(async key => [key, await readPublished(db, key, LANGUAGE_CODES)])))
     return planJobs({
-      jobs, store: createStore(join(root, 'draft')), redo, retryFailed, discardEdits,
+      jobs, store: createStore(join(root, 'draft')), redo, retryFailed, discardEdits, max, decorOnly, onRead,
       load: async job => {
         const template = await downloadTemplate(bucket, job.category, job.zip)
         return setup && !setup.image ? { ...template, preview: null, poster: template.preview } : template
@@ -156,7 +165,7 @@ async function runTranslate(options) {
 
   for (const status of Object.keys(STATUS)) {
     const matching = plans.filter(plan => plan.status === status)
-    if (!matching.length) continue
+    if (!matching.length || (status === 'translate' && max !== Infinity)) continue
     console.log(`${STATUS[status]}: ${matching.length} template`)
     if (status === 'changed') for (const plan of matching) console.log(`  ${plan.category}/${plan.zip}: ${plan.changed.join(', ')}`)
     if (status === 'edited') for (const plan of matching) console.log(`  ${plan.category}/${plan.zip}`)
@@ -165,11 +174,15 @@ async function runTranslate(options) {
   if (plans.some(plan => plan.status === 'error')) process.exitCode = 1
 
   if (decorOnly) for (const plan of plans) Object.assign(plan, { targets: {}, review: 0 })
-  const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review || plan.decor).slice(0, max)
+  const work = plans.filter(plan => hasWork(plan)).slice(0, max)
   const requests = work.reduce((sum, plan) => sum + groupTargets(plan.targets).length, 0)
   console.log(`Lần này: ${work.length} template, ${work.filter(plan => plan.asksAI).length} yêu cầu đọc hiểu poster, ${requests} yêu cầu dịch, chưa tính gửi lại và kiểm tra chéo.`)
   if (!work.length) return
 
+  if (dryRun && work.length > MOST_PROMPTS) {
+    console.log(`Chưa gọi Gemini. Muốn xem nội dung sẽ gửi thì chọn tối đa ${MOST_PROMPTS} template (--template hoặc --limit).`)
+    return
+  }
   if (dryRun) {
     const folder = join(outputDir, 'prompt')
     await mkdir(folder, { recursive: true })

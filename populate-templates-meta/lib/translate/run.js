@@ -15,9 +15,23 @@ const TEMPLATES_AT_ONCE = 4
 const DOWNLOADS = 6
 
 /** Reads the templates and decides what each one needs. jobs: [{ categoryKey, category, zip }] */
-export async function planJobs({ jobs, load, store, publishedOf, redo, retryFailed, discardEdits }) {
+export const hasWork = (plan, decorOnly = false) => Boolean(plan.decor || (!decorOnly && (Object.keys(plan.targets).length || plan.review)))
+
+/** Reads the templates in order and stops as soon as `max` of them need work. */
+export async function planJobs({ jobs, load, store, publishedOf, redo, retryFailed, discardEdits, max = Infinity, decorOnly = false, onRead = () => {} }) {
   const limit = pLimit(DOWNLOADS)
-  return Promise.all(jobs.map(job => limit(async () => {
+  let found = 0
+  let read = 0
+  const plans = await Promise.all(jobs.map(job => limit(async () => {
+    if (found >= max) return null
+    const plan = await planJob(job)
+    if (hasWork(plan, decorOnly)) found++
+    onRead(++read, jobs.length)
+    return plan
+  })))
+  return plans.filter(Boolean)
+
+  async function planJob(job) {
     try {
       const zipKey = encodeKey(job.zip)
       const { layers, preview, poster = preview } = await load(job)
@@ -41,7 +55,7 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
     } catch (error) {
       return { ...job, status: 'error', error: error.message.split('\n')[0], targets: {}, changed: [], failed: [], review: 0 }
     }
-  })))
+  }
 }
 
 export async function runPlans({ plans, config, store, decorOnly = false, log = console.log, onUsage = async () => {}, clock = Date.now, geminiFactory = createGemini }) {
