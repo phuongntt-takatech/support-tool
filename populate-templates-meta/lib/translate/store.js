@@ -1,0 +1,96 @@
+import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { hashText, layersFor } from './context.js'
+import { LANGUAGE_CODES } from './languages.js'
+
+export const DRAFT_VERSION = 1
+
+export function createStore(directory) {
+  const fileOf = (categoryKey, zipKey) => join(directory, categoryKey, `${zipKey}.json`)
+
+  async function load(categoryKey, zipKey) {
+    try {
+      const draft = JSON.parse(await readFile(fileOf(categoryKey, zipKey), 'utf8'))
+      if (draft.version !== DRAFT_VERSION) throw new Error(`Unsupported draft version in ${fileOf(categoryKey, zipKey)}`)
+      return draft
+    } catch (error) {
+      if (error.code === 'ENOENT') return null
+      throw error
+    }
+  }
+
+  let queue = Promise.resolve()
+
+  function save(draft) {
+    queue = queue.catch(() => {}).then(() => write(draft))
+    return queue
+  }
+
+  async function write(draft) {
+    const file = fileOf(draft.categoryKey, draft.zipKey)
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(`${file}.tmp`, JSON.stringify(draft, null, 2))
+    await rename(`${file}.tmp`, file)
+  }
+
+  async function loadAll() {
+    let folders
+    try {
+      folders = await readdir(directory, { withFileTypes: true })
+    } catch (error) {
+      if (error.code === 'ENOENT') return []
+      throw error
+    }
+    const drafts = []
+    for (const folder of folders.filter(entry => entry.isDirectory())) {
+      for (const name of (await readdir(join(directory, folder.name))).filter(file => file.endsWith('.json')).sort()) {
+        drafts.push(await load(folder.name, name.slice(0, -5)))
+      }
+    }
+    return drafts
+  }
+
+  return { load, save, loadAll }
+}
+
+export function newDraft({ categoryKey, zipKey, context }) {
+  return {
+    version: DRAFT_VERSION,
+    categoryKey,
+    zipKey,
+    category: context.category,
+    zip: context.zip,
+    sensitive: context.sensitive,
+    source: Object.fromEntries(context.layers.map(layer => [layer.id, {
+      text: layer.text, fontName: layer.fontName, action: layer.action, reason: layer.reason, hash: hashText(layer.text),
+    }])),
+    languages: {},
+    failures: {},
+  }
+}
+
+/** Decides what one template still needs. published: { <language>: { <layer id>: ... } } from Firebase. */
+export function planTemplate({ context, draft, published = {}, redo = false, retryFailed = false }) {
+  const changed = redo ? [] : context.layers
+    .filter(layer => draft?.source[layer.id] && draft.source[layer.id].hash !== hashText(layer.text))
+    .map(layer => layer.id)
+  const targets = {}
+  const failed = []
+  if (!context.layers.some(layer => layer.translate)) return { status: 'no-text', targets, changed, failed }
+  if (changed.length) return { status: 'changed', targets, changed, failed }
+
+  for (const language of LANGUAGE_CODES) {
+    const saved = draft?.languages[language]
+    const broken = new Set((saved?.issues ?? []).filter(issue => issue.level === 'error').map(issue => issue.layer))
+    const missing = layersFor(context, language).map(layer => layer.id).filter(id => {
+      if (redo) return true
+      if (broken.has(id)) return retryFailed
+      return !saved?.layers[id] && !published[language]?.[id]
+    })
+    if (!missing.length) continue
+    if (draft?.failures[language] && !retryFailed && !redo) failed.push(language)
+    else targets[language] = missing
+  }
+  const status = Object.keys(targets).length ? 'translate' : failed.length ? 'failed' : 'done'
+  return { status, targets, changed, failed }
+}

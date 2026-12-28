@@ -1,0 +1,127 @@
+import { allowsMonthNumber, GLOSSARY, timesFor } from './context.js'
+import { findMonths, findTimes } from './datetime.js'
+import { canStack, graphemes, scriptsOf, usesLatin } from './languages.js'
+
+export const ISSUES = {
+  missing: 'Thiếu bản dịch',
+  empty: 'Bản dịch rỗng',
+  lines: 'Sai số dòng',
+  digits: 'Dùng chữ số không phải 0–9',
+  numbers: 'Sai hoặc thiếu số',
+  protected: 'Mất số điện thoại, web hoặc email',
+  script: 'Sai hệ chữ',
+  latin: 'Còn chữ Latin',
+  identical: 'Giống hệt bản gốc',
+  long: 'Dài hơn bản gốc nhiều',
+  horizontal: 'Chữ xếp dọc phải viết ngang',
+  sensitive: 'Chủ đề nhạy cảm, cần đọc kỹ',
+}
+
+const MAX_GROWTH = 1 / 0.65
+const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
+const LOREM = /(?<!\p{L})(?:lorem|loprem|ipsum|dolor|sit|amet)(?!\p{L})/giu
+const NUMERIC_MONTH = /(?<!\d)(?:1[0-2]|0?[1-9])\s*[월月]|tháng\s*(?:1[0-2]|0?[1-9])(?!\d)/giu
+
+const without = (text, parts) => parts.reduce((rest, part) => rest.replace(part, ' '), text)
+const numbersIn = text => (text.match(/\d+/g) ?? []).map(value => String(Number(value)))
+
+function take(pool, value) {
+  const index = pool.indexOf(value)
+  if (index === -1) return false
+  pool.splice(index, 1)
+  return true
+}
+
+function checkNumbers(layer, language, text) {
+  const { rest } = findTimes(without(layer.text, layer.protectedParts))
+  const required = numbersIn(rest.replace(NUMERIC_MONTH, ' '))
+  const optional = allowsMonthNumber(language) || NUMERIC_MONTH.test(layer.text) ? findMonths(layer.text).map(String) : []
+  NUMERIC_MONTH.lastIndex = 0
+  for (const time of timesFor(layer, language)) {
+    required.push(String(time.hour))
+    if (time.minute === '00') optional.push('0')
+    else required.push(String(Number(time.minute)))
+  }
+  const found = numbersIn(without(text, layer.protectedParts))
+  const missing = required.filter(value => !take(found, value))
+  const extra = found.filter(value => !take(optional, value))
+  if (!missing.length && !extra.length) return null
+  return [missing.length && `thiếu ${missing.join(', ')}`, extra.length && `thừa ${extra.join(', ')}`].filter(Boolean).join('; ')
+}
+
+const latinTerms = new Map()
+function allowedLatin(language) {
+  if (!latinTerms.has(language)) {
+    latinTerms.set(language, new Set(GLOSSARY.flatMap(term => term.translations[language].toLowerCase().match(/\p{Script=Latin}+/gu) ?? [])))
+  }
+  return latinTerms.get(language)
+}
+
+function checkScript(layer, language, text) {
+  const plain = without(text, layer.protectedParts).replace(LOREM, ' ')
+  const own = new RegExp(`[${scriptsOf(language).map(script => `\\p{Script=${script}}`).join('')}]`, 'u')
+  const letters = plain.match(/\p{L}/gu) ?? []
+  const foreign = letters.filter(char => !own.test(char) && !/[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(char))
+  if (foreign.length) return { level: 'error', code: 'script', detail: [...new Set(foreign)].slice(0, 10).join(' ') }
+  if (usesLatin(language)) return null
+  const words = (plain.match(/\p{Script=Latin}+/gu) ?? []).filter(word => !allowedLatin(language).has(word.toLowerCase()))
+  if (!words.length) return null
+  if (!letters.some(char => own.test(char))) return { level: 'error', code: 'script', detail: words.join(' ') }
+  return { level: 'warning', code: 'latin', detail: words.join(' ') }
+}
+
+const widest = (text, language) => Math.max(...text.split('\n').map(line => graphemes(line.trim(), language)
+  .reduce((sum, char) => sum + (WIDE.test(char) ? 1.7 : 1), 0)))
+
+export function normalizeText(raw, language) {
+  const text = String(raw).normalize('NFC').replace(/\r\n?/g, '\n').split('\n').map(line => line.trim()).join('\n').trim()
+  return language === 'ka' ? text.toLowerCase() : text
+}
+
+export function stackText(text, language) {
+  const word = text.replace(/\s+/g, ' ')
+  return canStack(language) ? graphemes(word, language).map(char => char.trim()).join('\n') : word
+}
+
+/** Returns the text to store and what is wrong with it. An error blocks publishing, a warning asks for a look. */
+export function verifyLayer(layer, language, raw) {
+  const issues = []
+  const add = (level, code, detail = '') => issues.push({ layer: layer.id, level, code, detail })
+  if (typeof raw !== 'string') {
+    add('error', 'missing')
+    return { text: null, issues }
+  }
+  const plain = normalizeText(raw, language)
+  if (!plain) {
+    add('error', 'empty')
+    return { text: null, issues }
+  }
+  const text = layer.stacked ? stackText(plain, language) : plain
+  const lines = text.split('\n').length
+
+  if (layer.stacked) {
+    if (!canStack(language)) add('warning', 'horizontal')
+    else if (lines > graphemes(layer.text, 'en').length * MAX_GROWTH) add('warning', 'long', `${lines} dòng`)
+  } else {
+    if (lines !== layer.lines) add('error', 'lines', `cần ${layer.lines}, có ${lines}`)
+    const before = widest(layer.text, 'en')
+    const after = widest(plain, language)
+    if (lines === layer.lines && after > before * MAX_GROWTH && after - before >= 4) add('warning', 'long', `gấp ${(after / before).toFixed(1)} lần`)
+  }
+
+  const lost = layer.protectedParts.filter(part => !plain.includes(part))
+  if (lost.length) add('error', 'protected', lost.join(' | '))
+  if (/[^\P{Nd}0-9]/u.test(plain)) add('error', 'digits')
+  else {
+    const numbers = checkNumbers(layer, language, plain)
+    if (numbers) add('error', 'numbers', numbers)
+  }
+  const script = checkScript(layer, language, plain)
+  if (script) add(script.level, script.code, script.detail)
+
+  const words = without(plain, layer.protectedParts).toLowerCase().match(/\p{L}+/gu) ?? []
+  if (plain.toLowerCase() === layer.text.toLowerCase() && usesLatin(language) && !words.every(word => allowedLatin(language).has(word))) {
+    add('warning', 'identical')
+  }
+  return { text, issues }
+}
