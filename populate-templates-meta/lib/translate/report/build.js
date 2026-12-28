@@ -1,3 +1,4 @@
+import { doubtedPhrases, readPhrases } from '../brief.js'
 import { hashText } from '../context.js'
 import { LANGUAGE_CODES } from '../languages.js'
 import { DEFAULT_FONT } from '../fonts.js'
@@ -26,7 +27,7 @@ export function fontsUsed(draft) {
   return [...names]
 }
 
-function languageStats(entry) {
+function languageStats(entry, doubts = 0) {
   const layers = Object.values(entry.layers)
   const layersWith = level => new Set(entry.issues.filter(issue => issue.level === level).map(issue => issue.layer)).size
   const changed = level => entry.fontChanges.filter(change => fontLevel(change) === level).reduce((sum, change) => sum + change.layers.length, 0)
@@ -34,7 +35,7 @@ function languageStats(entry) {
     layers: layers.length,
     errors: layersWith('error'),
     warnings: layersWith('warning'),
-    suspicious: layers.filter(layer => layer.review && !layer.review.ok).length,
+    suspicious: layers.filter(layer => layer.review && !layer.review.ok).length + doubts,
     edited: layers.filter(layer => layer.edited).length,
     fontSame: changed('same'),
     fontPack: changed('pack'),
@@ -69,7 +70,9 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
           ...(change ? { change: { from: change.from, level: fontLevel(change), reason: change.reason, missing: change.missing, pack: change.pack } } : {}),
         }
       })
-    languages[code] = { name: languageName(code), rtl: RTL.includes(code), checked: Boolean(entry.checked), rows, stats: languageStats(entry) }
+    languages[code] = { name: languageName(code), rtl: RTL.includes(code), checked: Boolean(entry.checked), rows, stats: languageStats(entry, doubtedPhrases(draft, code).length), phrases: readPhrases(draft, code).map(({ layers, review }) => ({
+      layers, back: review?.back ?? '', doubt: review?.ok === false ? review.issue || 'AI nghi có lỗi' : '',
+    })), joint: ['ja', 'zh-Hans', 'th'].includes(code) ? '' : ' ' }
   }
   const used = fontsUsed(draft)
   return {
@@ -87,6 +90,7 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
     languages,
     notTranslated: LANGUAGE_CODES.filter(code => !draft.languages[code] || draft.languages[code].issues.some(issue => issue.code === 'missing')),
     failures: draft.failures,
+    summary: draft.brief?.summary ?? '',
     decor: Object.entries(draft.source).filter(([, source]) => source.action === 'translate' || source.reason === 'decoration').map(([id, source]) => ({
       id, text: source.text, keep: source.reason === 'decoration', by: draft.decor?.[id]?.by ?? null, reason: draft.decor?.[id]?.reason ?? '',
     })),

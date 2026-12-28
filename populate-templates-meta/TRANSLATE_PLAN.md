@@ -157,6 +157,15 @@ Trong một template, mỗi người dùng một tên khác nhau, và cùng mộ
 - Ả Rập, Ba Tư viết ngang một dòng vì chữ phải nối liền; luôn gắn cờ để người soát xem.
 - Không bắt buộc đúng số dòng gốc. Vượt 1,5 lần số dòng gốc thì cảnh báo "quá dài" (app thu nhỏ tối đa còn 65%), không chặn publish.
 
+### Đọc hiểu poster và dịch theo cụm
+
+- Lý do: "The / WEDDING / Celebration" từng ra "Lễ / THÀNH HÔN / Hạnh phúc", vì AI dịch từng layer rồi tự thêm từ để lấp chỗ.
+- Trước khi dịch, AI đọc poster một lần cho cả 43 ngôn ngữ: poster dành cho dịp gì, giọng điệu, layer nào đọc liền thành một cụm, chữ nhiều nghĩa mang nghĩa nào. Làm chung yêu cầu với bước xét chữ trang trí.
+- Dịch cả cụm trước rồi mới chia vào các layer. Ghép lại phải đúng ngữ pháp, đủ ý, không thêm ý.
+- Kiểm tra chéo ghép các layer lại và xét cả cụm. Cụm bị nghi sai được dịch lại khi chạy `--retry-failed`.
+- Từ nhiều nghĩa trong bảng thuật ngữ có nhiều cách dịch theo ngữ cảnh. Hiện có CELEBRATION: buổi lễ, tiệc mừng, lễ hội, ăn mừng thành tựu.
+- Báo cáo hiện dòng "Đọc liền" và cách AI hiểu poster.
+
 ### Chữ trang trí
 
 - Trước khi dịch, AI xem ảnh và xét mọi chữ của mọi template là nội dung hay trang trí. Quyết định một lần, dùng chung cho 43 ngôn ngữ.
@@ -300,6 +309,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Duyệt bảng ngày giờ v3 và nhóm A; ba bảng cố định đưa vào `lib/translate/data/` |
 | 28/12/2026 | Chữ xếp dọc được đổi số dòng, tách theo cụm ký tự; Ả Rập và Ba Tư viết ngang |
 | 28/12/2026 | `AM`, `PM` đứng riêng layer thì dịch thành buổi, trừ Amharic và Swahili |
+| 28/12/2026 | AI đọc hiểu poster trước, dịch và kiểm tra theo cả cụm khi một câu bị tách nhiều layer |
 | 28/12/2026 | AI tự xác định chữ trang trí để không dịch, áp dụng cho mọi chữ của mọi template |
 | 28/12/2026 | Báo cáo phải hiện mọi layer bị đổi font để người soát xem |
 

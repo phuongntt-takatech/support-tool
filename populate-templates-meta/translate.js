@@ -18,7 +18,7 @@ import { loadFontSupport } from './lib/translate/fonts.js'
 import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
-import { decorRequest, translateRequest } from './lib/translate/prompt.js'
+import { readRequest, translateRequest } from './lib/translate/prompt.js'
 import { planJobs, runPlans, summarize } from './lib/translate/run.js'
 import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
@@ -59,7 +59,7 @@ Options:
   --retry-failed       try again what failed or was blocked last time (run)
   --redo               translate again from the start, replacing the draft (run)
   --discard-edits      with --redo: also replace text corrected by a person (run)
-  --decor-only         only decide which text is decoration, without translating (run)
+  --decor-only         only let AI read the posters (phrases, meaning, decoration), without translating (run)
   --trial <name>       keep everything in output/translate/trial/<name> (run, report, import)
   --sample <part>      compare (first 5), image (first 2), rest (the other 15) or all (run, with --trial)
   --model <name>       translation model of this trial (run, with --trial)
@@ -167,7 +167,7 @@ async function runTranslate(options) {
   if (decorOnly) for (const plan of plans) Object.assign(plan, { targets: {}, review: 0 })
   const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review || plan.decor).slice(0, max)
   const requests = work.reduce((sum, plan) => sum + groupTargets(plan.targets).length, 0)
-  console.log(`Lần này: ${work.length} template, ${work.filter(plan => plan.asksAI).length} yêu cầu xét chữ trang trí, ${requests} yêu cầu dịch, chưa tính gửi lại và kiểm tra chéo.`)
+  console.log(`Lần này: ${work.length} template, ${work.filter(plan => plan.asksAI).length} yêu cầu đọc hiểu poster, ${requests} yêu cầu dịch, chưa tính gửi lại và kiểm tra chéo.`)
   if (!work.length) return
 
   if (dryRun) {
@@ -175,8 +175,8 @@ async function runTranslate(options) {
     await mkdir(folder, { recursive: true })
     for (const plan of work) {
       if (plan.asksAI) {
-        const request = decorRequest({ context: plan.context, poster: null, ids: undecided(plan.context, plan.draft).filter(id => !surelyContent(plan.context).has(id)) })
-        await writeFile(join(folder, `${plan.draft.zipKey}.trang-tri.txt`), `${request.systemInstruction}\n\n${JSON.stringify(JSON.parse(request.parts[0].text), null, 2)}\n`)
+        const request = readRequest({ context: plan.context, poster: null, judge: undecided(plan.context, plan.draft).filter(id => !surelyContent(plan.context).has(id)) })
+        await writeFile(join(folder, `${plan.draft.zipKey}.doc-hieu.txt`), `${request.systemInstruction}\n\n${JSON.stringify(JSON.parse(request.parts[0].text), null, 2)}\n`)
       }
       for (const [index, group] of groupTargets(plan.targets).entries()) {
         const request = translateRequest({ context: plan.context, preview: null, targets: group })
@@ -197,6 +197,7 @@ async function runTranslate(options) {
   })
   const total = summarize(drafts)
   console.log(`\nĐã dịch ${total.layers} chữ. Bị chặn: ${total.blocked}. Cảnh báo: ${total.warnings}. AI nghi có lỗi: ${total.suspicious}. Chưa kiểm tra chéo: ${total.unreviewed}. Đổi font: ${total.fonts}. Chữ trang trí giữ nguyên: ${total.decor}.`)
+  if (total.phrases) console.log(`${total.phrases} cụm từ đọc liền bị AI nghi sai. Xem trong báo cáo, hoặc chạy lại lệnh này với --retry-failed để dịch lại các cụm đó.`)
   for (const [model, usage] of Object.entries(stats)) console.log(`${model}: ${usage.requests} yêu cầu, ${usage.promptTokens} token vào, ${usage.outputTokens + usage.thoughtsTokens} token ra`)
   for (const draft of drafts) {
     for (const [language, message] of Object.entries(draft.failures)) console.error(`LỖI ${draft.category}/${draft.zip} ${language}: ${message}`)

@@ -1,4 +1,5 @@
 import { QuotaExhaustedError } from '../gemini.js'
+import { phraseDoubt, readPhrases } from './brief.js'
 import { layersFor } from './context.js'
 import { assignFonts } from './fonts.js'
 import { LANGUAGE_GROUPS } from './languages.js'
@@ -63,6 +64,14 @@ function findProblems(draft, targets) {
       const note = (corrections[language] ??= {})[issue.layer] ??= { previous: entry.layers[issue.layer]?.text ?? null, problems: [] }
       note.problems.push([HINTS[issue.code], issue.detail].filter(Boolean).join(': '))
     }
+    for (const id of entry ? ids : []) {
+      const doubt = phraseDoubt(draft, language, id)
+      if (!doubt) continue
+      const list = retry[language] ??= []
+      if (!list.includes(id)) list.push(id)
+      const note = (corrections[language] ??= {})[id] ??= { previous: entry.layers[id].text, problems: [] }
+      note.problems.push(`The whole phrase reads "${doubt.text}": ${doubt.review.issue}`)
+    }
   }
   return { retry, corrections }
 }
@@ -81,10 +90,15 @@ export function updateFonts({ context, draft, fonts }) {
   }
 }
 
+const savedText = draft => (language, id) => {
+  const text = draft.languages[language]?.layers[id]?.text
+  return text && draft.source[id]?.stacked ? unstack(text) : text
+}
+
 export async function translateTemplate({ context, preview, targets, draft, gemini, fonts, save, now = () => new Date().toISOString() }) {
   const answered = {}
   const ask = async (group, corrections) => {
-    const { json, model } = await gemini.generateJson(translateRequest({ context, preview, targets: group, corrections }))
+    const { json, model } = await gemini.generateJson(translateRequest({ context, preview, targets: group, corrections, textOf: savedText(draft) }))
     applyAnswer({
       context, draft, targets: group, answer: json, onlyIfBetter: Boolean(corrections), info: { model, prompt: PROMPT_VERSION, at: now() },
     })
@@ -126,6 +140,9 @@ export function pendingReview(draft) {
   const pending = {}
   for (const [language, entry] of Object.entries(draft.languages)) {
     const ids = Object.keys(entry.layers).filter(id => !entry.layers[id].review && !entry.layers[id].edited)
+    for (const phrase of readPhrases(draft, language)) {
+      if (!phrase.review && !phrase.edited) ids.push(...phrase.layers.filter(id => !ids.includes(id)))
+    }
     if (ids.length) pending[language] = ids
   }
   return pending
@@ -140,15 +157,21 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
         return [id, stacked ? unstack(text) : text]
       })),
     ]))
-    const { json, model } = await gemini.generateJson(reviewRequest({ context, translations }))
+    const phrases = Object.fromEntries(Object.entries(group).map(([language, ids]) => [
+      language, readPhrases(draft, language).filter(phrase => !phrase.edited && phrase.layers.some(id => ids.includes(id))),
+    ]))
+    const { json, model } = await gemini.generateJson(reviewRequest({
+      context, translations, phrases: Object.fromEntries(Object.entries(phrases).map(([language, list]) => [language, Object.fromEntries(list.map(({ id, text }) => [id, text]))])),
+    }))
+    const readAnswer = review => (review && typeof review.back === 'string'
+      ? { back: review.back, ok: review.ok !== false, issue: review.ok === false ? String(review.issue ?? '') : '', model }
+      : { back: '', ok: null, issue: 'AI kiểm tra không trả lời', model })
     for (const [language, ids] of Object.entries(group)) {
       for (const id of ids) {
         const layer = draft.languages[language].layers[id]
-        const review = json?.[language]?.[id]
-        layer.review = review && typeof review.back === 'string'
-          ? { back: review.back, ok: review.ok !== false, issue: review.ok === false ? String(review.issue ?? '') : '', model }
-          : { back: '', ok: null, issue: 'AI kiểm tra không trả lời', model }
+        layer.review = readAnswer(json?.[language]?.[id])
       }
+      for (const { id, text } of phrases[language]) (draft.languages[language].phrases ??= {})[id] = { text, ...readAnswer(json?.[language]?.[id]) }
     }
     await save(draft)
   }))

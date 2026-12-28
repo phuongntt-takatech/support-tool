@@ -91,7 +91,7 @@ const SAMPLE = { Latin: 'abc', Cyrillic: 'где', Greek: 'αβγ', Georgian: '�
 const { LANGUAGES } = await import('../lib/translate/languages.js')
 const word = language => SAMPLE[LANGUAGES[language][1]]
 
-function fakeGemini({ fail = () => null, bad = () => false, decor = {} } = {}) {
+function fakeGemini({ fail = () => null, bad = () => false, decor = {}, phrases = [], doubt = () => false } = {}) {
   const calls = []
   const factory = ({ models }) => ({
     stats: () => ({ requests: 0, promptTokens: 0, outputTokens: 0, thoughtsTokens: 0 }),
@@ -101,14 +101,14 @@ function fakeGemini({ fail = () => null, bad = () => false, decor = {} } = {}) {
         calls.push({ model: models[0], judge: request.judge, languages: [] })
         const error = fail(calls.at(-1), calls)
         if (error) throw error
-        return { json: decor, model: models[0] }
+        return { json: { decor, phrases }, model: models[0] }
       }
-      const call = { model: models[0], languages: Object.keys(request.languages), correction: parts.at(-1).text.startsWith('Your previous') }
+      const call = { request, corrections: parts.at(-1).text, model: models[0], languages: Object.keys(request.languages), correction: parts.at(-1).text.startsWith('Your previous') }
       calls.push(call)
       const error = fail(call, calls)
       if (error) throw error
       const json = Object.fromEntries(Object.entries(request.languages).map(([language, rules]) => [language, rules.translations
-        ? Object.fromEntries(Object.keys(rules.translations).map(id => [id, { back: 'x', ok: true, issue: '' }]))
+        ? Object.fromEntries([...Object.keys(rules.translations), ...Object.keys(rules.phrases ?? {})].map(id => [id, doubt(language, id) ? { back: 'y', ok: false, issue: 'Thừa ý' } : { back: 'x', ok: true, issue: '' }]))
         : Object.fromEntries(rules.layers.map(id => [id, bad(language, id, call) ? '' : word(language)]))]))
       return { json, model: models[0] }
     },
@@ -242,6 +242,38 @@ test('decoration can be decided without translating', () => withStore(async stor
   assert.equal(gemini.calls.length, 1)
   const [plan] = await plansFor(store, ['Happy New Year', 'Party'])
   assert.deepEqual([plan.decor, plan.targets.vi], [false, ['Text_0']])
+}))
+
+const WEDDING = ['The', 'WEDDING', 'Celebration', 'Free entry']
+const PHRASE = [{ layers: ['Text_0', 'Text_1', 'Text_2'], meaning: 'the party for this wedding' }]
+
+test('a phrase over several layers is translated, reviewed and sent back as a whole', () => withStore(async store => {
+  const first = fakeGemini({ phrases: PHRASE, doubt: (language, id) => language === 'vi' && id.startsWith('phrase:') })
+  const { drafts } = await run(store, await plansFor(store, WEDDING), first)
+  const sent = first.calls.find(call => call.model === 'T').request
+  assert.deepEqual([sent.phrases[0].text, sent.phrases[0].meaning], ['The WEDDING Celebration', 'the party for this wedding'])
+  const reviewed = first.calls.find(call => call.model === 'R' && call.languages.includes('vi')).request
+  assert.deepEqual(reviewed.languages.vi.phrases, { 'phrase:Text_0+Text_1+Text_2': 'abc abc abc' })
+  assert.equal(summarize(drafts).phrases, 1)
+
+  assert.equal((await plansFor(store, WEDDING))[0].review, 0)
+  const [plan] = await plansFor(store, WEDDING, { retryFailed: true })
+  assert.deepEqual(plan.targets, { vi: ['Text_0', 'Text_1', 'Text_2'] })
+  const second = fakeGemini({ phrases: PHRASE })
+  const result = await run(store, [plan], second)
+  assert.match(second.calls.find(call => call.model === 'T').corrections, /whole phrase reads.*abc abc abc.*Thừa ý/)
+  assert.equal(summarize(result.drafts).phrases, 0)
+}))
+
+test('a draft made before posters were read gets its phrases reviewed without translating again', () => withStore(async store => {
+  await run(store, await plansFor(store, WEDDING), fakeGemini())
+  const draft = await store.load('Party', 'a_zip')
+  delete draft.brief
+  await store.save(draft)
+  const gemini = fakeGemini({ phrases: PHRASE })
+  const { drafts } = await run(store, await plansFor(store, WEDDING), gemini)
+  assert.equal(gemini.calls.some(call => call.model === 'T'), false)
+  assert.ok(drafts[0].languages.vi.phrases['phrase:Text_0+Text_1+Text_2'].ok)
 }))
 
 test('layers already on Firebase are not translated again', () => withStore(async store => {

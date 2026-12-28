@@ -4,7 +4,8 @@ import { encodeKey } from '../keys.js'
 import { createProgress } from '../progress.js'
 import { classifyLayers } from './classify.js'
 import { buildContext } from './context.js'
-import { applyDecor, decideDecor, needsAI, undecided } from './decor.js'
+import { doubtedPhrases } from './brief.js'
+import { applyDecor, needsReading, readPoster, undecided } from './decor.js'
 import { loadFontSupport } from './fonts.js'
 import { addLayout, newDraft, planTemplate, recheck } from './store.js'
 import { pendingReview, reviewTemplate, translateTemplate } from './translate.js'
@@ -33,9 +34,9 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
         draft.decor = chosen
       }
       const open = !['changed', 'edited', 'no-text'].includes(plan.status)
-      const decor = open && undecided(context, draft).length > 0
+      const decor = open && (undecided(context, draft).length > 0 || needsReading(context, draft))
       const review = ['changed', 'edited'].includes(plan.status) ? 0 : Object.keys(pendingReview(draft)).length
-      return { ...job, ...plan, context, preview, poster, draft, review, decor, asksAI: decor && needsAI(context, draft) }
+      return { ...job, ...plan, context, preview, poster, draft, review, decor, asksAI: decor && needsReading(context, draft) }
     } catch (error) {
       return { ...job, status: 'error', error: error.message.split('\n')[0], targets: {}, changed: [], failed: [], review: 0 }
     }
@@ -70,11 +71,11 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
       if (plan.decor) {
         try {
           if (plan.asksAI && stopped.has(config.reviewModel)) outcome = 'skipped'
-          else await decideDecor({ context, draft, poster, gemini: reviewer, fonts, save: store.save })
+          else await readPoster({ context, draft, poster, gemini: reviewer, fonts, save: store.save })
         } catch (error) {
           outcome = 'failed'
           if (error instanceof QuotaExhaustedError) { stopped.add(config.reviewModel); outcome = 'skipped' }
-          else log(`  Chưa xét được chữ trang trí, lần sau chạy lại: ${plan.category}/${plan.zip}: ${error.message.split('\n')[0]}`)
+          else log(`  Chưa đọc hiểu được poster, lần sau chạy lại: ${plan.category}/${plan.zip}: ${error.message.split('\n')[0]}`)
         }
       }
       if (outcome !== 'done' || decorOnly) {
@@ -114,11 +115,12 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
 }
 
 export function summarize(drafts) {
-  const total = { layers: 0, blocked: 0, warnings: 0, suspicious: 0, unreviewed: 0, fonts: 0, decor: 0, failedLanguages: 0 }
+  const total = { layers: 0, blocked: 0, warnings: 0, suspicious: 0, unreviewed: 0, fonts: 0, decor: 0, phrases: 0, failedLanguages: 0 }
   for (const draft of drafts) {
     total.decor += Object.values(draft.source).filter(source => source.reason === 'decoration').length
     total.failedLanguages += Object.keys(draft.failures).length
-    for (const entry of Object.values(draft.languages)) {
+    for (const [language, entry] of Object.entries(draft.languages)) {
+      total.phrases += doubtedPhrases(draft, language).length
       const layers = Object.values(entry.layers)
       const distinct = level => new Set(entry.issues.filter(issue => issue.level === level).map(issue => issue.layer)).size
       total.layers += layers.length

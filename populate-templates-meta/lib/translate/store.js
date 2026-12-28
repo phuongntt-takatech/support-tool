@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { hashText, layersFor } from './context.js'
 import { LANGUAGE_CODES } from './languages.js'
+import { doubtedPhrases } from './brief.js'
 import { needsRetry, unstack, verifyLayer } from './verify.js'
 
 export const DRAFT_VERSION = 1
@@ -119,6 +120,7 @@ export function planTemplate({ context, draft, published = {}, redo = false, ret
     const saved = draft?.languages[language]
     const broken = new Set((saved?.issues ?? []).filter(needsRetry).map(issue => issue.layer)
       .filter(id => !saved.layers[id]?.edited))
+    if (saved && retryFailed) for (const { layers, edited } of doubtedPhrases(draft, language)) if (!edited) layers.forEach(id => broken.add(id))
     const missing = layersFor(context, language).map(layer => layer.id).filter(id => {
       if (redo) return true
       if (broken.has(id)) return retryFailed

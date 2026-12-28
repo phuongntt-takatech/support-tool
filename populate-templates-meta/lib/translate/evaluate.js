@@ -1,4 +1,5 @@
 import prices from './data/prices.json' with { type: 'json' }
+import { doubtedPhrases } from './brief.js'
 import { LANGUAGE_CODES } from './languages.js'
 
 export const LIMITS = { blocked: 0.01, edited: 0.05, caught: 0.5 }
@@ -22,6 +23,7 @@ export function measureQuality(drafts, pairs) {
       if (!pairs.has(`${draftId(draft)}|${language}`)) continue
       const layersWith = level => new Set(entry.issues.filter(issue => issue.level === level).map(issue => issue.layer))
       const errors = layersWith('error')
+      const inDoubt = new Set(doubtedPhrases(draft, language).flatMap(phrase => phrase.layers.map(id => entry.layers[id])))
       const layers = Object.values(entry.layers)
       total.templates.add(draftId(draft))
       total.pairs++
@@ -30,7 +32,7 @@ export function measureQuality(drafts, pairs) {
       total.warnings += layersWith('warning').size
       total.edited += layers.filter(layer => layer.edited).length
       total.unreviewed += layers.filter(layer => !layer.review && !layer.edited).length
-      const reviewOf = layer => (layer.edited ? layer.was?.review : layer.review)
+      const reviewOf = layer => (layer.edited ? layer.was?.review : inDoubt.has(layer) ? { ok: false } : layer.review)
       total.doubted += layers.filter(layer => reviewOf(layer)?.ok === false).length
 
       if (!entry.checked) continue

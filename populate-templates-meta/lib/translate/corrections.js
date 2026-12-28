@@ -1,3 +1,4 @@
+import { phraseDoubt } from './brief.js'
 import { hashText, layersFor } from './context.js'
 import { applyDecor, chooseDecor } from './decor.js'
 import { LANGUAGES } from './languages.js'
@@ -64,8 +65,9 @@ export function applyCorrections({ draft, context, edits, checked = {}, decor = 
         reject(errors.map(describeIssue).join('; '))
         continue
       }
+      const doubt = saved && phraseDoubt(draft, language, id)
       const was = saved?.edited ? saved.was : {
-        review: saved?.review ?? null,
+        review: doubt ? { ...saved.review, ok: false, issue: doubt.review.issue } : saved?.review ?? null,
         codes: [...new Set(entry.issues.filter(issue => issue.layer === id).map(issue => issue.code))],
       }
       entry.layers[id] = { text, edited: true, at: now(), before: saved?.edited ? saved.before : saved?.text ?? null, was }

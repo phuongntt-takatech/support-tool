@@ -6,7 +6,7 @@ import { dateRules, findMonths, findTimes, findWeekdays, formatTime, partOfDay }
 
 export const GLOSSARY = [
   ...glossary.keepTerms.map(({ term, translations }) => ({ en: term, translations })),
-  ...glossary.terms.map(({ en, meaning, translations }) => ({ en, meaning, translations })),
+  ...glossary.terms.map(({ en, meaning, translations, senses }) => ({ en, meaning, translations, ...(senses ? { senses } : {}) })),
 ]
 
 const SENSITIVE = /(?<!\p{L})(president\p{L}*|election|vote|church|mosque|temple|jesus|christ|god|pray(?:er|ers)?|ramadan|eid|easter|diwali|pongal|funeral|memorial|in loving memory|rest in peace|condolences?|obituary)(?!\p{L})/giu
@@ -85,6 +85,13 @@ function meridiemWord(meridiem, rules) {
   return template ? template.replace('{t}', '').trim() : `part of the day for ${meridiem.hour % 12 || 12} ${meridiem.half}, as one or two words, no digits`
 }
 
+/** A word with several senses has an approved translation only when the sense on this poster is known. */
+function approvedTerm(term, senses, language) {
+  if (!term.senses) return term.translations[language]
+  const sense = term.senses[senses?.[term.en]]
+  return sense ? (sense.translations ?? term.translations)[language] : null
+}
+
 export function languageRules(context, language, ids) {
   const rules = datetime.languages[language]
   const table = names.languages[language]
@@ -96,7 +103,7 @@ export function languageRules(context, language, ids) {
   }
   return {
     layers: ids,
-    terms: Object.fromEntries(context.glossary.map(term => [term.en, term.translations[language]])),
+    terms: Object.fromEntries(context.glossary.map(term => [term.en, approvedTerm(term, context.brief?.senses, language)]).filter(([, text]) => text)),
     names: {
       order: table.order,
       male: rotate(table.male, context.nameOffset),

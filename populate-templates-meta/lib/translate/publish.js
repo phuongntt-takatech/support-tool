@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { encodeKey } from '../keys.js'
 import { chunkUpdates } from '../publish.js'
+import { doubtedPhrases } from './brief.js'
 import { layersFor } from './context.js'
 import { applyDecor, needsAI } from './decor.js'
 import { TRANSLATIONS_PATH } from './firebase.js'
@@ -93,7 +94,7 @@ export function planPublish({ draft, context, published, fonts, replace = false 
 
     const layers = required.map(({ id }) => entry.layers[id]).filter(Boolean)
     plan.warnings += new Set(entry.issues.filter(issue => issue.level === 'warning').map(issue => issue.layer)).size
-    plan.suspicious += layers.filter(layer => layer.review && !layer.review.ok).length
+    plan.suspicious += layers.filter(layer => layer.review && !layer.review.ok).length + doubtedPhrases(draft, language).length
     plan.unreviewed += layers.filter(layer => !layer.review && !layer.edited).length
   }
   return plan

@@ -1,4 +1,5 @@
 import AdmZip from 'adm-zip'
+import { phraseDoubt } from './brief.js'
 import { languageName } from './languages.js'
 import { describeIssue, ISSUES } from './verify.js'
 
@@ -12,13 +13,14 @@ export function exportRows(drafts) {
       const ids = Object.keys(draft.source).filter(id => entry.layers[id] || entry.issues.some(issue => issue.layer === id))
       for (const id of ids) {
         const layer = entry.layers[id]
+        const doubt = phraseDoubt(draft, language, id)
         const issues = entry.issues.filter(issue => issue.layer === id)
         const pick = level => issues.filter(issue => issue.level === level).map(describeIssue)
         const warnings = [...pick('warning'), ...(draft.sensitive.length ? [`${ISSUES.sensitive} (${draft.sensitive.join(', ')})`] : [])]
         rows.push([
           draft.category, draft.zip, language, languageName(language), id, draft.source[id].text, layer?.text ?? '',
           layer?.review?.back ?? '', pick('error').join('; '), warnings.join('; '),
-          layer?.edited ? 'Người sửa' : layer?.review ? (layer.review.ok ? 'Đạt' : layer.review.issue || 'Nghi có lỗi') : 'Chưa kiểm tra',
+          doubt ? `Đọc liền "${doubt.text}": ${doubt.review.issue}` : layer?.edited ? 'Người sửa' : layer?.review ? (layer.review.ok ? 'Đạt' : layer.review.issue || 'Nghi có lỗi') : 'Chưa kiểm tra',
           draft.source[id].fontName, layer?.font ?? '', layer?.model ?? '',
         ])
       }

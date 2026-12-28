@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { classifyLayers } from '../lib/translate/classify.js'
 import { buildContext, layersFor } from '../lib/translate/context.js'
 import { applyCorrections } from '../lib/translate/corrections.js'
-import { chooseDecor, decideDecor, needsAI, surelyContent, undecided } from '../lib/translate/decor.js'
+import { chooseDecor, readPoster, needsAI, surelyContent, undecided } from '../lib/translate/decor.js'
 import { loadFontSupport } from '../lib/translate/fonts.js'
-import { decorRequest } from '../lib/translate/prompt.js'
+import { readRequest } from '../lib/translate/prompt.js'
 import { templateData } from '../lib/translate/report/build.js'
 import { newDraft } from '../lib/translate/store.js'
 import { textLayers } from '../lib/translate/template.js'
@@ -16,7 +16,7 @@ const contextOf = (texts, looks = []) => buildContext({
 })
 const start = (...args) => { const context = contextOf(...args); return { context, draft: newDraft({ categoryKey: 'Party', zipKey: 'a_zip', context }) } }
 const decoration = (...ids) => Object.fromEntries(ids.map(id => [id, { role: 'decoration', reason: 'Hoạ tiết' }]))
-const decide = (item, json) => decideDecor({ ...item, poster: null, fonts, save: async () => {}, gemini: { generateJson: async () => ({ json, model: 'R' }) } })
+const decide = (item, json) => readPoster({ ...item, poster: null, fonts, save: async () => {}, gemini: { generateJson: async () => ({ json: json && { decor: json }, model: 'R' }) } })
 const translated = item => layersFor(item.context, 'vi').map(layer => layer.id)
 
 test('size, position, angle and opacity are read from the template', () => {
@@ -34,7 +34,7 @@ test('text that always informs is never offered as decoration', () => {
 
 test('AI sees every layer and judges only the open ones', async () => {
   const item = start(['Happy New Year', 'P\na\nr\nt\ny', '7 PM'], [{ size: 200, left: 0.2, top: 0.2, angle: 0, opacity: 1 }, { size: 50, left: 0, top: 0.1, angle: 0, opacity: 0.5 }])
-  const body = JSON.parse(decorRequest({ context: item.context, poster: null, ids: ['Text_1'] }).parts[0].text)
+  const body = JSON.parse(readRequest({ context: item.context, poster: null, judge: ["Text_1"] }).parts[0].text)
   assert.deepEqual(body.judge, ['Text_1'])
   assert.deepEqual(body.layers[1], { id: 'Text_1', text: 'Party', size: 25, left: 0, top: 10, opacity: 50 })
   assert.equal(body.layers.length, 3)
@@ -47,7 +47,7 @@ test('unclear answers count as content, a broken answer is an error', async () =
   const item = start(['Happy', 'Party', 'Club'])
   await decide(item, { Text_1: { role: 'maybe' } })
   assert.equal(translated(item).length, 3)
-  await assert.rejects(decide(start(['Happy', 'Party']), null), /decoration/)
+  await assert.rejects(decide(start(['Happy', 'Party']), null), /describe the poster/)
 })
 
 test('copies of a translated text are translated too', async () => {

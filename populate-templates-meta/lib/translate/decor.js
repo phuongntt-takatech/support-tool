@@ -1,5 +1,6 @@
+import { applyBrief, needsBrief, readBrief } from './brief.js'
 import { hashText } from './context.js'
-import { decorRequest } from './prompt.js'
+import { readRequest } from './prompt.js'
 import { recheck } from './store.js'
 import { updateFonts } from './translate.js'
 
@@ -20,6 +21,7 @@ export function applyDecor(context, draft) {
     const keep = Boolean(decisionFor(layer, draft)?.keep)
     Object.assign(layer, { translate: !keep, decorated: keep, action: keep ? 'keep' : 'translate', reason: keep ? 'decoration' : '' })
   }
+  applyBrief(context, draft)
   return context
 }
 
@@ -44,6 +46,8 @@ export function needsAI(context, draft) {
   return undecided(context, draft).some(id => !content.has(id))
 }
 
+export const needsReading = (context, draft) => needsAI(context, draft) || needsBrief(context, draft)
+
 /** Moves translations of decoration aside, and brings them back when the decision is changed. */
 export function syncDecor({ context, draft, fonts }) {
   applyDecor(context, draft)
@@ -65,19 +69,21 @@ export function syncDecor({ context, draft, fonts }) {
   updateFonts({ context, draft, fonts })
 }
 
-/** One decision for the whole template, so all languages keep the same layers. */
-export async function decideDecor({ context, draft, poster, gemini, fonts, save, now = () => new Date().toISOString() }) {
+/** AI reads the poster once for all languages: what it is about, which layers belong together, what is decoration. */
+export async function readPoster({ context, draft, poster, gemini, fonts, save, now = () => new Date().toISOString() }) {
   const ids = undecided(context, draft)
-  if (!ids.length) return
+  const brief = needsBrief(context, draft)
+  if (!ids.length && !brief) return
   const content = surelyContent(context)
   const asked = ids.filter(id => !content.has(id))
   let answer = {}
   let model = null
-  if (asked.length) {
-    const result = await gemini.generateJson(decorRequest({ context, poster, ids: asked }))
-    if (!result.json || typeof result.json !== 'object' || Array.isArray(result.json)) throw new Error('AI did not say which text is decoration')
-    answer = result.json
+  if (asked.length || brief) {
+    const result = await gemini.generateJson(readRequest({ context, poster, judge: asked }))
+    if (!result.json || typeof result.json !== 'object' || Array.isArray(result.json)) throw new Error('AI did not describe the poster')
+    answer = result.json.decor ?? {}
     model = result.model
+    if (brief) draft.brief = readBrief({ context, answer: result.json, model, at: now() })
   }
   const layers = new Map(context.layers.map(layer => [layer.id, layer]))
   const wants = id => asked.includes(id) && answer[id]?.role === 'decoration'

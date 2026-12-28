@@ -48,7 +48,7 @@ let language = codes.includes(location.hash.slice(1)) ? location.hash.slice(1) :
 const problems = row => row.errors.length + row.warnings.length + (row.doubt ? 1 : 0)
 const picker = el('select', { onchange: () => choose(picker.value) }, codes.map(code => {
   const item = DATA.languages[code]
-  const count = item.rows.filter(problems).length
+  const count = item.rows.filter(problems).length + item.phrases.filter(phrase => phrase.doubt).length
   return el('option', { value: code }, `${item.name} (${code})${count ? ` · ${count} cần xem` : ''}`)
 }))
 const onlyProblems = el('input', { type: 'checkbox', onchange: () => draw() })
@@ -58,6 +58,7 @@ const checked = el('input', { type: 'checkbox', onchange: () => {
   persist()
 } })
 const table = el('div', { class: 'rows' })
+const phraseView = el('div', {})
 
 function choose(code) {
   language = code
@@ -87,7 +88,7 @@ function rowView(row) {
   const input = el('textarea', {
     value: edit?.text ?? row.text, dir: item.rtl ? 'rtl' : 'ltr', spellcheck: false, rows: Math.max(source.stacked ? 1 : source.lines ?? 1, 1),
     style: { fontFamily: familyOf(row.font) }, 'aria-label': `Bản dịch ${row.id}`,
-    oninput: () => { setEdit(language, row, input.value); mark() },
+    oninput: () => { setEdit(language, row, input.value); mark(); drawPhrases() },
   })
   const view = el('section', { class: 'row' },
     el('div', { class: 'cell' }, el('h3', {}, 'Chữ gốc ', el('span', { class: 'muted' }, row.id)),
@@ -113,7 +114,21 @@ function rowView(row) {
   return view
 }
 
+const flat = text => text.replace(/\s+/g, ' ').trim()
+function drawPhrases() {
+  const item = DATA.languages[language]
+  const textOf = id => saved.edits[language]?.[id]?.text ?? item.rows.find(row => row.id === id)?.text ?? ''
+  const changed = phrase => phrase.layers.some(id => saved.edits[language]?.[id])
+  phraseView.replaceChildren(...item.phrases.filter(phrase => !onlyProblems.checked || phrase.doubt).map(phrase => el('div', { class: `phrase${phrase.doubt && !changed(phrase) ? ' doubt' : ''}` },
+    el('div', { class: 'muted small' }, `Đọc liền: ${phrase.layers.map(id => flat(DATA.source[id].text)).join(' ')}`),
+    el('div', { class: 'draw', dir: item.rtl ? 'rtl' : 'ltr' }, phrase.layers.map(id => flat(textOf(id))).join(item.joint)),
+    changed(phrase) ? el('div', { class: 'small muted' }, 'Bạn đang sửa, AI chưa kiểm tra câu này') : [
+      phrase.back && el('div', { class: 'small muted' }, `Dịch ngược: ${phrase.back}`),
+      phrase.doubt && el('div', { class: 'small warn-text' }, `AI kiểm tra: ${phrase.doubt}`)])))
+}
+
 function draw() {
+  drawPhrases()
   const item = DATA.languages[language]
   picker.value = language
   checked.checked = saved.checked[language] ?? item.checked
@@ -147,6 +162,7 @@ document.body.append(
   el('main', { class: 'split' },
     el('aside', {},
       DATA.image ? el('img', { src: `../${DATA.image}`, alt: 'Poster gốc' }) : el('div', { class: 'no-image' }, 'Không có ảnh'),
+      DATA.summary && el('p', { class: 'note' }, el('b', {}, 'AI hiểu poster: '), DATA.summary),
       DATA.sensitive.length > 0 && el('p', { class: 'note warn-text' }, `Chủ đề nhạy cảm (${DATA.sensitive.join(', ')}), hãy đọc hết các ngôn ngữ.`),
       DATA.notTranslated.length > 0 && el('p', { class: 'note warn-text' }, `Chưa dịch đủ: ${DATA.notTranslated.join(', ')}`),
       Object.entries(DATA.failures).map(([code, text]) => el('p', { class: 'note error-text' }, `${code}: ${text}`)),
@@ -156,5 +172,6 @@ document.body.append(
     el('div', {}, decorView,
       el('div', { class: 'toolbar' }, el('button', { onclick: () => step(-1), 'aria-label': 'Ngôn ngữ trước' }, '‹'), picker, el('button', { onclick: () => step(1), 'aria-label': 'Ngôn ngữ sau' }, '›'),
         el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem'), el('label', {}, checked, ' Đã soát xong ngôn ngữ này')),
+      phraseView,
       table)))
 if (language) draw()
