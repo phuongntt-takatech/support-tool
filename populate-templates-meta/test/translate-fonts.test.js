@@ -22,7 +22,7 @@ test('parseFontSupport rejects another format', () => {
 })
 
 test('the original font is kept, and not written, when it draws the translation', () => {
-  assert.deepEqual(assign('id', layer('Text_1', 'BEBAS.ttf', 'DISKON 50%')), { fonts: {}, unknownFonts: [] })
+  assert.deepEqual(assign('id', layer('Text_1', 'BEBAS.ttf', 'DISKON 50%')), { fonts: {}, changes: [] })
   assert.deepEqual(assign('es', layer('Text_1', 'Bebas Neue.otf', 'FELIZ CUMPLEAÑOS')).fonts, {})
 })
 
@@ -47,12 +47,25 @@ test('layers sharing an original font share the replacement', () => {
   assert.equal(result.fonts.Text_3, undefined)
 })
 
+test('every font change is reported once per original font, with the letters that caused it', () => {
+  const { changes } = assign('vi',
+    layer('Text_1', 'Bebas Neue.otf', 'TIỆC'),
+    layer('Text_2', 'Bebas Neue.otf', 'LAN'))
+  assert.deepEqual(changes, [
+    { from: 'Bebas Neue.otf', to: 'Oswald-Bold.ttf', reason: 'missing-chars', missing: ['Ệ'], pack: 'common', layers: ['Text_1', 'Text_2'] },
+  ])
+  assert.equal(assign('am', layer('Text_1', 'BEBAS.ttf', 'ልደት')).changes[0].to, DEFAULT_FONT)
+})
+
 test('a layer without a font name is left alone', () => {
-  assert.deepEqual(assign('vi', layer('Text_1', undefined, 'Tiệc')), { fonts: {}, unknownFonts: [] })
+  assert.deepEqual(assign('vi', layer('Text_1', undefined, 'Tiệc')), { fonts: {}, changes: [] })
 })
 
 test('an unknown font falls back to default and is reported', () => {
-  assert.deepEqual(assign('es', layer('Text_1', 'New.ttf', 'Hola')), { fonts: { Text_1: DEFAULT_FONT }, unknownFonts: ['New.ttf'] })
+  assert.deepEqual(assign('es', layer('Text_1', 'New.ttf', 'Hola')), {
+    fonts: { Text_1: DEFAULT_FONT },
+    changes: [{ from: 'New.ttf', to: DEFAULT_FONT, reason: 'unknown-font', missing: [], pack: null, layers: ['Text_1'] }],
+  })
 })
 
 test('missingChars ignores spaces, emoji and symbols the source already had', () => {

@@ -78,16 +78,24 @@ export function assignFonts({ fonts, language, layers }) {
   }
 
   const assigned = {}
-  const unknownFonts = []
+  const changes = []
   for (const [fontName, group] of groups) {
     const original = fonts.get(fontName)
-    if (!original) unknownFonts.push(fontName)
     const usable = original && (!NEEDS_FULL_SUPPORT.has(language) || original.languages.has(language))
     if (usable && canDraw(original, group)) continue
 
     const replacement = original
       && findCandidates(fonts, original.style, language).find(font => canDraw(font, group))
-    for (const layer of group) assigned[layer.id] = replacement?.name ?? DEFAULT_FONT
+    const to = replacement?.name ?? DEFAULT_FONT
+    for (const layer of group) assigned[layer.id] = to
+    changes.push({
+      from: fontName,
+      to,
+      reason: original ? 'missing-chars' : 'unknown-font',
+      missing: original ? [...new Set(group.flatMap(layer => missingChars(original, layer.text, layer.source)))] : [],
+      pack: replacement?.pack ?? null,
+      layers: group.map(layer => layer.id),
+    })
   }
-  return { fonts: assigned, unknownFonts }
+  return { fonts: assigned, changes }
 }

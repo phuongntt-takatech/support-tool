@@ -187,6 +187,17 @@ Bảng: `lib/translate/data/font-support.json`. Code: `lib/translate/fonts.js`. 
 
 Lưu ý cho T4: không đổi chữ Georgian sang chữ hoa, vì máy sẽ tạo ra bộ chữ hoa riêng (Mtavruli) mà nhiều font không có.
 
+### Đổi font trong báo cáo (T5)
+
+Mọi layer bị đổi font phải hiện trong báo cáo để người soát xem:
+
+- Font gốc và font thay thế, kèm chữ vẽ thử bằng cả hai font đặt cạnh nhau.
+- Lý do: các chữ font gốc không vẽ được, hoặc font lạ không có trong bảng.
+- Phân biệt ba mức: font cùng kiểu, font nằm trong gói phải tải thêm, và font mặc định của Android (`default`, cần xem kỹ nhất).
+- Lọc được các template có đổi font; đầu báo cáo có số layer bị đổi theo từng ngôn ngữ.
+
+Dữ liệu lấy từ `changes` do `assignFonts` trả về, lưu trong bản nháp, không ghi lên Firebase.
+
 ## 6. Cấu trúc code
 
 | Phần | Cách làm |
@@ -242,6 +253,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Mỗi lần chạy chỉ dịch template hoặc phần còn thiếu trên debug; chữ gốc bị sửa thì báo, không tự dịch lại |
 | 28/12/2026 | Gửi ảnh preview kèm chữ để AI hiểu ngữ cảnh; khi dịch mẫu có thể so với cách không gửi ảnh |
 | 28/12/2026 | Làm T2 trước T1: tạo `font-support.json` và phần chọn font |
+| 28/12/2026 | Báo cáo phải hiện mọi layer bị đổi font để người soát xem |
 
 ## 9. Rủi ro
 
