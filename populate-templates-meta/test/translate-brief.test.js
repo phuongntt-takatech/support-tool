@@ -8,7 +8,7 @@ import { applyCorrections } from '../lib/translate/corrections.js'
 import { applyDecor } from '../lib/translate/decor.js'
 import { loadFontSupport } from '../lib/translate/fonts.js'
 import { LANGUAGE_CODES } from '../lib/translate/languages.js'
-import { readRequest, reviewRequest, translateRequest } from '../lib/translate/prompt.js'
+import { needsRewrite, readRequest, reviewRequest, translateRequest } from '../lib/translate/prompt.js'
 import { templateData } from '../lib/translate/report/build.js'
 import { newDraft } from '../lib/translate/store.js'
 import { reviewTemplate } from '../lib/translate/translate.js'
@@ -76,6 +76,14 @@ test('the requests carry the phrase, its meaning and the layers that stay', () =
   assert.deepEqual(sent.languages.vi.fixed, { Text_0: 'Tiệc', Text_1: 'MỪNG' })
   const review = payload(reviewRequest({ context, translations: { vi: { Text_2: 'x' } }, phrases: { vi: { 'phrase:1': 'x y' } } }))
   assert.deepEqual(review.languages.vi.phrases, { 'phrase:1': 'x y' })
+})
+
+test('only sentences are drafted first', () => {
+  const layers = contextOf([
+    'Celebrate the moments that\n shaped us and embrace brighter days ahead.', 'Come for the fun, stay for the memories!', 'The WEDDING', 'Grand Opening Sale',
+    'Date: March 25th, 2026\nTime: 6:00 PM\nLocation: 45 Sunset Street, Brooklyn, NY\nDress code : Casual & Cool',
+  ]).layers
+  assert.deepEqual(layers.map(needsRewrite), [true, true, false, false, false])
 })
 
 test('a street address stays as it is in every script', () => {

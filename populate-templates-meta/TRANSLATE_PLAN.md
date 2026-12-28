@@ -165,6 +165,9 @@ Trong một template, mỗi người dùng một tên khác nhau, và cùng mộ
 - Dịch cả cụm trước rồi mới chia vào các layer. Ghép lại phải đúng ngữ pháp, đủ ý, không thêm ý.
 - Không chèn danh từ mới như "ngày", "buổi lễ" và không tách một ý thành hai bằng chữ "và" để lấp chỗ. AI kiểm tra so từng ý với bản gốc.
 - Câu dài, lời chúc, khẩu hiệu: viết như người bản ngữ, không bám cấu trúc câu tiếng Anh.
+- Câu từ 7 từ trở lên: AI viết bản nháp đủ ý trước, rồi sửa lại cho tự nhiên và mới chia dòng. Chỉ lưu bản cuối.
+- Từ chính của cụm nên nằm ở layer to nhất nếu câu vẫn tự nhiên, ví dụ "Tiệc / CƯỚI / Chúng mình".
+- AI kiểm tra không báo lỗi khi dùng "của chúng tôi", "của họ" thay cho "The", hoặc khi chữ được chia khác giữa các layer.
 - Kiểm tra chéo ghép các layer lại và xét cả cụm. Cụm bị nghi sai được dịch lại khi chạy `--retry-failed`.
 - Từ nhiều nghĩa trong bảng thuật ngữ có nhiều cách dịch theo ngữ cảnh. Hiện có CELEBRATION: buổi lễ, tiệc mừng, lễ hội, ăn mừng thành tựu.
 - Báo cáo hiện dòng "Đọc liền" và cách AI hiểu poster.

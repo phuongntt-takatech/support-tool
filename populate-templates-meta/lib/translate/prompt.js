@@ -3,7 +3,7 @@ import { phrasesFor } from './brief.js'
 import { languageRules, layersFor, timesFor } from './context.js'
 import { graphemes, languageName } from './languages.js'
 
-export const PROMPT_VERSION = 4
+export const PROMPT_VERSION = 5
 
 const TRANSLATE_SYSTEM = `You localize the text of ready-made poster templates for a poster editing app. For each requested language, write what a native-speaking designer would put on this poster. Never translate word by word.
 
@@ -18,9 +18,10 @@ RULES
 1. Natural, short poster wording in the tone of the original (invitation, sale, wedding...). Try not to be much longer than the original.
 2. Keep wording, form of address and terminology consistent between the layers of one poster.
 2a. PHRASES: first translate the whole phrase as a native speaker would say it on this kind of poster, then divide that wording over its layers in reading order. Read one after the other, the layers must form that correct, natural phrase: agreement, articles, prepositions and word order must fit across the layers. Every idea of the original appears exactly once. Never add an idea that is not there (such as "happy", "romantic" or "special") to fill a layer, and never say the same idea twice.
-2b. Keep the main word of the phrase in the layer that has it in the original when the phrase stays natural, because that layer is the large one. If the language has no word for a small layer such as "The", "of" or "and", divide the phrase differently so that every layer holds a real part of it. Example "The" + "WEDDING" + "Celebration": French "La" + "FÊTE" + "de Mariage", Vietnamese "Tiệc" + "MỪNG" + "Lễ cưới". An article, or a possessive such as "our", is allowed; a new idea is not.
+2b. Keep the main word of the phrase in the layer that has it in the original when the phrase stays natural, because that layer is the large one that people read first. Try this before any other division. If the language has no word for a small layer such as "The", "of" or "and", divide the phrase differently so that every layer holds a real part of it. Example "The" + "WEDDING" + "Celebration": French "La" + "FÊTE" + "de Mariage", Vietnamese "Tiệc" + "CƯỚI" + "Chúng mình" ("our wedding party", with the wedding word in the large layer). An article, or a possessive such as "our", is allowed; a new idea is not.
 2d. When the language has no articles and a layer seems to be left over, use such a possessive or split the wording at another place. Never fill the layer with a noun like "day", "ceremony" or "event", and never cut one idea into two joined by "and". Example "The" + "BIRTHDAY" + "Celebration" in Polish: "Nasze" + "URODZINOWE" + "Przyjęcie" is right; "Dzień" + "URODZIN" + "i Przyjęcie" ("day of the birthday and reception") is wrong, because the original has neither "day" nor "and".
 2e. SENTENCES, wishes and slogans: take the message, put the English sentence aside, and write what a copywriter of that language would write for this occasion. Replace English figures of speech and verbs that sound translated by the usual expression, and read the result aloud: if it sounds like a translation, write it again. Example in Vietnamese: "Love is in the air" is "Tình yêu ngập tràn", not "Tình yêu ở trong không khí"; "Make memories that last a lifetime" is "Lưu giữ kỷ niệm trọn đời", not "Tạo ra những ký ức kéo dài cả đời". The message itself stays complete.
+2f. Layers with "rewrite": true hold sentences. Work in two steps and return both. First "draft:<layer id>": the complete meaning as running text on one line. Then "<layer id>": the final text. For the final text, look only at your draft, not at the English, find every expression that a native speaker would not use in a greeting card or on a poster, and replace it. Usual signs are a literal verb ("celebrate the moments", "embrace the days"), an abstract subject that acts like a person, and a relative clause copied from English. Only then divide it over the lines, at natural pauses. The final text must differ from the draft when the draft still sounds translated.
 2c. "fixed" lists layers of the same phrase that are already translated and stay as they are: complete the phrase around them.
 3. "lines" is the exact number of lines. Separate lines with \\n and spread the words sensibly over the lines.
 4. "protected" parts (phone numbers, web, email, accounts, street addresses) must appear unchanged, character by character.
@@ -37,20 +38,22 @@ RULES
 15. Do not add or drop information and do not explain.
 
 OUTPUT
-Only JSON: {"<language code>": {"<phrase id>": "<the whole phrase>", "<layer id>": "<translation>"}}, with exactly the requested languages and layers. For each language write its phrases first, then the layers.`
+Only JSON: {"<language code>": {"<phrase id>": "<the whole phrase>", "<layer id>": "<translation>"}}, with exactly the requested languages and layers. For each language write its phrases first, then the layers, with each draft directly before its layer.`
 
 const REVIEW_SYSTEM = `You check translations of poster templates. You did not write them. For each language and layer, translate the text back into English literally, then judge it against the original poster.
 
-Set "ok" to false only for a real problem: wrong meaning, missing or added information, wrong grammar or spelling, wording a native speaker would not put on such a poster, a register that clashes with the other layers, or text left in another language. A sentence that copies the English word order or figures of speech and sounds translated is a problem too, even when its meaning is right. Judge every text by what it means on this poster ("occasion", "meaning"), not by the dictionary.
+Set "ok" to false only for a real problem that you would ask a colleague to correct before printing, and use the same standard for every language. A different but equally good wording is not a problem. Real problems are: wrong meaning, missing or added information, wrong grammar or spelling, wording a native speaker would not put on such a poster, a register that clashes with the other layers, or text left in another language. A sentence that copies the English word order or figures of speech and sounds translated is a problem too, even when its meaning is right. Judge every text by what it means on this poster ("occasion", "meaning"), not by the dictionary.
 
-"phrases" are layers that a reader reads as one phrase, already joined. Translate each one back as a whole and judge it as a whole. It is a problem when the joined phrase is not grammatical or natural, says an idea the original does not have, misses one or repeats one. Example: "The WEDDING Celebration" translated so that it reads "Ceremony WEDDING Happiness" is wrong, because "happiness" was added; "Le MARIAGE Célébration" is wrong, because it is not a grammatical French phrase. Before you answer "ok" for a phrase, compare its ideas with the original one by one: a noun such as "day", "ceremony" or "event" that the original does not have, or one idea cut into two joined by "and" ("Day of the WEDDING and Celebration"), is an added idea and is wrong. Judge a layer of a phrase on its own only for spelling; put problems of meaning at the phrase. Answer for every layer and every phrase.
+"phrases" are layers that a reader reads as one phrase, already joined. Translate each one back as a whole and judge it as a whole. It is a problem only when the joined phrase is not grammatical or natural, says an idea the original does not have, misses one or repeats one. Which layer holds which word is not a problem. Example: "The WEDDING Celebration" translated so that it reads "Ceremony WEDDING Happiness" is wrong, because "happiness" was added; "Le MARIAGE Célébration" is wrong, because it is not a grammatical French phrase. Before you answer "ok" for a phrase, compare its ideas with the original one by one: a noun such as "day", "ceremony" or "event" that the original does not have, or one idea cut into two joined by "and" ("Day of the WEDDING and Celebration"), is an added idea and is wrong. Judge a layer of a phrase on its own only for spelling; put problems of meaning at the phrase. Answer for every layer and every phrase.
 
 "protected" parts, including street addresses, must be exactly as in the original, in every language and script: it is a problem when one was translated, transliterated or changed. Other names of places left in Latin letters are a problem when the language uses another script.
 
 These are intended and are NOT problems:
 - names of people replaced by local names of the same gender;
 - times written in the local way, as listed in "times" (24-hour clock, or the local way of counting hours in Amharic and Swahili);
-- dates in local order, words moved between the layers of a phrase, an article or possessive that the language needs, corrected typos;
+- dates in local order, corrected typos;
+- a possessive ("our", "their") or "this" where the original has "The", in any language, whether or not that language has articles;
+- words of a phrase divided differently over its layers, also when another word is now in capitals or in the large layer. Never compare such a layer with the English word of the same layer;
 - protected parts (street addresses, phone numbers, web, email) and Lorem ipsum left in Latin letters;
 - a sentence that runs over several layers: judge the layers together.
 
@@ -119,12 +122,22 @@ function describePoster({ category, brief, phrases = [] }) {
   }
 }
 
+/** Sentences come out stiff when they are translated straight into their lines, so AI drafts them first. */
+const REWRITE_WORDS = 7
+
+export function needsRewrite(layer) {
+  if (layer.stacked) return false
+  const own = layer.protectedParts.reduce((text, part) => text.replace(part, ' '), layer.text)
+  return own.split(/[.!?]|\n(?=[^\n:]{1,20}:)/).some(part => !/\d|:/.test(part) && (part.match(/[\p{L}'’]+/gu) ?? []).length >= REWRITE_WORDS)
+}
+
 function describeLayer(layer, meaning) {
   if (!layer.translate) return { id: layer.id, text: layer.text, translate: false }
   return {
     id: layer.id,
     text: layer.text,
     ...(meaning ? { meaning } : {}),
+    ...(needsRewrite(layer) ? { rewrite: true } : {}),
     ...(layer.stacked ? { stacked: true, maxCharacters: Math.floor(graphemes(layer.text, 'en').length * 1.5) } : { lines: layer.lines }),
     ...(layer.protectedParts.length ? { protected: layer.protectedParts } : {}),
   }
