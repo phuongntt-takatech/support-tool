@@ -2,13 +2,18 @@ import { QuotaExhaustedError } from '../gemini.js'
 
 const isMissing = error => Number(error?.status) === 404 || /NOT_FOUND|"code"\s*:\s*404/.test(String(error?.message))
 
-/** The model that translated most of a draft. A template is finished by the model that started it. */
-export function translatorOf(draft) {
+/** How many languages of a draft each model translated, the largest first. */
+export function translatorsOf(draft) {
   const counts = {}
   for (const entry of Object.values(draft.languages)) {
-    for (const { model, edited } of Object.values(entry.layers)) if (model && !edited) counts[model] = (counts[model] ?? 0) + 1
+    for (const model of modelsOf(entry)) counts[model] = (counts[model] ?? 0) + 1
   }
-  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+  return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([model, languages]) => ({ model, languages }))
+}
+
+/** The models of the texts in one language, without texts a person corrected and without the given layers. */
+export function modelsOf(entry, except = []) {
+  return [...new Set(Object.entries(entry?.layers ?? {}).filter(([id, layer]) => layer.model && !layer.edited && !except.includes(id)).map(([, layer]) => layer.model))]
 }
 
 /**
@@ -46,9 +51,9 @@ export function createModelPool({ config, geminiFactory, onEvent, log }) {
 
   const free = (role, model) => !stopped.has(model) && (clients.get(model)?.role ?? role) === role
 
-  /** Returns { model, gemini } or null when no model is left for this role. */
-  function pick(role, { only = null, except = [] } = {}) {
-    const model = only ? (free(role, only) ? only : null) : chains[role].find(item => free(role, item) && !except.includes(item))
+  /** Returns { model, gemini } or null when no model is left for this role. The preferred models go first. */
+  function pick(role, { prefer = [], except = [] } = {}) {
+    const model = [...prefer.filter(item => chains[role].includes(item)), ...chains[role]].find(item => free(role, item) && !except.includes(item))
     return model ? { model, gemini: clientFor(role, model) } : null
   }
 
@@ -66,7 +71,6 @@ export function createModelPool({ config, geminiFactory, onEvent, log }) {
   return {
     pick,
     usage,
-    knows: model => chains.translate.includes(model),
     stopped: reason => [...stopped].filter(([, why]) => !reason || why === reason).map(([model]) => model),
     stats: () => Object.fromEntries([...clients].map(([model, client]) => [model, client.stats()])),
   }

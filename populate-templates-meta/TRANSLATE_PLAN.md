@@ -316,7 +316,7 @@ Quota ước tính, chưa tính gửi lại. Kiểm tra chéo tạm tính 1–3 
 | 28/12/2026 | Chữ xếp dọc được đổi số dòng, tách theo cụm ký tự; Ả Rập và Ba Tư viết ngang |
 | 28/12/2026 | `AM`, `PM` đứng riêng layer thì dịch thành buổi, trừ Amharic và Swahili |
 | 28/12/2026 | Giữ nguyên địa chỉ đường phố ở mọi ngôn ngữ, thay cho quy tắc dịch tên đường trước đây |
-| 28/12/2026 | Hết lượt thì tự chuyển sang model kế tiếp trong danh sách của tool Search; mỗi template chỉ một model dịch |
+| 28/12/2026 | Hết lượt thì tự chuyển sang model kế tiếp trong danh sách của tool Search, kể cả khi template đang dịch dở; mỗi ngôn ngữ của một template chỉ một model dịch |
 | 28/12/2026 | AI đọc hiểu poster trước, dịch và kiểm tra theo cả cụm khi một câu bị tách nhiều layer |
 | 28/12/2026 | AI tự xác định chữ trang trí để không dịch, áp dụng cho mọi chữ của mọi template |
 | 28/12/2026 | Báo cáo phải hiện mọi layer bị đổi font để người soát xem |

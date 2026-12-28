@@ -193,7 +193,8 @@ node translate.js export
 - Model dịch lấy theo thứ tự `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` của tool Search. `TRANSLATE_MODEL` (nếu có) được thử trước; `TRANSLATE_FALLBACK_MODELS` thay cả danh sách đó.
 - Model đọc hiểu và kiểm tra bắt đầu từ `TRANSLATE_REVIEW_MODEL` (mặc định `gemini-3.6-flash`), rồi tới các model xếp sau nó trong danh sách.
 - Model hết lượt hoặc không tồn tại thì tool tự chuyển sang model kế tiếp. Trong một lần chạy, mỗi model chỉ dịch hoặc chỉ kiểm tra.
-- Template do model nào bắt đầu thì model đó dịch nốt; hết lượt giữa chừng thì chờ, template khác dùng model kế tiếp. Muốn đổi model thì dùng `--redo`.
+- Hết lượt giữa chừng thì model kế tiếp dịch nốt ngay các ngôn ngữ còn thiếu. Mỗi ngôn ngữ của một template chỉ do một model dịch: đổi model giữa một ngôn ngữ thì dịch lại trọn ngôn ngữ đó, trừ chữ người đã sửa.
+- Tool chỉ dừng khi không còn model nào cho việc đó. Báo cáo ghi từng ngôn ngữ do model nào dịch.
 - Bản thử `--trial` không tự chuyển model, mặc định dịch bằng `gemini-3.8-flash`.
 - Khoá API, `GEMINI_RPM` và lượt của từng model dùng chung với tool Search.
 - Mỗi template tốn 3 yêu cầu dịch, tối đa 1 yêu cầu gửi lại và khoảng 3 yêu cầu kiểm tra chéo.

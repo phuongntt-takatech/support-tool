@@ -1,3 +1,4 @@
+import { modelsOf, translatorsOf } from '../models.js'
 import { doubtedPhrases, isDoubted, isUnchecked, readPhrases } from '../brief.js'
 import { hashText } from '../context.js'
 import { LANGUAGE_CODES } from '../languages.js'
@@ -70,7 +71,7 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
           ...(change ? { change: { from: change.from, level: fontLevel(change), reason: change.reason, missing: change.missing, pack: change.pack } } : {}),
         }
       })
-    languages[code] = { name: languageName(code), rtl: RTL.includes(code), checked: Boolean(entry.checked), rows, stats: languageStats(entry, doubtedPhrases(draft, code).length), phrases: readPhrases(draft, code).map(({ layers, review }) => ({
+    languages[code] = { name: languageName(code), rtl: RTL.includes(code), checked: Boolean(entry.checked), models: modelsOf(entry), rows, stats: languageStats(entry, doubtedPhrases(draft, code).length), phrases: readPhrases(draft, code).map(({ layers, review }) => ({
       layers, back: review?.back ?? '', doubt: review?.ok === false ? review.issue || 'AI nghi có lỗi' : '',
     })), joint: ['ja', 'zh-Hans', 'th'].includes(code) ? '' : ' ' }
   }
@@ -90,7 +91,7 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
     languages,
     notTranslated: LANGUAGE_CODES.filter(code => !draft.languages[code] || draft.languages[code].issues.some(issue => issue.code === 'missing')),
     failures: draft.failures,
-    models: [...new Set(Object.values(draft.languages).flatMap(entry => Object.values(entry.layers)).filter(layer => layer.model && !layer.edited).map(layer => layer.model))],
+    models: translatorsOf(draft),
     summary: draft.brief?.summary ?? '',
     decor: Object.entries(draft.source).filter(([, source]) => source.action === 'translate' || source.reason === 'decoration').map(([id, source]) => ({
       id, text: source.text, keep: source.reason === 'decoration', by: draft.decor?.[id]?.by ?? null, reason: draft.decor?.[id]?.reason ?? '',

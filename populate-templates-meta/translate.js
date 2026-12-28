@@ -205,7 +205,8 @@ async function runTranslate(options) {
   if (missing.length) console.log(`Model không dùng được: ${missing.join(', ')}. Kiểm tra lại tên trong .env.`)
   const exhausted = stopped.filter(model => !missing.includes(model))
   if (exhausted.length) console.log(`Hết lượt Gemini hôm nay: ${exhausted.join(', ')}. Phần đã xong được lưu, chạy lại lệnh này (bỏ --redo nếu có) để làm tiếp.`)
-  for (const { category, zip, model } of waiting.filter(item => item.model)) console.log(`Chờ ${model} có lượt để dịch nốt: ${category}/${zip}`)
+  if (waiting.length) console.log(`Không còn model nào để dịch, còn dở ${waiting.length} template:`)
+  for (const { category, zip, languages } of waiting) console.log(`  ${category}/${zip}: thiếu ${languages.length} ngôn ngữ`)
   if (total.failedLanguages) process.exitCode = 1
 }
 

@@ -8,7 +8,7 @@ import { doubtedPhrases, isDoubted, isUnchecked } from './brief.js'
 import { applyDecor, needsReading, readPoster, undecided } from './decor.js'
 import { loadFontSupport } from './fonts.js'
 import { addLayout, newDraft, planTemplate, recheck } from './store.js'
-import { createModelPool, translatorOf } from './models.js'
+import { createModelPool, modelsOf, translatorsOf } from './models.js'
 import { pendingReview, reviewTemplate, translateTemplate } from './translate.js'
 
 const TEMPLATES_AT_ONCE = 4
@@ -59,7 +59,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   /** Runs one step, moving to the next review model as long as there is one. False when all are out of quota. */
   async function withReviewer(draft, step) {
     for (;;) {
-      const reviewer = pool.pick('review', { except: [translatorOf(draft)] })
+      const reviewer = pool.pick('review', { except: translatorsOf(draft).map(item => item.model) })
       if (!reviewer) return false
       try {
         await step(reviewer.gemini)
@@ -70,23 +70,39 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
     }
   }
 
+  /** What the next model has to do: a language is never left with the wording of two models. */
+  function nextStep(draft, left) {
+    const main = translatorsOf(draft).map(item => item.model)
+    const steps = new Map()
+    for (const [language, ids] of Object.entries(left)) {
+      const entry = draft.languages[language]
+      const own = modelsOf(entry, ids)
+      const translator = pool.pick('translate', { prefer: [...own, ...main] })
+      if (!translator) return null
+      const all = own.some(model => model !== translator.model)
+        ? [...new Set([...ids, ...Object.keys(entry.layers).filter(id => !entry.layers[id].edited)])] : ids
+      if (!steps.has(translator.model)) steps.set(translator.model, { translator, targets: {} })
+      steps.get(translator.model).targets[language] = all
+    }
+    return [...steps.values()][0]
+  }
+
   async function translate({ context, preview, draft, targets, plan }) {
-    for (;;) {
-      const started = translatorOf(draft)
-      const own = started && pool.knows(started) ? started : null
-      const translator = pool.pick('translate', { only: own })
-      if (!translator) {
-        waiting.push({ category: plan.category, zip: plan.zip, model: own })
+    const left = { ...targets }
+    while (Object.keys(left).length) {
+      const step = nextStep(draft, left)
+      if (!step) {
+        waiting.push({ category: plan.category, zip: plan.zip, languages: Object.keys(left) })
         return false
       }
+      const onDone = languages => { for (const language of languages) delete left[language] }
       try {
-        resentTexts += (await translateTemplate({ context, preview, targets, draft, gemini: translator.gemini, fonts, save: store.save })).resentTexts
-        return true
+        resentTexts += (await translateTemplate({ context, preview, targets: step.targets, draft, gemini: step.translator.gemini, fonts, save: store.save, onDone })).resentTexts
       } catch (error) {
         if (!(error instanceof QuotaExhaustedError)) throw error
-        if (Object.entries(targets).every(([language, ids]) => ids.every(id => draft.languages[language]?.layers[id]))) return true
       }
     }
+    return true
   }
 
   progress.begin()

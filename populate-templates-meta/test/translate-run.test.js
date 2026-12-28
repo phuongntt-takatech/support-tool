@@ -11,6 +11,7 @@ import { buildContext, layersFor } from '../lib/translate/context.js'
 import { buildWorkbook, exportRows } from '../lib/translate/export.js'
 import { LANGUAGE_CODES } from '../lib/translate/languages.js'
 import { translateRequest } from '../lib/translate/prompt.js'
+import { modelsOf, translatorsOf } from '../lib/translate/models.js'
 import { planJobs, runPlans, summarize } from '../lib/translate/run.js'
 import { createStore } from '../lib/translate/store.js'
 import { stackText, verifyLayer } from '../lib/translate/verify.js'
@@ -301,13 +302,44 @@ test('the next model takes over when a model has no quota or does not exist', ()
   assert.ok(gemini.calls.filter(call => call.model === 'R').length)
 }))
 
-test('a half translated template waits for its own model', () => withStore(async store => {
-  const limited = fakeGemini({ fail: (call, calls) => (call.model === 'A' && calls.filter(item => item.model === 'A').length > 1 ? quotaOf('A') : null) })
+const quotaAfter = (model, count) => fakeGemini({ fail: (call, calls) => (call.model === model && calls.filter(item => item.model === model).length > count ? quotaOf(model) : null) })
+const counts = draft => translatorsOf(draft).map(({ model, languages }) => [model, languages])
+
+test('the next model finishes a half translated template at once', () => withStore(async store => {
+  const gemini = quotaAfter('A', 1)
+  const { drafts: [draft], waiting } = await runChain(store, await plansFor(store, ['Great party', 'Join us']), gemini)
+  assert.deepEqual([waiting, summarize([draft]).layers, summarize([draft]).unreviewed], [[], 86, 0])
+  assert.deepEqual(modelsIn(draft).sort(), ['A', 'B'])
+  assert.ok(Object.values(draft.languages).every(entry => modelsOf(entry).length === 1))
+  assert.equal(new Set(gemini.calls.filter(call => call.model === 'B' && !call.request.languages.vi?.translations).flatMap(call => call.languages)).size, counts(draft).find(([model]) => model === 'B')[1])
+}))
+
+test('it stops only when no model is left, and the next run does the rest', () => withStore(async store => {
+  const limited = fakeGemini({ fail: (call, calls) => (call.model !== 'R' && calls.filter(item => item.model !== 'R').length > 1 ? quotaOf(call.model) : null) })
   const first = await runChain(store, await plansFor(store, ['Great party']), limited)
-  assert.deepEqual([modelsIn(first.drafts[0]), first.waiting.map(item => item.model)], [['A'], ['A']])
-  assert.equal(limited.calls.some(call => call.model === 'B'), false)
+  const missing = 43 - Object.keys(first.drafts[0].languages).length
+  assert.ok(missing > 0)
+  assert.deepEqual(first.waiting.map(item => item.languages.length), [missing])
   const second = await runChain(store, await plansFor(store, ['Great party']), fakeGemini())
-  assert.deepEqual([modelsIn(second.drafts[0]), summarize(second.drafts).layers], [['A'], 43])
+  assert.deepEqual([summarize(second.drafts).layers, second.waiting, modelsIn(second.drafts[0])], [43, [], ['A']])
+}))
+
+test('a language that changes model is translated again as a whole, except what a person wrote', () => withStore(async store => {
+  const { drafts: [draft] } = await runChain(store, await plansFor(store, ['Great party', 'Join us', 'Good food']), fakeGemini())
+  delete draft.languages.vi.layers.Text_0
+  Object.assign(draft.languages.vi.layers.Text_1, { text: 'Người sửa', edited: true })
+  delete draft.languages.fr.layers.Text_0
+  await store.save(draft)
+  const free = fakeGemini()
+  await runChain(store, await plansFor(store, ['Great party', 'Join us', 'Good food']), free)
+  assert.deepEqual(free.calls.find(call => call.model === 'A').request.languages.vi.layers, ['Text_0'])
+
+  delete draft.languages.vi.layers.Text_0
+  await store.save(draft)
+  const gemini = quotaAfter('A', 0)
+  const { drafts: [after] } = await runChain(store, await plansFor(store, ['Great party', 'Join us', 'Good food']), gemini)
+  assert.deepEqual(gemini.calls.find(call => call.model === 'B').request.languages.vi.layers, ['Text_0', 'Text_2'])
+  assert.deepEqual([modelsOf(after.languages.vi), after.languages.vi.layers.Text_1.text, modelsOf(after.languages.de)], [['B'], 'Người sửa', ['A']])
 }))
 
 test('running out of quota while correcting does not count as waiting', () => withStore(async store => {
@@ -323,7 +355,7 @@ test('running out of quota while correcting does not count as waiting', () => wi
 
 test('a template started by a model that was removed from the list is finished by another one', () => withStore(async store => {
   const limited = fakeGemini({ fail: (call, calls) => (call.model === 'A' && calls.filter(item => item.model === 'A').length > 1 ? quotaOf('A') : null) })
-  await runChain(store, await plansFor(store, ['Great party']), limited)
+  await runChain(store, await plansFor(store, ['Great party']), limited, { ...chain, models: ['A'] })
   const { drafts } = await runChain(store, await plansFor(store, ['Great party']), fakeGemini(), { ...chain, models: ['B'] })
   assert.deepEqual(modelsIn(drafts[0]).sort(), ['A', 'B'])
 }))

@@ -59,6 +59,7 @@ const checked = el('input', { type: 'checkbox', onchange: () => {
 } })
 const table = el('div', { class: 'rows' })
 const phraseView = el('div', {})
+const modelView = el('span', { class: 'muted small' })
 
 function choose(code) {
   language = code
@@ -131,6 +132,7 @@ function draw() {
   drawPhrases()
   const item = DATA.languages[language]
   picker.value = language
+  modelView.textContent = item.models.length ? `Dịch bằng ${item.models.join(', ')}` : ''
   checked.checked = saved.checked[language] ?? item.checked
   const rows = item.rows.filter(row => !onlyProblems.checked || problems(row))
   table.replaceChildren(...(rows.length ? rows.map(rowView) : [el('p', { class: 'muted' }, 'Không có dòng nào cần xem ở ngôn ngữ này.')]))
@@ -163,7 +165,7 @@ document.body.append(
     el('aside', {},
       DATA.image ? el('img', { src: `../${DATA.image}`, alt: 'Poster gốc' }) : el('div', { class: 'no-image' }, 'Không có ảnh'),
       DATA.summary && el('p', { class: 'note' }, el('b', {}, 'AI hiểu poster: '), DATA.summary),
-      DATA.models.length > 0 && el('p', { class: `note ${DATA.models.length > 1 ? 'warn-text' : 'muted'}` }, `Model dịch: ${DATA.models.join(', ')}${DATA.models.length > 1 ? ' (lẫn nhiều model, giọng văn có thể không đều)' : ''}`),
+      DATA.models.length > 0 && el('p', { class: 'note muted' }, `Model dịch: ${DATA.models.map(({ model, languages }) => `${model} (${languages} ngôn ngữ)`).join(', ')}`),
       DATA.sensitive.length > 0 && el('p', { class: 'note warn-text' }, `Chủ đề nhạy cảm (${DATA.sensitive.join(', ')}), hãy đọc hết các ngôn ngữ.`),
       DATA.notTranslated.length > 0 && el('p', { class: 'note warn-text' }, `Chưa dịch đủ: ${DATA.notTranslated.join(', ')}`),
       Object.entries(DATA.failures).map(([code, text]) => el('p', { class: 'note error-text' }, `${code}: ${text}`)),
@@ -172,7 +174,7 @@ document.body.append(
         kept.map(([id, source]) => el('p', { class: 'small' }, `${id}: ${source.text || '(trống)'} `, el('span', { class: 'muted' }, KEEP[source.reason] ?? ''))))),
     el('div', {}, decorView,
       el('div', { class: 'toolbar' }, el('button', { onclick: () => step(-1), 'aria-label': 'Ngôn ngữ trước' }, '‹'), picker, el('button', { onclick: () => step(1), 'aria-label': 'Ngôn ngữ sau' }, '›'),
-        el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem'), el('label', {}, checked, ' Đã soát xong ngôn ngữ này')),
+        el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem'), el('label', {}, checked, ' Đã soát xong ngôn ngữ này'), modelView),
       phraseView,
       table)))
 if (language) draw()

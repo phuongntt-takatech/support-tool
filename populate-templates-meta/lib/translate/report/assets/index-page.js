@@ -28,7 +28,7 @@ function tile(item) {
     item.image ? el('img', { src: item.image, alt: '', loading: 'lazy' }) : el('div', { class: 'no-image' }, 'Không có ảnh'),
     el('strong', {}, item.category),
     el('div', { class: 'muted small' }, item.zip),
-    item.models.length > 0 && el('div', { class: 'muted small' }, `Dịch: ${item.models.join(', ')}`),
+    item.models.length > 0 && el('div', { class: 'muted small' }, `Dịch: ${item.models.map(({ model, languages }) => (item.models.length > 1 ? `${model} (${languages})` : model)).join(', ')}`),
     el('div', { class: 'badges' },
       badge(`${item.done}/${item.total} ngôn ngữ`, item.done < item.total ? 'warn' : 'ok'),
       item.errors > 0 && badge(`${item.errors} bị chặn`, 'error'),

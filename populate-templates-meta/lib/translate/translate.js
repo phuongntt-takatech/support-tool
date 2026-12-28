@@ -95,7 +95,7 @@ const savedText = draft => (language, id) => {
   return text && draft.source[id]?.stacked ? unstack(text) : text
 }
 
-export async function translateTemplate({ context, preview, targets, draft, gemini, fonts, save, now = () => new Date().toISOString() }) {
+export async function translateTemplate({ context, preview, targets, draft, gemini, fonts, save, onDone = () => {}, now = () => new Date().toISOString() }) {
   const answered = {}
   const ask = async (group, corrections) => {
     const { json, model } = await gemini.generateJson(translateRequest({ context, preview, targets: group, corrections, textOf: savedText(draft) }))
@@ -111,6 +111,7 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
       const known = findProblems(draft, group)
       const corrected = Object.keys(known.retry)
       await ask(group, corrected.length ? known.corrections : undefined)
+      onDone(Object.keys(group))
       for (const [language, ids] of Object.entries(group)) {
         const first = ids.filter(id => !known.retry[language]?.includes(id))
         if (first.length) answered[language] = first
@@ -118,6 +119,7 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
     } catch (error) {
       if (error instanceof QuotaExhaustedError) throw error
       for (const language of Object.keys(group)) draft.failures[language] = error.message.split('\n')[0].slice(0, 300)
+      onDone(Object.keys(group))
       await save(draft)
     }
   }))
