@@ -163,6 +163,7 @@ document.body.append(
     el('aside', {},
       DATA.image ? el('img', { src: `../${DATA.image}`, alt: 'Poster gốc' }) : el('div', { class: 'no-image' }, 'Không có ảnh'),
       DATA.summary && el('p', { class: 'note' }, el('b', {}, 'AI hiểu poster: '), DATA.summary),
+      DATA.models.length > 0 && el('p', { class: `note ${DATA.models.length > 1 ? 'warn-text' : 'muted'}` }, `Model dịch: ${DATA.models.join(', ')}${DATA.models.length > 1 ? ' (lẫn nhiều model, giọng văn có thể không đều)' : ''}`),
       DATA.sensitive.length > 0 && el('p', { class: 'note warn-text' }, `Chủ đề nhạy cảm (${DATA.sensitive.join(', ')}), hãy đọc hết các ngôn ngữ.`),
       DATA.notTranslated.length > 0 && el('p', { class: 'note warn-text' }, `Chưa dịch đủ: ${DATA.notTranslated.join(', ')}`),
       Object.entries(DATA.failures).map(([code, text]) => el('p', { class: 'note error-text' }, `${code}: ${text}`)),

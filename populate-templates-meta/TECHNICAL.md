@@ -190,7 +190,12 @@ node translate.js export
 - Cụm từ bị AI kiểm tra nghi sai thì `--retry-failed` dịch lại cả cụm.
 - Quy tắc: `lib/translate/brief.js`, `lib/translate/decor.js` và `READ_SYSTEM` trong `lib/translate/prompt.js`. Đổi quyết định trong báo cáo, ở mục "Chữ trang trí".
 
-- Model: `TRANSLATE_MODEL` (mặc định `gemini-3.8-flash`) và `TRANSLATE_REVIEW_MODEL` (mặc định `gemini-3.6-flash`), phải khác nhau. Khoá API và `GEMINI_RPM` dùng chung với tool Search.
+- Model dịch lấy theo thứ tự `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` của tool Search. `TRANSLATE_MODEL` (nếu có) được thử trước; `TRANSLATE_FALLBACK_MODELS` thay cả danh sách đó.
+- Model đọc hiểu và kiểm tra bắt đầu từ `TRANSLATE_REVIEW_MODEL` (mặc định `gemini-3.6-flash`), rồi tới các model xếp sau nó trong danh sách.
+- Model hết lượt hoặc không tồn tại thì tool tự chuyển sang model kế tiếp. Trong một lần chạy, mỗi model chỉ dịch hoặc chỉ kiểm tra.
+- Template do model nào bắt đầu thì model đó dịch nốt; hết lượt giữa chừng thì chờ, template khác dùng model kế tiếp. Muốn đổi model thì dùng `--redo`.
+- Bản thử `--trial` không tự chuyển model, mặc định dịch bằng `gemini-3.8-flash`.
+- Khoá API, `GEMINI_RPM` và lượt của từng model dùng chung với tool Search.
 - Mỗi template tốn 3 yêu cầu dịch, tối đa 1 yêu cầu gửi lại và khoảng 3 yêu cầu kiểm tra chéo.
 - Sửa prompt trong `lib/translate/prompt.js` thì tăng `PROMPT_VERSION`.
 - Quy tắc máy kiểm tra: `lib/translate/verify.js`. Bản nháp cũ được kiểm tra lại theo quy tắc mới mỗi lần chạy.

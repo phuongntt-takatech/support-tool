@@ -8,6 +8,7 @@ import { doubtedPhrases } from './brief.js'
 import { applyDecor, needsReading, readPoster, undecided } from './decor.js'
 import { loadFontSupport } from './fonts.js'
 import { addLayout, newDraft, planTemplate, recheck } from './store.js'
+import { createModelPool, translatorOf } from './models.js'
 import { pendingReview, reviewTemplate, translateTemplate } from './translate.js'
 
 const TEMPLATES_AT_ONCE = 4
@@ -47,35 +48,62 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review || plan.decor)
   const progress = createProgress({ total: work.length, log })
   const onEvent = event => { if (event.type === 'retry') progress.retry(event) }
-  const translator = geminiFactory({ apiKey: config.apiKey, models: [config.model], rpm: config.rpm, onEvent })
-  const reviewer = geminiFactory({ apiKey: config.apiKey, models: [config.reviewModel], rpm: config.rpm, onEvent })
+  const pool = createModelPool({ config, geminiFactory, onEvent, log })
   const fonts = await loadFontSupport()
   const limit = pLimit(TEMPLATES_AT_ONCE)
-  const stopped = new Set()
+  const waiting = []
   const startedAt = clock()
   let resentTexts = 0
-  const roleUsage = gemini => {
-    const { requests, promptTokens, outputTokens, thoughtsTokens } = gemini.stats()
-    return { requests, input: promptTokens, output: outputTokens + thoughtsTokens }
+  const reportUsage = () => onUsage({ durationMs: clock() - startedAt, resentTexts, translate: pool.usage('translate'), review: pool.usage('review') })
+
+  /** Runs one step, moving to the next review model as long as there is one. False when all are out of quota. */
+  async function withReviewer(draft, step) {
+    for (;;) {
+      const reviewer = pool.pick('review', { except: [translatorOf(draft)] })
+      if (!reviewer) return false
+      try {
+        await step(reviewer.gemini)
+        return true
+      } catch (error) {
+        if (!(error instanceof QuotaExhaustedError)) throw error
+      }
+    }
   }
-  const reportUsage = () => onUsage({ durationMs: clock() - startedAt, resentTexts, translate: roleUsage(translator), review: roleUsage(reviewer) })
+
+  async function translate({ context, preview, draft, targets, plan }) {
+    for (;;) {
+      const started = translatorOf(draft)
+      const own = started && pool.knows(started) ? started : null
+      const translator = pool.pick('translate', { only: own })
+      if (!translator) {
+        waiting.push({ category: plan.category, zip: plan.zip, model: own })
+        return false
+      }
+      try {
+        resentTexts += (await translateTemplate({ context, preview, targets, draft, gemini: translator.gemini, fonts, save: store.save })).resentTexts
+        return true
+      } catch (error) {
+        if (!(error instanceof QuotaExhaustedError)) throw error
+        if (Object.entries(targets).every(([language, ids]) => ids.every(id => draft.languages[language]?.layers[id]))) return true
+      }
+    }
+  }
 
   progress.begin()
   try {
     await Promise.all(work.map(plan => limit(async () => {
-      if (stopped.size === 2) return
       const label = { collectionTitle: plan.category, zipName: plan.zip }
       const { context, draft, preview, poster } = plan
       let outcome = 'done'
       progress.start(label)
       if (plan.decor) {
+        const read = gemini => readPoster({ context, draft, poster, gemini, fonts, save: store.save })
         try {
-          if (plan.asksAI && stopped.has(config.reviewModel)) outcome = 'skipped'
-          else await readPoster({ context, draft, poster, gemini: reviewer, fonts, save: store.save })
+          if (!plan.asksAI) await read(null)
+          else if (!await withReviewer(draft, read)) outcome = 'skipped'
         } catch (error) {
           outcome = 'failed'
-          if (error instanceof QuotaExhaustedError) { stopped.add(config.reviewModel); outcome = 'skipped' }
-          else log(`  Chưa đọc hiểu được poster, lần sau chạy lại: ${plan.category}/${plan.zip}: ${error.message.split('\n')[0]}`)
+          log(`  Chưa đọc hiểu được poster, lần sau chạy lại: ${plan.category}/${plan.zip}: ${error.message.split('\n')[0]}`)
         }
       }
       if (outcome !== 'done' || decorOnly) {
@@ -85,23 +113,11 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
       const targets = Object.fromEntries(Object.entries(plan.targets)
         .map(([language, ids]) => [language, ids.filter(id => context.layers.find(layer => layer.id === id)?.translate)])
         .filter(([, ids]) => ids.length))
-      if (Object.keys(targets).length) {
-        try {
-          if (stopped.has(config.model)) outcome = 'skipped'
-          else resentTexts += (await translateTemplate({ context, preview, targets, draft, gemini: translator, fonts, save: store.save })).resentTexts
-        } catch (error) {
-          if (!(error instanceof QuotaExhaustedError)) throw error
-          stopped.add(config.model)
-          outcome = 'skipped'
-        }
-      }
-      try {
-        if (!stopped.has(config.reviewModel) && Object.keys(pendingReview(draft)).length) {
-          for (const problem of await reviewTemplate({ context, draft, gemini: reviewer, save: store.save })) log(`  Kiểm tra chéo lỗi, lần sau chạy lại: ${problem}`)
-        }
-      } catch (error) {
-        if (!(error instanceof QuotaExhaustedError)) throw error
-        stopped.add(config.reviewModel)
+      if (Object.keys(targets).length && !await translate({ context, preview, draft, targets, plan })) outcome = 'skipped'
+      if (Object.keys(pendingReview(draft)).length) {
+        await withReviewer(draft, async gemini => {
+          for (const problem of await reviewTemplate({ context, draft, gemini, save: store.save })) log(`  Kiểm tra chéo lỗi, lần sau chạy lại: ${problem}`)
+        })
       }
       if (Object.keys(draft.failures).length) outcome = 'failed'
       progress.finish(outcome, label)
@@ -111,7 +127,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
     progress.end()
     await reportUsage()
   }
-  return { stopped: [...stopped], stats: { [config.model]: translator.stats(), [config.reviewModel]: reviewer.stats() }, drafts: work.map(plan => plan.draft) }
+  return { stopped: pool.stopped(), missing: pool.stopped('missing'), waiting, stats: pool.stats(), drafts: work.map(plan => plan.draft) }
 }
 
 export function summarize(drafts) {

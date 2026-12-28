@@ -83,7 +83,9 @@ test('the request lists kept text, protected parts and approved times', () => {
 })
 
 test('the two models must differ', () => {
-  assert.deepEqual(readTranslateConfig({ GEMINI_API_KEY: 'k' }), { apiKey: 'k', rpm: 5, model: 'gemini-3.8-flash', reviewModel: 'gemini-3.6-flash' })
+  assert.deepEqual(readTranslateConfig({ GEMINI_API_KEY: 'k' }), {
+    apiKey: 'k', rpm: 5, model: 'gemini-3.8-flash', reviewModel: 'gemini-3.6-flash', models: ['gemini-3.8-flash'], reviewModels: ['gemini-3.6-flash', 'gemini-3.8-flash'],
+  })
   assert.throws(() => readTranslateConfig({ GEMINI_API_KEY: 'k', TRANSLATE_MODEL: 'a', TRANSLATE_REVIEW_MODEL: 'a' }), /differ/)
 })
 
@@ -274,6 +276,66 @@ test('a draft made before posters were read gets its phrases reviewed without tr
   const { drafts } = await run(store, await plansFor(store, WEDDING), gemini)
   assert.equal(gemini.calls.some(call => call.model === 'T'), false)
   assert.ok(drafts[0].languages.vi.phrases['phrase:Text_0+Text_1+Text_2'].ok)
+}))
+
+test('the model list of the search tool is used, and the review starts at its own model', () => {
+  const env = { GEMINI_API_KEY: 'k', GEMINI_MODEL: 'best', GEMINI_FALLBACK_MODELS: 'good, gemini-3.6-flash,lite,best' }
+  const { model, models, reviewModels } = readTranslateConfig(env)
+  assert.deepEqual([model, models], ['gemini-3.8-flash', ['best', 'good', 'gemini-3.6-flash', 'lite']])
+  assert.deepEqual(reviewModels, ['gemini-3.6-flash', 'lite', 'good', 'best'])
+  assert.deepEqual(readTranslateConfig({ ...env, TRANSLATE_MODEL: 'good' }).models, ['good', 'best', 'gemini-3.6-flash', 'lite'])
+  assert.deepEqual(readTranslateConfig({ ...env, TRANSLATE_FALLBACK_MODELS: 'x,y' }).models, ['gemini-3.8-flash', 'x', 'y'])
+  assert.deepEqual(readTranslateConfig({ GEMINI_API_KEY: 'k', GEMINI_MODEL: 'gemini-3.6-flash' }).models, ['gemini-3.8-flash', 'gemini-3.6-flash'])
+})
+
+const chain = { apiKey: 'k', rpm: 5, models: ['A', 'B', 'C'], reviewModels: ['R', 'C', 'B', 'A'] }
+const runChain = (store, plans, gemini, config = chain) => runPlans({ plans, config, store, geminiFactory: gemini.factory, log: () => {} })
+const quotaOf = model => new QuotaExhaustedError([model])
+const modelsIn = draft => [...new Set(Object.values(draft.languages).flatMap(entry => Object.values(entry.layers)).map(layer => layer.model))]
+
+test('the next model takes over when a model has no quota or does not exist', () => withStore(async store => {
+  const gemini = fakeGemini({ fail: call => (call.model === 'A' ? quotaOf('A') : call.model === 'B' ? Object.assign(new Error('model is not found'), { status: 404 }) : null) })
+  const { drafts, stopped, missing, waiting } = await runChain(store, await plansFor(store, ['Great party']), gemini)
+  assert.deepEqual([modelsIn(drafts[0]), stopped, missing, waiting, drafts[0].failures], [['C'], ['A', 'B'], ['B'], [], {}])
+  assert.equal(summarize(drafts).layers, 43)
+  assert.ok(gemini.calls.filter(call => call.model === 'R').length)
+}))
+
+test('a half translated template waits for its own model', () => withStore(async store => {
+  const limited = fakeGemini({ fail: (call, calls) => (call.model === 'A' && calls.filter(item => item.model === 'A').length > 1 ? quotaOf('A') : null) })
+  const first = await runChain(store, await plansFor(store, ['Great party']), limited)
+  assert.deepEqual([modelsIn(first.drafts[0]), first.waiting.map(item => item.model)], [['A'], ['A']])
+  assert.equal(limited.calls.some(call => call.model === 'B'), false)
+  const second = await runChain(store, await plansFor(store, ['Great party']), fakeGemini())
+  assert.deepEqual([modelsIn(second.drafts[0]), summarize(second.drafts).layers], [['A'], 43])
+}))
+
+test('running out of quota while correcting does not count as waiting', () => withStore(async store => {
+  const wrong = fakeGemini({ fail: call => (call.correction ? quotaOf('A') : null) })
+  const english = { ...wrong, factory: options => { const client = wrong.factory(options); return { ...client, generateJson: async request => {
+    const answer = await client.generateJson(request)
+    if (answer.json.vi?.Text_0 === 'abc') answer.json.vi.Text_0 = 'Green Street'
+    return answer
+  } } } }
+  const { drafts, waiting } = await runChain(store, await plansFor(store, ['Green Street']), english)
+  assert.deepEqual([waiting, summarize(drafts).layers, wrong.calls.some(call => call.correction)], [[], 43, true])
+}))
+
+test('a template started by a model that was removed from the list is finished by another one', () => withStore(async store => {
+  const limited = fakeGemini({ fail: (call, calls) => (call.model === 'A' && calls.filter(item => item.model === 'A').length > 1 ? quotaOf('A') : null) })
+  await runChain(store, await plansFor(store, ['Great party']), limited)
+  const { drafts } = await runChain(store, await plansFor(store, ['Great party']), fakeGemini(), { ...chain, models: ['B'] })
+  assert.deepEqual(modelsIn(drafts[0]).sort(), ['A', 'B'])
+}))
+
+test('the review moves on too and never uses the model that translated', () => withStore(async store => {
+  const gemini = fakeGemini({ fail: call => (call.model === 'R' ? quotaOf('R') : null) })
+  const { drafts } = await runChain(store, await plansFor(store, ['Great party']), gemini, { ...chain, reviewModels: ['R', 'A', 'C'] })
+  assert.equal(summarize(drafts).unreviewed, 0)
+  assert.equal(drafts[0].languages.vi.layers.Text_0.review.model, 'C')
+  const alone = fakeGemini()
+  const only = await plansFor(store, ['Great party'], { redo: true })
+  assert.equal(summarize((await runChain(store, only, alone, { ...chain, models: ['A'], reviewModels: ['A'] })).drafts).unreviewed, 43)
 }))
 
 test('layers already on Firebase are not translated again', () => withStore(async store => {

@@ -188,12 +188,12 @@ async function runTranslate(options) {
     return
   }
 
-  const models = setup ? { ...config, model: setup.model, reviewModel: setup.reviewModel } : config
+  const models = setup ? { ...config, models: [setup.model], reviewModels: [setup.reviewModel] } : config
   if (setup) await saveTrial(root, setup)
-  console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.model}. Model kiểm tra chéo: ${models.reviewModel}.`)
-  const { stopped, stats, drafts } = await runPlans({
+  console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.models.join(' → ')}.\nModel đọc hiểu và kiểm tra: ${models.reviewModels.join(' → ')}.`)
+  const { stopped, missing, waiting, stats, drafts } = await runPlans({
     plans: work, config: models, store: createStore(join(root, 'draft')), decorOnly,
-    onUsage: await createRunLog(root, { model: models.model, reviewModel: models.reviewModel, templates: work.length }),
+    onUsage: await createRunLog(root, { models: models.models, reviewModels: models.reviewModels, templates: work.length }),
   })
   const total = summarize(drafts)
   console.log(`\nĐã dịch ${total.layers} chữ. Bị chặn: ${total.blocked}. Cảnh báo: ${total.warnings}. AI nghi có lỗi: ${total.suspicious}. Chưa kiểm tra chéo: ${total.unreviewed}. Đổi font: ${total.fonts}. Chữ trang trí giữ nguyên: ${total.decor}.`)
@@ -202,7 +202,10 @@ async function runTranslate(options) {
   for (const draft of drafts) {
     for (const [language, message] of Object.entries(draft.failures)) console.error(`LỖI ${draft.category}/${draft.zip} ${language}: ${message}`)
   }
-  if (stopped.length) console.log(`Hết lượt Gemini hôm nay: ${stopped.join(', ')}. Phần đã xong được lưu, chạy lại đúng lệnh này để làm tiếp.`)
+  if (missing.length) console.log(`Model không dùng được: ${missing.join(', ')}. Kiểm tra lại tên trong .env.`)
+  const exhausted = stopped.filter(model => !missing.includes(model))
+  if (exhausted.length) console.log(`Hết lượt Gemini hôm nay: ${exhausted.join(', ')}. Phần đã xong được lưu, chạy lại lệnh này (bỏ --redo nếu có) để làm tiếp.`)
+  for (const { category, zip, model } of waiting.filter(item => item.model)) console.log(`Chờ ${model} có lượt để dịch nốt: ${category}/${zip}`)
   if (total.failedLanguages) process.exitCode = 1
 }
 
