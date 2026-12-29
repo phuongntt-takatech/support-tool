@@ -90,7 +90,7 @@ Gói miễn phí có giới hạn yêu cầu **theo ngày**. Khi hết:
 | Draft dở (hết quota, tắt máy, Ctrl+C) | `generate --target debug --resume` |
 | Có template lỗi, muốn thử lại | `generate --target debug --retry-failed` |
 | Đổi model chính, danh sách ngôn ngữ, phiên bản schema hoặc prompt giữa chừng | Tool cảnh báo và hỏi; chạy không có terminal thì thêm `--accept-config-change` |
-| Hết quota và muốn chạy tiếp ngay bằng khoá của project khác | Sửa `GEMINI_API_KEY` trong `.env`, rồi `generate --target debug --resume`. Khoá không nằm trong draft nên không bị coi là đổi cấu hình; phần đã xong được giữ nguyên. Chỉ dùng khoá của project mà bạn được phép dùng |
+| Hết quota và muốn chạy tiếp ngay bằng khoá của project khác | Sửa `GEMINI_API_KEY` trong `.env` (được ưu tiên hơn biến cùng tên trong Windows; khoá cùng project vẫn chung quota), rồi `generate --target debug --resume`. Khoá không nằm trong draft nên không bị coi là đổi cấu hình; phần đã xong được giữ nguyên. Chỉ dùng khoá của project mà bạn được phép dùng |
 | Draft cũ đã publish xong, làm đợt template mới (template đã có thẻ trên Firebase vẫn được bỏ qua); hoặc bỏ draft đang dở | `generate --target debug --regenerate` (draft cũ được giữ ở `output/debug/archive/draft.replaced-<giờ>.json`) |
 | Sinh lại ngay cả template đã có thẻ trên Firebase | thêm `--force`, nên kèm `--collection <tên>` vì nó làm lại mọi template trong phạm vi chạy |
 | Thiếu một số bản dịch (hết quota giữa chừng) | publish phần đã có, rồi chạy `generate` lần nữa: template đã có thẻ chỉ được dịch phần còn thiếu |

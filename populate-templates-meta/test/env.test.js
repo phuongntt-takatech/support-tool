@@ -31,6 +31,14 @@ test('loadEnvFile never overrides variables that are already set', async () => {
   assert.deepEqual(env, { A: 'from-process', B: 'new' })
 })
 
+test('the Gemini key in the file wins over one saved in the system, unless it is empty', async () => {
+  const env = { GEMINI_API_KEY: 'old' }
+  await withEnvFile('GEMINI_API_KEY=\n', path => loadEnvFile(path, env))
+  assert.equal(env.GEMINI_API_KEY, 'old')
+  await withEnvFile('GEMINI_API_KEY=new\n', path => loadEnvFile(path, env))
+  assert.equal(env.GEMINI_API_KEY, 'new')
+})
+
 test('loadEnvFile ignores a missing file', async () => {
   const env = {}
   await loadEnvFile(join(tmpdir(), 'definitely-missing-dir', '.env'), env)
