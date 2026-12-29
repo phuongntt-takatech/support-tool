@@ -10,6 +10,8 @@ import { needsRetry, unstack, verifyLayer } from './verify.js'
 const REQUEST_LOAD = 10000
 const TEXT_LOAD = 20
 const MOST_GROUPS = 3
+// A strong model hangs for minutes and then fails when it has to write all 43 languages at once.
+const MOST_LANGUAGES = 22
 const MOST_SPLITS = 2
 const HINTS = {
   missing: 'the layer is missing',
@@ -37,11 +39,12 @@ function splitTargets(targets, parts) {
   return groups
 }
 
-/** All languages go in one request, unless the poster has a lot of text. */
-export function groupTargets(targets, context) {
+/** Two requests for a normal poster, three when it has a lot of text. The review writes little, so it may take all languages. */
+export function groupTargets(targets, context, mostLanguages = MOST_LANGUAGES) {
   const lengths = new Map(context.layers.map(layer => [layer.id, layer.text.length]))
   const load = Object.values(targets).flat().reduce((sum, id) => sum + (lengths.get(id) ?? 0) + TEXT_LOAD, 0)
-  return splitTargets(targets, Math.min(MOST_GROUPS, Math.ceil(load / REQUEST_LOAD)))
+  const parts = Math.max(Math.ceil(load / REQUEST_LOAD), Math.ceil(Object.keys(targets).length / mostLanguages))
+  return splitTargets(targets, Math.min(MOST_GROUPS, parts))
 }
 
 /** An answer that was cut off or is not JSON is asked again in halves. */
@@ -225,7 +228,7 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
     await save(draft)
     if (skipped.length) await inHalves(Object.fromEntries(skipped.map(language => [language, group[language]])), part => review(part, false))
   }
-  const results = await Promise.allSettled(groupTargets(pendingReview(draft), context).map(group => inHalves(group, part => review(part))))
+  const results = await Promise.allSettled(groupTargets(pendingReview(draft), context, Infinity).map(group => inHalves(group, part => review(part))))
   const quota = results.find(result => result.reason instanceof QuotaExhaustedError)
   if (quota) throw quota.reason
   return results.filter(result => result.status === 'rejected').map(result => result.reason.message.split('\n')[0])

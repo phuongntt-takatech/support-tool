@@ -61,7 +61,7 @@ export function classifyError(error) {
     return { kind: DAILY_QUOTA.test(message) ? 'daily-quota' : 'rate-limit', retryAfterMs }
   }
   if (TRANSIENT_STATUSES.has(status) || TRANSIENT_CODES.has(error?.code) || TRANSIENT_TEXT.test(message)) {
-    return { kind: 'transient', retryAfterMs }
+    return { kind: 'transient', retryAfterMs, status }
   }
   return { kind: 'permanent', retryAfterMs: 0 }
 }
@@ -203,7 +203,7 @@ export function createGemini({
         if (failure.kind === 'rate-limit' || failure.kind === 'transient') {
           if (++attempt >= maxAttempts) throw error
           const waitMs = backoff(attempt, failure.retryAfterMs)
-          onEvent({ type: 'retry', model, reason: failure.kind, waitMs, attempt, maxAttempts })
+          onEvent({ type: 'retry', model, reason: failure.kind, status: failure.status, waitMs, attempt, maxAttempts })
           await sleep(waitMs)
           continue
         }

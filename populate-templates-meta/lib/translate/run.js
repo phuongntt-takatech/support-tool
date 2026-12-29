@@ -61,7 +61,11 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
 export async function runPlans({ plans, config, store, decorOnly = false, log = console.log, onUsage = async () => {}, clock = Date.now, sleep, geminiFactory = createGemini }) {
   const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review || plan.decor)
   const progress = createProgress({ total: work.length, log })
-  const onEvent = event => { if (event.type === 'retry') progress.retry(event) }
+  const onEvent = event => {
+    if (event.type !== 'retry') return
+    const reason = event.reason === 'transient' ? (event.status ? `Google báo lỗi ${event.status}` : 'lỗi mạng') : event.reason
+    progress.retry({ ...event, reason })
+  }
   const pool = createModelPool({ config, geminiFactory, onEvent, log, clock, sleep })
   const fonts = await loadFontSupport()
   const limit = pLimit(TEMPLATES_AT_ONCE)

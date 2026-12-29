@@ -143,7 +143,7 @@ test('a template is translated, checked and not translated again', () => withSto
   const [plan] = await plansFor(store, ['Great party', '50%'])
   assert.deepEqual([plan.status, Object.keys(plan.targets).length], ['translate', 43])
   const { drafts } = await run(store, [plan], gemini)
-  assert.deepEqual(gemini.calls.map(call => call.model).sort(), ['R', 'T'])
+  assert.deepEqual(gemini.calls.map(call => call.model).sort(), ['R', 'T', 'T'])
   assert.deepEqual([summarize(drafts).layers, summarize(drafts).blocked, summarize(drafts).unreviewed], [43, 0, 0])
 
   const saved = await store.load('Party', 'a_zip')
@@ -375,27 +375,28 @@ test('the review moves on too and never uses the model that translated', () => w
   assert.equal(summarize((await runChain(store, only, alone, { ...chain, models: ['A'], reviewModels: ['A'] })).drafts).unreviewed, 43)
 }))
 
-test('a poster with little text needs one request, a long one up to three', () => {
+test('a poster needs two requests, a long one three, and its review may take one', () => {
   const groups = (...texts) => {
     const context = contextOf(...texts)
     return groupTargets(Object.fromEntries(LANGUAGE_CODES.map(language => [language, context.layers.map(layer => layer.id)])), context).map(group => Object.keys(group).length)
   }
-  assert.deepEqual(groups('Great party', 'Join us'), [43])
+  assert.deepEqual(groups('Great party', 'Join us'), [22, 21])
+  assert.deepEqual(groupTargets({ vi: ['Text_0'], de: ['Text_0'] }, contextOf('Great party')).length, 1)
   assert.deepEqual(groups('Great party '.repeat(30)), [22, 21])
   assert.deepEqual(groups(LONG), [15, 14, 14])
   assert.deepEqual(groups(LONG.repeat(9)), [15, 14, 14])
 })
 
 test('an answer that was cut off is asked again in halves', () => withStore(async store => {
-  const cut = fakeGemini({ fail: call => (call.languages.length > 22 ? new InvalidJsonError('cut') : null) })
+  const cut = fakeGemini({ fail: call => (call.languages.length > 11 ? new InvalidJsonError('cut') : null) })
   const { drafts } = await run(store, await plansFor(store, ['Great party']), cut)
-  assert.deepEqual(cut.calls.filter(call => call.model === 'T').map(call => call.languages.length), [43, 22, 21])
-  assert.deepEqual(cut.calls.filter(call => call.model === 'R').map(call => call.languages.length), [43, 22, 21])
+  assert.deepEqual(cut.calls.filter(call => call.model === 'T').map(call => call.languages.length).sort(), [10, 11, 11, 11, 21, 22])
+  assert.deepEqual(cut.calls.filter(call => call.model === 'R').map(call => call.languages.length), [43, 22, 11, 11, 21, 11, 10])
   assert.deepEqual([summarize(drafts).layers, summarize(drafts).unreviewed, drafts[0].failures], [43, 0, {}])
 
   const refused = fakeGemini({ fail: call => (call.model === 'T' && call.languages.includes('vi') ? new InvalidJsonError('no') : null) })
   const { drafts: [draft] } = await run(store, await plansFor(store, ['Great party'], { redo: true }), refused)
-  assert.ok(draft.failures.vi && Object.keys(draft.failures).length <= 11)
+  assert.ok(draft.failures.vi && Object.keys(draft.failures).length <= 6)
   assert.equal(Object.keys(draft.languages).length + Object.keys(draft.failures).length, 43)
 }))
 
