@@ -9,6 +9,18 @@ const NO_SPACES = ['ja', 'zh-Hans', 'th']
 const LONE_MERIDIEM = /^[ap]\.?m\.?$/i
 const SENSES = GLOSSARY.filter(term => term.senses).map(term => term.en)
 
+const LINKS = 'a an the to of for from with and or at in on by our your my is are'.split(' ')
+const WEAK = new Set([...LINKS, ...'up off extra only now all new more get save free us you we be'.split(' ')])
+
+/** Text whose translation depends on the layers next to it: "OFF" is another word after "50%" than after "EXTRA". */
+export function isFragment(text) {
+  if (/\d\s*%/.test(text) && /\boff\b/i.test(text)) return false
+  const words = text.toLowerCase().match(/[\p{L}\p{M}'’]+/gu) ?? []
+  const endsOpen = LINKS.includes(words.at(-1)) && /\p{L}[^\p{L}\d]*$/u.test(text)
+  const spelled = words.every(word => /^[a-z]$/.test(word))
+  return words.length < 2 || spelled || words.every(word => WEAK.has(word)) || endsOpen || ['and', 'or', 'of'].includes(words[0]) || /^\s*&|&\s*$/.test(text)
+}
+
 const namePatterns = new Map()
 function hasSampleName(text, language) {
   if (!namePatterns.has(language)) {
@@ -19,13 +31,24 @@ function hasSampleName(text, language) {
   return namePatterns.get(language).test(text)
 }
 
-/** The parts of a poster that can be taken over as a whole: a phrase with all its layers, or a layer on its own. */
-export function unitsOf(draft) {
+function divide(draft) {
   const translated = id => draft.source[id]?.action === 'translate'
   const phrases = (draft.brief?.phrases ?? []).map(({ layers }) => layers.filter(translated)).filter(ids => ids.length > 1)
   const joined = new Set(phrases.flat())
   const singles = Object.keys(draft.source).filter(id => translated(id) && !joined.has(id)).map(id => [id])
-  return [...phrases, ...singles].filter(ids => !ids.some(id => LONE_MERIDIEM.test(draft.source[id].text.trim()))).map(ids => {
+  return { phrases, singles }
+}
+
+/** Fragments an older version took over from another poster. They are translated again, except what a person corrected. */
+export function wronglyReused(draft, language) {
+  const layers = draft.languages[language]?.layers ?? {}
+  return divide(draft).singles.flat().filter(id => layers[id]?.reused && !layers[id].edited && isFragment(draft.source[id].text))
+}
+
+/** The parts of a poster that can be taken over as a whole: a phrase with all its layers, or a layer that makes sense on its own. */
+export function unitsOf(draft) {
+  const { phrases, singles } = divide(draft)
+  return [...phrases, ...singles.filter(([id]) => !isFragment(draft.source[id].text))].filter(ids => !ids.some(id => LONE_MERIDIEM.test(draft.source[id].text.trim()))).map(ids => {
     const texts = ids.map(id => [draft.source[id].text, Boolean(draft.source[id].stacked)])
     const whole = texts.map(([text]) => text).join(' ').toLowerCase()
     const senses = SENSES.filter(en => whole.includes(en.toLowerCase())).map(en => draft.brief?.senses?.[en] ?? '')

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { QuotaExhaustedError } from '../lib/gemini.js'
 import names from '../lib/translate/data/names.json' with { type: 'json' }
+import { isFragment } from '../lib/translate/memory.js'
 import { modelsOf } from '../lib/translate/models.js'
 import { templateData } from '../lib/translate/report/build.js'
 import { planJobs, plannedRequests, runPlans } from '../lib/translate/run.js'
@@ -147,4 +148,23 @@ test('the next model takes over a shared request when the first has no quota', (
   assert.deepEqual([waiting, drafts.map(draft => modelsOf(draft.languages.vi)[0])], [[], ['B', 'B', 'B']])
   const none = await run(store, await plansFor(store, { 'd.zip': ['Blue ties'], 'e.zip': ['Old bags'] }), gemini, ['A'])
   assert.equal(none.waiting.length, 2)
+}))
+
+test('a word that depends on its neighbours is translated on every poster', () => withStore(async store => {
+  for (const text of ['OFF', 'UP TO', 'Extra off', 'SALE', 'BUY 1', '1 FREE', 'WELCOME TO', 'of the year', '& friends', 'H A P P Y']) assert.equal(isFragment(text), true, text)
+  for (const text of ['SHOP NOW', '50% OFF', 'UP TO 50% OFF', 'For All Merchandise', 'LIMITED TIME ONLY', 'DISCOUNT UP TO 50%', 'BUY NOW!!!', '123 Washington DC,\nNew York']) assert.equal(isFragment(text), false, text)
+
+  await run(store, await plansFor(store, { 'a.zip': ['OFF', 'SHOP NOW'] }), fakeGemini({ word: () => 'abc' }))
+  const gemini = fakeGemini({ word: () => 'xyz' })
+  const { drafts: [draft] } = await run(store, await plansFor(store, { 'b.zip': ['OFF', 'SHOP NOW'] }), gemini)
+  assert.deepEqual(gemini.translations()[0].bodies[0].languages.vi.layers, ['Text_0'])
+
+  draft.languages.vi.layers.Text_0.reused = 'a.zip'
+  draft.languages.de.layers.Text_0 = { ...draft.languages.de.layers.Text_0, reused: 'a.zip', edited: true }
+  await store.save(draft)
+  const [plan] = await plansFor(store, { 'b.zip': ['OFF', 'SHOP NOW'] })
+  assert.deepEqual(plan.targets, { vi: ['Text_0'] })
+  const { drafts: [fixed] } = await run(store, [plan], fakeGemini({ word: () => 'mno' }))
+  const { Text_0, Text_1 } = fixed.languages.vi.layers
+  assert.deepEqual([Text_0.text, Text_0.reused, Text_1.text, Text_1.reused], ['mno', undefined, 'abc', 'a.zip'])
 }))
