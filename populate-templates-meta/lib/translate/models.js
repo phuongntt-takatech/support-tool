@@ -1,7 +1,8 @@
-import { classifyError, QuotaExhaustedError } from '../gemini.js'
+import { classifyError, QuotaExhaustedError, RequestTimeoutError } from '../gemini.js'
 
 const ATTEMPTS = 3
-const REST_MINUTES = [2, 4, 8, 15, 15]
+const TIMEOUT_MS = 3 * 60000
+const REST_MINUTES = [2, 5]
 
 const isMissing = error => Number(error?.status) === 404 || /NOT_FOUND|"code"\s*:\s*404/.test(String(error?.message))
 
@@ -30,16 +31,16 @@ export function createModelPool({ config, geminiFactory, onEvent, log, clock = D
   const resting = new Map()
   let announced = 0
 
-  function rest(model) {
+  function rest(model, why) {
     const { until = 0, times = 0 } = resting.get(model) ?? {}
     if (until > clock() || stopped.has(model)) return
     if (times >= REST_MINUTES.length) {
       stopped.set(model, 'busy')
-      log(`  ${model}: Google quá tải quá lâu, không dùng nữa trong lần chạy này`)
+      log(`  ${model}: ${why} nhiều lần liền, không dùng nữa trong lần chạy này`)
       return
     }
     resting.set(model, { until: clock() + REST_MINUTES[times] * 60000, times: times + 1 })
-    log(`  ${model}: Google đang quá tải, cho nghỉ ${REST_MINUTES[times]} phút`)
+    log(`  ${model}: ${why}, cho nghỉ ${REST_MINUTES[times]} phút và dùng model khác nếu có`)
   }
 
   function clientFor(role, model) {
@@ -50,12 +51,13 @@ export function createModelPool({ config, geminiFactory, onEvent, log, clock = D
         stats: gemini.stats,
         generateJson: async request => {
           try {
-            const answer = await gemini.generateJson(request)
+            const answer = await gemini.generateJson({ ...request, timeoutMs: TIMEOUT_MS })
             resting.delete(model)
             return answer
           } catch (error) {
-            if (!(error instanceof QuotaExhaustedError) && ['transient', 'rate-limit'].includes(classifyError(error).kind)) {
-              rest(model)
+            const silent = error instanceof RequestTimeoutError
+            if (silent || (!(error instanceof QuotaExhaustedError) && ['transient', 'rate-limit'].includes(classifyError(error).kind))) {
+              rest(model, silent ? `không trả lời sau ${TIMEOUT_MS / 60000} phút` : 'Google đang quá tải')
               throw new QuotaExhaustedError([model], error)
             }
             const missing = isMissing(error)

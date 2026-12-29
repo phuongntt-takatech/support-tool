@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import AdmZip from 'adm-zip'
-import { InvalidJsonError, QuotaExhaustedError } from '../lib/gemini.js'
+import { InvalidJsonError, QuotaExhaustedError, RequestTimeoutError } from '../lib/gemini.js'
 import { classifyLayers } from '../lib/translate/classify.js'
 import { readTranslateConfig } from '../lib/translate/config.js'
 import { buildContext, layersFor } from '../lib/translate/context.js'
@@ -420,17 +420,25 @@ test('an overloaded model rests and the next one takes over', () => withStore(as
   assert.deepEqual([modelsIn(drafts[0]), stopped, waiting, drafts[0].failures], [['B'], [], [], {}])
 }))
 
-test('when every model is overloaded it waits, and gives up only after a long time', () => withStore(async store => {
+test('a model that does not answer in time is replaced without asking it again', () => withStore(async store => {
+  const gemini = fakeGemini({ fail: call => (call.model === 'A' ? new RequestTimeoutError('A', 180000) : null) })
+  const { drafts, waiting } = await runChain(store, await plansFor(store, ['Great party']), gemini)
+  assert.deepEqual([modelsIn(drafts[0]), waiting, drafts[0].failures], [['B'], [], {}])
+  assert.equal(gemini.calls.filter(call => call.model === 'A').length, 2)
+}))
+
+test('when every model is overloaded it waits a little, then stops', () => withStore(async store => {
   let now = 0
   const time = { clock: () => now, sleep: async ms => { now += ms } }
   const busyUntil = minutes => fakeGemini({ fail: call => (call.model === 'T' && now < minutes * 60000 ? overloaded() : null) })
   const go = async (minutes, options) => runPlans({ plans: await plansFor(store, ['Great party'], options), config, store, geminiFactory: busyUntil(minutes).factory, log: () => {}, ...time })
-  const short = await go(5)
+  const short = await go(4)
   assert.deepEqual([summarize(short.drafts).layers, short.stopped], [43, []])
-  assert.ok(now >= 5 * 60000 && now < 20 * 60000)
+  assert.ok(now >= 4 * 60000 && now < 10 * 60000)
   now = 0
   const long = await go(600, { redo: true })
   assert.deepEqual([long.busy, long.waiting.length], [['T'], 1])
+  assert.ok(now < 10 * 60000)
 }))
 
 test('templates are left alone when no model is left', () => withStore(async store => {

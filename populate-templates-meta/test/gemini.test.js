@@ -376,3 +376,13 @@ test('readGeminiConfig validates rpm and thinking budget', () => {
   assert.throws(() => readGeminiConfig({ ...base, GEMINI_THINKING_BUDGET: '-5' }), /GEMINI_THINKING_BUDGET/)
   assert.throws(() => readGeminiConfig({ ...base, GEMINI_THINKING_BUDGET: '1.5' }), /GEMINI_THINKING_BUDGET/)
 })
+
+test('a request without an answer is stopped and not sent again', async () => {
+  const configs = []
+  const gemini = createGemini({ apiKey: 'k', models: ['m'], rpm: 60000, clientFactory: () => ({ models: { generateContent: async ({ config }) => {
+    configs.push(config.httpOptions)
+    throw Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })
+  } } }) })
+  await assert.rejects(gemini.generateJson({ parts: [], timeoutMs: 180000 }), { name: 'RequestTimeoutError' })
+  assert.deepEqual(configs, [{ timeout: 180000 }])
+})

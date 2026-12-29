@@ -217,7 +217,7 @@ async function runTranslate(options) {
   }
   if (missing.length) console.log(`Model không dùng được: ${missing.join(', ')}. Kiểm tra lại tên trong .env.`)
   const exhausted = stopped.filter(model => !missing.includes(model) && !busy.includes(model))
-  if (busy.length) console.log(`Google quá tải quá lâu: ${busy.join(', ')}. Chạy lại sau để làm tiếp.`)
+  if (busy.length) console.log(`Google quá tải hoặc không trả lời: ${busy.join(', ')}. Phần đã xong được lưu, chạy lại sau để làm tiếp.`)
   if (exhausted.length) console.log(`Hết lượt Gemini hôm nay: ${exhausted.join(', ')}. Phần đã xong được lưu, chạy lại lệnh này (bỏ --redo nếu có) để làm tiếp.`)
   if (waiting.length) console.log(`Không còn model nào để dịch, còn dở ${waiting.length} template:`)
   for (const { category, zip, languages } of waiting) console.log(`  ${category}/${zip}: thiếu ${languages.length} ngôn ngữ`)

@@ -28,6 +28,13 @@ export class QuotaExhaustedError extends Error {
   }
 }
 
+export class RequestTimeoutError extends Error {
+  constructor(model, timeoutMs) {
+    super(`${model} did not answer within ${Math.round(timeoutMs / 1000)} seconds`)
+    this.name = 'RequestTimeoutError'
+  }
+}
+
 export class EmptyResponseError extends Error {
   constructor(finishReason, blockReason) {
     super(`Empty AI response (finishReason=${finishReason ?? 'UNKNOWN'}${blockReason ? `, blockReason=${blockReason}` : ''})`)
@@ -173,7 +180,7 @@ export function createGemini({
     return Math.min(Math.max(retryAfterMs, exponential) * (1 + random() * 0.1), maxDelayMs)
   }
 
-  async function generate({ parts, systemInstruction, maxOutputTokens, temperature, responseMimeType }) {
+  async function generate({ parts, systemInstruction, maxOutputTokens, temperature, responseMimeType, timeoutMs }) {
     const config = {
       systemInstruction,
       maxOutputTokens,
@@ -181,6 +188,7 @@ export function createGemini({
       responseMimeType,
       safetySettings: SAFETY_SETTINGS,
       ...(thinkingBudget === undefined ? {} : { thinkingConfig: { thinkingBudget } }),
+      ...(timeoutMs ? { httpOptions: { timeout: timeoutMs } } : {}),
     }
     const contents = [{ role: 'user', parts }]
 
@@ -193,6 +201,7 @@ export function createGemini({
       try {
         response = await client.models.generateContent({ model, contents, config })
       } catch (error) {
+        if (timeoutMs && error?.name === 'AbortError') throw new RequestTimeoutError(model, timeoutMs)
         const failure = classifyError(error)
         const quotaStreak = failure.kind === 'rate-limit' && ++consecutiveQuotaErrors >= consecutiveQuotaLimit
         if (failure.kind === 'daily-quota' || quotaStreak) {
