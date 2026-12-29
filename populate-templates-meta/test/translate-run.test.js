@@ -284,9 +284,12 @@ test('a draft made before posters were read gets its phrases reviewed without tr
 test('the model list of the search tool is used, and the review starts at its own model', () => {
   const env = { GEMINI_API_KEY: 'k', GEMINI_MODEL: 'best', GEMINI_FALLBACK_MODELS: 'good, gemini-3.6-flash,lite,best' }
   const { model, models, reviewModels } = readTranslateConfig(env)
-  assert.deepEqual([model, models], ['gemini-3.8-flash', ['best', 'good', 'gemini-3.6-flash', 'lite']])
-  assert.deepEqual(reviewModels, ['gemini-3.6-flash', 'lite', 'good', 'best'])
-  assert.deepEqual(readTranslateConfig({ ...env, TRANSLATE_MODEL: 'good' }).models, ['good', 'best', 'gemini-3.6-flash', 'lite'])
+  assert.deepEqual([model, models], ['gemini-3.8-flash', ['best', 'good', 'gemini-3.6-flash']])
+  assert.deepEqual(reviewModels, ['lite'])
+  assert.deepEqual(readTranslateConfig({ ...env, GEMINI_FALLBACK_MODELS: 'good,gemini-3.6-flash,other' }).reviewModels, ['gemini-3.6-flash', 'other', 'good', 'best'])
+  assert.deepEqual(readTranslateConfig({ ...env, TRANSLATE_REVIEW_MODEL: 'good' }).reviewModels, ['good', 'lite'])
+  assert.deepEqual(readTranslateConfig({ ...env, TRANSLATE_MODEL: 'lite' }).models, ['lite', 'best', 'good', 'gemini-3.6-flash'])
+  assert.deepEqual(readTranslateConfig({ ...env, TRANSLATE_MODEL: 'good' }).models, ['good', 'best', 'gemini-3.6-flash'])
   assert.deepEqual(readTranslateConfig({ ...env, TRANSLATE_FALLBACK_MODELS: 'x,y' }).models, ['gemini-3.8-flash', 'x', 'y'])
   assert.deepEqual(readTranslateConfig({ GEMINI_API_KEY: 'k', GEMINI_MODEL: 'gemini-3.6-flash' }).models, ['gemini-3.8-flash', 'gemini-3.6-flash'])
 })

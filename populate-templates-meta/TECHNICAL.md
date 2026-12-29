@@ -191,7 +191,8 @@ node translate.js export
 - Quy tắc: `lib/translate/brief.js`, `lib/translate/decor.js` và `READ_SYSTEM` trong `lib/translate/prompt.js`. Đổi quyết định trong báo cáo, ở mục "Chữ trang trí".
 
 - Model dịch lấy theo thứ tự `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` của tool Search. `TRANSLATE_MODEL` (nếu có) được thử trước; `TRANSLATE_FALLBACK_MODELS` thay cả danh sách đó.
-- Model đọc hiểu và kiểm tra bắt đầu từ `TRANSLATE_REVIEW_MODEL` (mặc định `gemini-3.6-flash`), rồi tới các model xếp sau nó trong danh sách.
+- Model có chữ `lite` trong tên không dịch (thử ngày 2026-12-29: sai chính tả nhiều ngôn ngữ), chỉ đọc hiểu poster và kiểm tra chéo. Muốn dịch bằng model lite thì ghi rõ trong `TRANSLATE_MODEL`.
+- Đọc hiểu và kiểm tra dùng `TRANSLATE_REVIEW_MODEL` (nếu có), rồi tới các model lite, không tốn lượt của model dịch. Danh sách không có model lite thì dùng `gemini-3.6-flash` rồi tới các model xếp sau nó.
 - Model hết lượt hoặc không tồn tại thì tool tự chuyển sang model kế tiếp. Trong một lần chạy, mỗi model chỉ dịch hoặc chỉ kiểm tra.
 - Hết lượt giữa chừng thì model kế tiếp dịch nốt ngay các ngôn ngữ còn thiếu. Mỗi ngôn ngữ của một template chỉ do một model dịch: đổi model giữa một ngôn ngữ thì dịch lại trọn ngôn ngữ đó, trừ chữ người đã sửa.
 - Tool chỉ dừng khi không còn model nào cho việc đó. Báo cáo ghi từng ngôn ngữ do model nào dịch.
