@@ -208,8 +208,8 @@ test('the translate menu runs the matching command', async () => {
     return calls[0]
   }
   assert.deepEqual(await pick('1', ''), ['run', '--all', '--dry-run'])
-  assert.deepEqual(await pick('2', 'New Year', ''), ['run', '--collection', 'New Year', '--limit', '1'])
-  assert.deepEqual(await pick('3', 'Spa', '5'), ['run', '--collection', 'Spa', '--limit', '5', '--retry-failed'])
+  assert.deepEqual(await pick('2', 'New Year'), ['run', '--collection', 'New Year'])
+  assert.deepEqual(await pick('3', ''), ['run', '--all', '--retry-failed'])
   assert.deepEqual(await pick('4'), ['report'])
   assert.deepEqual(await pick('5', '"C:\\a b\\ban-sua.json"'), ['import', 'C:\\a b\\ban-sua.json'])
   assert.deepEqual(await pick('6', 'Spa'), ['publish', '--collection', 'Spa', '--dry-run'])

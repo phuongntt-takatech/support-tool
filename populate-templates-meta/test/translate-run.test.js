@@ -370,6 +370,18 @@ test('the review moves on too and never uses the model that translated', () => w
   assert.equal(summarize((await runChain(store, only, alone, { ...chain, models: ['A'], reviewModels: ['A'] })).drafts).unreviewed, 43)
 }))
 
+test('templates are left alone when no model is left', () => withStore(async store => {
+  const jobs = Array.from({ length: 30 }, (_, index) => ({ categoryKey: 'Party', category: 'Party', zip: `${index}.zip` }))
+  const plans = await planJobs({ jobs, store, publishedOf: () => ({}), load: async () => ({ layers: layersOf(['Great party']), preview: null }) })
+  const logs = []
+  const run = model => runPlans({ plans, config: chain, store, log: line => logs.push(line), geminiFactory: fakeGemini({ fail: call => (model(call.model) ? quotaOf(call.model) : null) }).factory })
+  const { notReached, waiting, drafts } = await run(model => model !== 'R')
+  assert.ok(notReached > 20)
+  assert.equal(notReached + waiting.length, 30)
+  assert.equal(drafts.some(draft => Object.keys(draft.languages).length), false)
+  assert.ok(logs.length < 20)
+}))
+
 test('reading stops once enough templates need work', () => withStore(async store => {
   const read = []
   const jobs = Array.from({ length: 40 }, (_, index) => ({ categoryKey: 'Party', category: 'Party', zip: `${index}.zip` }))

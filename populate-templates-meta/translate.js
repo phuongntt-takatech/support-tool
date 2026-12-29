@@ -204,7 +204,7 @@ async function runTranslate(options) {
   const models = setup ? { ...config, models: [setup.model], reviewModels: [setup.reviewModel] } : config
   if (setup) await saveTrial(root, setup)
   console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.models.join(' → ')}.\nModel đọc hiểu và kiểm tra: ${models.reviewModels.join(' → ')}.`)
-  const { stopped, missing, waiting, stats, drafts } = await runPlans({
+  const { stopped, missing, waiting, notReached, stats, drafts } = await runPlans({
     plans: work, config: models, store: createStore(join(root, 'draft')), decorOnly,
     onUsage: await createRunLog(root, { models: models.models, reviewModels: models.reviewModels, templates: work.length }),
   })
@@ -220,6 +220,7 @@ async function runTranslate(options) {
   if (exhausted.length) console.log(`Hết lượt Gemini hôm nay: ${exhausted.join(', ')}. Phần đã xong được lưu, chạy lại lệnh này (bỏ --redo nếu có) để làm tiếp.`)
   if (waiting.length) console.log(`Không còn model nào để dịch, còn dở ${waiting.length} template:`)
   for (const { category, zip, languages } of waiting) console.log(`  ${category}/${zip}: thiếu ${languages.length} ngôn ngữ`)
+  if (notReached) console.log(`Còn ${notReached} template chưa làm tới vì hết lượt. Khi có lượt mới (thường khoảng 14–15h), chạy lại để làm tiếp.`)
   if (total.failedLanguages) process.exitCode = 1
 }
 

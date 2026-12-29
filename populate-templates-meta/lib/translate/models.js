@@ -70,6 +70,8 @@ export function createModelPool({ config, geminiFactory, onEvent, log }) {
 
   return {
     pick,
+    /** Is a model left for this role? Unlike pick, it does not reserve one. */
+    has: role => chains[role].some(model => free(role, model)),
     usage,
     stopped: reason => [...stopped].filter(([, why]) => !reason || why === reason).map(([model]) => model),
     stats: () => Object.fromEntries([...clients].map(([model, client]) => [model, client.stats()])),

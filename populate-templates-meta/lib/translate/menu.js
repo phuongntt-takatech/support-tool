@@ -2,7 +2,7 @@ const LINE = '─'.repeat(64)
 
 const ITEMS = [
   ['1', 'Xem còn template nào chưa dịch đủ (không gọi Gemini)'],
-  ['2', 'Dịch phần còn thiếu'],
+  ['2', 'Dịch hết phần còn thiếu (chạy lại để làm tiếp)'],
   ['3', 'Gửi lại phần lỗi hoặc còn tiếng Anh'],
   ['4', 'Tạo và mở báo cáo để soát'],
   ['5', 'Nhập bản sửa tải từ báo cáo'],
@@ -32,9 +32,8 @@ export async function runTranslateItem(choice, { ask, run, log, openReport }) {
     log('Bản dịch đã có trên DEBUG được giữ nguyên. Khi được hỏi, gõ đúng PUBLISH DEBUG (chữ hoa) rồi Enter.\n')
     return run(['publish', ...scope])
   }
-  const limit = await ask('Dịch tối đa mấy template? (Enter = 1): ')
-  if (limit === null) return log('Huỷ.')
-  return run(['run', ...scope, '--limit', limit || '1', ...(choice === '3' ? ['--retry-failed'] : [])])
+  log('Tool làm hết phần còn thiếu, model này hết lượt thì chuyển model khác. Bấm Ctrl+C để dừng, phần đã xong được lưu.\n')
+  return run(['run', ...scope, ...(choice === '3' ? ['--retry-failed'] : [])])
 }
 
 export async function runTranslateMenu(tools) {

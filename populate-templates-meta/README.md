@@ -68,7 +68,7 @@ Dòng `Draft:` ở đầu cho biết bạn đang ở bước nào. Chỉ mục *
 
 ```text
   1. Xem còn template nào chưa dịch đủ (không gọi Gemini)
-  2. Dịch phần còn thiếu
+  2. Dịch hết phần còn thiếu (chạy lại để làm tiếp)
   3. Gửi lại phần lỗi hoặc còn tiếng Anh
   4. Tạo và mở báo cáo để soát
   5. Nhập bản sửa tải từ báo cáo

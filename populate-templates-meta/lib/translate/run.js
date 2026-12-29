@@ -66,6 +66,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   const fonts = await loadFontSupport()
   const limit = pLimit(TEMPLATES_AT_ONCE)
   const waiting = []
+  let notReached = 0
   const startedAt = clock()
   let resentTexts = 0
   const reportUsage = () => onUsage({ durationMs: clock() - startedAt, resentTexts, translate: pool.usage('translate'), review: pool.usage('review') })
@@ -122,6 +123,11 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   progress.begin()
   try {
     await Promise.all(work.map(plan => limit(async () => {
+      const translates = !decorOnly && Object.keys(plan.targets).length > 0
+      if ((plan.asksAI && !pool.has('review')) || (translates && !pool.has('translate'))) {
+        notReached++
+        return
+      }
       const label = { collectionTitle: plan.category, zipName: plan.zip }
       const { context, draft, preview, poster } = plan
       let outcome = 'done'
@@ -157,7 +163,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
     progress.end()
     await reportUsage()
   }
-  return { stopped: pool.stopped(), missing: pool.stopped('missing'), waiting, stats: pool.stats(), drafts: work.map(plan => plan.draft) }
+  return { stopped: pool.stopped(), missing: pool.stopped('missing'), waiting, notReached, stats: pool.stats(), drafts: work.map(plan => plan.draft) }
 }
 
 export function summarize(drafts) {
