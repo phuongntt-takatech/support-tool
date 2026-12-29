@@ -11,7 +11,7 @@ import { buildContext, layersFor } from '../lib/translate/context.js'
 import { buildWorkbook, exportRows } from '../lib/translate/export.js'
 import { LANGUAGE_CODES } from '../lib/translate/languages.js'
 import { translateRequest } from '../lib/translate/prompt.js'
-import { modelsOf, translatorsOf } from '../lib/translate/models.js'
+import { createModelPool, modelsOf, translatorsOf } from '../lib/translate/models.js'
 import { hasWork, planJobs, runPlans, summarize } from '../lib/translate/run.js'
 import { createStore } from '../lib/translate/store.js'
 import { groupTargets } from '../lib/translate/translate.js'
@@ -443,7 +443,7 @@ test('a model that does not answer in time is replaced without asking it again',
   const gemini = fakeGemini({ fail: call => (call.model === 'A' ? new RequestTimeoutError('A', 180000) : null) })
   const { drafts, waiting } = await runChain(store, await plansFor(store, ['Great party']), gemini)
   assert.deepEqual([modelsIn(drafts[0]), waiting, drafts[0].failures], [['B'], [], {}])
-  assert.equal(gemini.calls.filter(call => call.model === 'A').length, 2)
+  assert.equal(gemini.calls.filter(call => call.model === 'A').length, 1)
 }))
 
 test('when every model is overloaded it waits a little, then stops', () => withStore(async store => {
@@ -457,8 +457,48 @@ test('when every model is overloaded it waits a little, then stops', () => withS
   now = 0
   const long = await go(600, { redo: true })
   assert.deepEqual([long.busy, long.waiting.length], [['T'], 1])
-  assert.ok(now < 10 * 60000)
+  assert.ok(now >= 75 * 60000 && now < 90 * 60000)
+  assert.deepEqual(long.failures, { T: 5 })
 }))
+
+test('a model that is no longer free is left out instead of failing the poster', () => withStore(async store => {
+  const gemini = fakeGemini({ fail: call => (call.model === 'A' ? Object.assign(new Error('{"error":{"code":400,"status":"FAILED_PRECONDITION","message":"enable billing"}}'), { status: 400 }) : null) })
+  const { drafts, missing } = await runChain(store, await plansFor(store, ['Great party']), gemini)
+  assert.deepEqual([modelsIn(drafts[0]), missing, drafts[0].failures], [['B'], ['A'], {}])
+}))
+
+test('strong models are asked once and carefully, lite models faster and again', async () => {
+  const options = {}
+  let running = 0
+  let most = 0
+  let fail = false
+  const pool = createModelPool({
+    config: { apiKey: 'k', rpm: 5, models: ['A', 'B'], reviewModels: ['x-lite'] }, log: () => {}, onEvent: () => {},
+    geminiFactory: ({ models: [model], rpm, maxAttempts }) => {
+      options[model] = [rpm, maxAttempts]
+      return { stats: () => ({}), generateJson: async () => {
+        most = Math.max(most, ++running)
+        await new Promise(resolve => setTimeout(resolve, 5))
+        running--
+        if (fail) throw overloaded()
+        return { json: {}, model }
+      } }
+    },
+  })
+  const { gemini } = await pool.pick('translate')
+  await pool.pick('review')
+  assert.deepEqual(options, { A: [5, 1], 'x-lite': [12, 3] })
+
+  const ask = count => Promise.allSettled(Array.from({ length: count }, () => gemini.generateJson({})))
+  const first = ask(3)
+  assert.equal((await pool.pick('translate')).model, 'B')
+  assert.ok((await first).every(result => result.status === 'fulfilled'))
+  assert.equal(most, 2)
+  fail = true
+  await ask(6)
+  assert.deepEqual(pool.failures(), { A: 2 })
+  assert.equal((await pool.pick('translate')).model, 'B')
+})
 
 test('templates are left alone when no model is left', () => withStore(async store => {
   const jobs = Array.from({ length: 30 }, (_, index) => ({ categoryKey: 'Party', category: 'Party', zip: `${index}.zip` }))

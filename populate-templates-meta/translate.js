@@ -204,7 +204,7 @@ async function runTranslate(options) {
   const models = setup ? { ...config, models: [setup.model], reviewModels: [setup.reviewModel] } : config
   if (setup) await saveTrial(root, setup)
   console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.models.join(' → ')}.\nModel đọc hiểu và kiểm tra: ${models.reviewModels.join(' → ')}.`)
-  const { stopped, missing, busy, waiting, notReached, reusedTexts, stats, drafts } = await runPlans({
+  const { stopped, missing, busy, waiting, notReached, reusedTexts, failures, stats, drafts } = await runPlans({
     plans: work, config: models, store: createStore(join(root, 'draft')), decorOnly,
     onUsage: await createRunLog(root, { models: models.models, reviewModels: models.reviewModels, templates: work.length }),
   })
@@ -212,7 +212,7 @@ async function runTranslate(options) {
   console.log(`\nĐã dịch ${total.layers} chữ. Bị chặn: ${total.blocked}. Cảnh báo: ${total.warnings}. AI nghi có lỗi: ${total.suspicious}. Chưa kiểm tra chéo: ${total.unreviewed}. Đổi font: ${total.fonts}. Chữ trang trí giữ nguyên: ${total.decor}.`)
   if (reusedTexts) console.log(`Dùng lại ${reusedTexts} chữ đã dịch và kiểm tra ở poster khác cùng category, không tốn lượt dịch.`)
   if (total.phrases) console.log(`${total.phrases} cụm từ đọc liền bị AI nghi sai. Xem trong báo cáo, hoặc chạy lại lệnh này với --retry-failed để dịch lại các cụm đó.`)
-  for (const [model, usage] of Object.entries(stats)) console.log(`${model}: ${usage.requests} yêu cầu, ${usage.promptTokens} token vào, ${usage.outputTokens + usage.thoughtsTokens} token ra`)
+  for (const [model, usage] of Object.entries(stats)) console.log(`${model}: ${usage.requests} yêu cầu, ${usage.promptTokens} token vào, ${usage.outputTokens + usage.thoughtsTokens} token ra${failures[model] ? `, ${failures[model]} lần Google quá tải hoặc không trả lời (có thể vẫn bị trừ lượt)` : ''}`)
   for (const draft of drafts) {
     for (const [language, message] of Object.entries(draft.failures)) console.error(`LỖI ${draft.category}/${draft.zip} ${language}: ${message}`)
   }

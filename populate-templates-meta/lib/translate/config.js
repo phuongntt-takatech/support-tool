@@ -2,7 +2,7 @@ import { readGeminiConfig } from '../gemini.js'
 
 const DEFAULT_MODEL = 'gemini-3.8-flash'
 const DEFAULT_REVIEW_MODEL = 'gemini-3.6-flash'
-const isLite = model => /(^|-)lite(-|$)/i.test(model)
+export const isLite = model => /(^|-)lite(-|$)/i.test(model)
 const listOf = value => (value ?? '').split(',').map(model => model.trim()).filter(Boolean)
 
 /**

@@ -102,7 +102,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   const startedAt = clock()
   let resentTexts = 0
   let reusedTexts = 0
-  const reportUsage = () => onUsage({ durationMs: clock() - startedAt, resentTexts, reusedTexts, translate: pool.usage('translate'), review: pool.usage('review') })
+  const reportUsage = () => onUsage({ durationMs: clock() - startedAt, resentTexts, reusedTexts, failures: pool.failures(), translate: pool.usage('translate'), review: pool.usage('review') })
 
   /** Runs one step, moving to the next review model as long as there is one. False when all are out of quota. */
   async function withReviewer(draft, step) {
@@ -239,7 +239,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
     progress.end()
     await reportUsage()
   }
-  return { stopped: pool.stopped(), missing: pool.stopped('missing'), busy: pool.stopped('busy'), waiting, notReached, reusedTexts, stats: pool.stats(), drafts: work.map(plan => plan.draft) }
+  return { stopped: pool.stopped(), missing: pool.stopped('missing'), busy: pool.stopped('busy'), waiting, notReached, reusedTexts, failures: pool.failures(), stats: pool.stats(), drafts: work.map(plan => plan.draft) }
 }
 
 export function summarize(drafts) {

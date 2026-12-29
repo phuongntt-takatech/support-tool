@@ -205,7 +205,10 @@ node translate.js export
 - Giả lập trên 1.279 template (2026-12-29): từ 2.577 còn khoảng 1.560 yêu cầu dịch, chưa tính gửi lại.
 - Câu trả lời bị cụt hoặc hỏng JSON thì tool tự chia đôi nhóm ngôn ngữ và gửi lại, tối đa hai lần chia.
 - AI kiểm tra bỏ sót ngôn ngữ nào thì tool hỏi lại tối đa hai lần. Vẫn thiếu thì ngôn ngữ đó còn ở trạng thái chưa kiểm tra và lần chạy sau làm tiếp.
-- Google báo quá tải, hoặc không trả lời sau 3 phút, thì model đó nghỉ 2 phút (lần sau 5 phút) và model kế tiếp làm thay. Lỗi lần thứ ba liên tiếp thì bỏ model đó trong lần chạy. Không còn model nào thì tool lưu lại và dừng.
+- Model mạnh chỉ có khoảng 20 lượt mỗi ngày và lần lỗi có vẻ cũng bị trừ lượt (2026-12-29: AI Studio ghi 113 lượt, chỉ có 22 câu trả lời; tài liệu Google không nói rõ). Vì vậy khi Google quá tải, hoặc không trả lời sau 3 phút, tool không gửi lại ngay: model đó nghỉ 5, 10, 20 rồi 40 phút, model khác làm thay, lỗi lần thứ năm liên tiếp thì bỏ trong lần chạy. Model chưa trả lời được câu nào thì mỗi lúc chỉ nhận 1 yêu cầu, sau đó tối đa 2.
+- Model lite (500 lượt mỗi ngày) vẫn thử lại 3 lần, nghỉ 2 rồi 5 phút, và gửi 12 yêu cầu mỗi phút (Google cho 15). Model mạnh theo `GEMINI_RPM`.
+- Poster mới được giao cho model đang rảnh nhất, để các model làm song song vì RPM tính riêng từng model.
+- Theo tài liệu Google (2026-12-29), `gemini-3.8-flash` miễn phí đến hết 2026-12-31. Model không dùng được nữa thì tool tự bỏ qua. Decision và Antigravity không dùng được để dịch: Decision không viết ra chữ, Antigravity chạy bằng API khác.
 - Sửa prompt trong `lib/translate/prompt.js` thì tăng `PROMPT_VERSION`.
 - Quy tắc máy kiểm tra: `lib/translate/verify.js`. Bản nháp cũ được kiểm tra lại theo quy tắc mới mỗi lần chạy.
 
