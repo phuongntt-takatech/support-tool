@@ -198,7 +198,11 @@ node translate.js export
 - Tool chỉ dừng khi không còn model nào cho việc đó. Báo cáo ghi từng ngôn ngữ do model nào dịch.
 - Bản thử `--trial` không tự chuyển model, mặc định dịch bằng `gemini-3.8-flash`.
 - Khoá API, `GEMINI_RPM` và lượt của từng model dùng chung với tool Search.
-- Mỗi template ít chữ tốn 1 yêu cầu đọc hiểu, 2 yêu cầu dịch (22 và 21 ngôn ngữ), 1 yêu cầu kiểm tra chéo và tối đa 1 yêu cầu gửi lại. Template nhiều chữ chia thành 3 nhóm. Gửi cả 43 ngôn ngữ một lần thì `gemini-helium` treo vài phút rồi lỗi (thử ngày 2026-12-29). Các mức chia (`REQUEST_LOAD` trong `lib/translate/translate.js`).
+- Mỗi template ít chữ, nếu dịch riêng, tốn 1 yêu cầu đọc hiểu, 2 yêu cầu dịch (22 và 21 ngôn ngữ), 1 yêu cầu kiểm tra chéo và tối đa 1 yêu cầu gửi lại. Template nhiều chữ chia thành 3 nhóm. Gửi cả 43 ngôn ngữ một lần thì `gemini-helium` treo vài phút rồi lỗi (thử ngày 2026-12-29). Các mức chia (`REQUEST_LOAD` trong `lib/translate/translate.js`).
+- Dùng lại câu đã dịch (`lib/translate/memory.js`): chữ gốc giống hệt, cùng category, cùng nghĩa thì lấy bản dịch đã qua kiểm tra chéo hoặc do người sửa, không tốn yêu cầu dịch. Cụm từ tách nhiều layer chỉ dùng lại cả cụm. Không dùng lại chữ có tên mẫu, chữ AM/PM đứng riêng, chữ bị nghi lỗi. Chữ lấy lại vẫn được kiểm tra trên poster mới và báo cáo ghi lấy từ poster nào. `--redo` không lấy từ bản nháp cũ.
+- Vì vậy một ngôn ngữ của poster có thể có câu lấy lại từ model khác. Phần dịch mới vẫn chỉ do một model làm, và model được xem các câu lấy lại để giữ cách xưng hô.
+- Poster ít chữ cùng category được dịch chung, tối đa 6 poster và tối đa mức `TOGETHER_LOAD` mỗi yêu cầu (mức đã chạy được thật). AI bỏ sót poster nào thì hỏi lại poster đó; lỗi cả yêu cầu thì tách ra từng poster.
+- Giả lập trên 1.279 template (2026-12-29): từ 2.577 còn khoảng 1.560 yêu cầu dịch, chưa tính gửi lại.
 - Câu trả lời bị cụt hoặc hỏng JSON thì tool tự chia đôi nhóm ngôn ngữ và gửi lại, tối đa hai lần chia.
 - AI kiểm tra bỏ sót ngôn ngữ nào thì tool hỏi lại tối đa hai lần. Vẫn thiếu thì ngôn ngữ đó còn ở trạng thái chưa kiểm tra và lần chạy sau làm tiếp.
 - Google báo quá tải, hoặc không trả lời sau 3 phút, thì model đó nghỉ 2 phút (lần sau 5 phút) và model kế tiếp làm thay. Lỗi lần thứ ba liên tiếp thì bỏ model đó trong lần chạy. Không còn model nào thì tool lưu lại và dừng.

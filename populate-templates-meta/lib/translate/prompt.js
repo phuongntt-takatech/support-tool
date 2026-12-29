@@ -3,7 +3,7 @@ import { phrasesFor } from './brief.js'
 import { languageRules, layersFor, timesFor } from './context.js'
 import { graphemes, languageName } from './languages.js'
 
-export const PROMPT_VERSION = 5
+export const PROMPT_VERSION = 6
 
 const TRANSLATE_SYSTEM = `You localize the text of ready-made poster templates for a poster editing app. For each requested language, write what a native-speaking designer would put on this poster. Never translate word by word.
 
@@ -23,6 +23,7 @@ RULES
 2e. SENTENCES, wishes and slogans: take the message, put the English sentence aside, and write what a copywriter of that language would write for this occasion. Replace English figures of speech and verbs that sound translated by the usual expression, and read the result aloud: if it sounds like a translation, write it again. Example in Vietnamese: "Love is in the air" is "Tình yêu ngập tràn", not "Tình yêu ở trong không khí"; "Make memories that last a lifetime" is "Lưu giữ kỷ niệm trọn đời", not "Tạo ra những ký ức kéo dài cả đời". The message itself stays complete.
 2f. Layers with "rewrite": true hold sentences. Work in two steps and return both. First "draft:<layer id>": the complete meaning as running text on one line. Then "<layer id>": the final text. For the final text, look only at your draft, not at the English, find every expression that a native speaker would not use in a greeting card or on a poster, and replace it. Usual signs are a literal verb ("celebrate the moments", "embrace the days"), an abstract subject that acts like a person, and a relative clause copied from English. Only then divide it over the lines, at natural pauses. The final text must differ from the draft when the draft still sounds translated.
 2c. "fixed" lists layers of the same phrase that are already translated and stay as they are: complete the phrase around them.
+2g. "done" lists other layers of the poster that are already translated and stay as they are: use the same form of address and the same words for the same things. Never return them.
 3. "lines" is the exact number of lines. Separate lines with \\n and spread the words sensibly over the lines.
 4. "protected" parts (phone numbers, web, email, accounts, street addresses) must appear unchanged, character by character.
 5. Keep every number that is in the layer. Use only the digits 0-9. Do not add numbers.
@@ -39,6 +40,12 @@ RULES
 
 OUTPUT
 Only JSON: {"<language code>": {"<phrase id>": "<the whole phrase>", "<layer id>": "<translation>"}}, with exactly the requested languages and layers. For each language write its phrases first, then the layers, with each draft directly before its layer.`
+
+const SEVERAL_POSTERS = `
+
+SEVERAL POSTERS
+This request holds more than one poster. Each poster has its own image, followed by its own JSON with "poster" as its name. Treat every poster as a separate job: its texts, tone, names and languages belong to that poster only. A layer id such as "Text_1" is a different text on every poster.
+The output has one more level: {"<poster>": {"<language code>": {"<phrase id>": "<the whole phrase>", "<layer id>": "<translation>"}}}, with every poster of the request.`
 
 const REVIEW_SYSTEM = `You check translations of poster templates. You did not write them. For each language and layer, translate the text back into English literally, then judge it against the original poster.
 
@@ -144,21 +151,40 @@ function describeLayer(layer, meaning) {
 }
 
 /** targets: { <language>: [layer ids] }; textOf(language, id): saved translation or undefined; corrections: { <language>: { <layer id>: { previous, problems } } } */
-export function translateRequest({ context, preview, targets, corrections, textOf = () => undefined }) {
+export function translateRequest(poster) {
+  const parts = translateParts(poster)
+  if (poster.corrections) parts.push(correctionPart(poster.corrections))
+  return { systemInstruction: TRANSLATE_SYSTEM, parts, maxOutputTokens: 65536 }
+}
+
+export const posterName = index => `P${index + 1}`
+
+/** posters: a list of what translateRequest takes. The answer has the poster names as its first level. */
+export function translateTogetherRequest(posters) {
+  const parts = posters.flatMap((poster, index) => translateParts(poster, posterName(index)))
+  const corrections = Object.fromEntries(posters.map((poster, index) => [posterName(index), poster.corrections]).filter(([, value]) => value))
+  if (Object.keys(corrections).length) parts.push(correctionPart(corrections))
+  return { systemInstruction: TRANSLATE_SYSTEM + SEVERAL_POSTERS, parts, maxOutputTokens: 65536 }
+}
+
+const correctionPart = corrections => textPart(`Your previous answer broke some rules. Translate only the requested layers again and fix these problems:\n${JSON.stringify(corrections)}`)
+
+function translateParts({ context, preview, targets, textOf = () => undefined }, name) {
   const fixedFor = (language, ids) => Object.fromEntries(phrasesFor(context, language).filter(phrase => phrase.layers.some(id => ids.includes(id)))
     .flatMap(phrase => phrase.layers.filter(id => !ids.includes(id)).map(id => [id, textOf(language, id)])).filter(([, text]) => text))
   const languages = Object.fromEntries(Object.entries(targets).map(([language, ids]) => {
     const fixed = fixedFor(language, ids)
-    return [language, { name: languageName(language), ...languageRules(context, language, ids), ...(Object.keys(fixed).length ? { fixed } : {}) }]
+    const done = Object.fromEntries(layersFor(context, language).filter(({ id }) => !ids.includes(id) && !fixed[id]).map(({ id }) => [id, textOf(language, id)]).filter(([, text]) => text))
+    return [language, {
+      name: languageName(language), ...languageRules(context, language, ids),
+      ...(Object.keys(fixed).length ? { fixed } : {}), ...(Object.keys(done).length ? { done } : {}),
+    }]
   }))
-  const payload = { ...describePoster(context), layers: context.layers.map(layer => describeLayer(layer, context.brief?.meanings[layer.id])), languages }
+  const payload = { ...(name ? { poster: name } : {}), ...describePoster(context), layers: context.layers.map(layer => describeLayer(layer, context.brief?.meanings[layer.id])), languages }
   const parts = []
   if (preview) parts.push(imagePart(preview, 'image/webp'))
   parts.push(textPart(JSON.stringify(payload)))
-  if (corrections) {
-    parts.push(textPart(`Your previous answer broke some rules. Translate only the requested layers again and fix these problems:\n${JSON.stringify(corrections)}`))
-  }
-  return { systemInstruction: TRANSLATE_SYSTEM, parts, maxOutputTokens: 65536 }
+  return parts
 }
 
 /** translations: { <language>: { <layer id>: text } }; phrases: { <language>: { <phrase id>: joined text } } */

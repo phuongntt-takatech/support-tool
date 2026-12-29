@@ -44,15 +44,24 @@ export function createStore(directory) {
       throw error
     }
     const drafts = []
-    for (const folder of folders.filter(entry => entry.isDirectory())) {
-      for (const name of (await readdir(join(directory, folder.name))).filter(file => file.endsWith('.json')).sort()) {
-        drafts.push(await load(folder.name, name.slice(0, -5)))
-      }
-    }
+    for (const folder of folders.filter(entry => entry.isDirectory())) drafts.push(...await loadCategory(folder.name))
     return drafts
   }
 
-  return { load, save, loadAll }
+  async function loadCategory(categoryKey) {
+    let files
+    try {
+      files = await readdir(join(directory, categoryKey))
+    } catch (error) {
+      if (error.code === 'ENOENT') return []
+      throw error
+    }
+    const drafts = []
+    for (const name of files.filter(file => file.endsWith('.json')).sort()) drafts.push(await load(categoryKey, name.slice(0, -5)))
+    return drafts
+  }
+
+  return { load, save, loadAll, loadCategory }
 }
 
 function describeSource(layer) {

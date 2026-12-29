@@ -65,6 +65,7 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
           font: layer?.font ?? draft.source[id].fontName,
           back: layer?.review?.back ?? '',
           doubt: layer && isDoubted(layer) ? layer.review.issue || 'AI nghi có lỗi' : '',
+          reused: layer?.edited ? '' : layer?.reused ?? '',
           state: layer?.edited ? 'edited' : layer && !isUnchecked(layer) ? 'reviewed' : 'unreviewed',
           errors: entry.issues.filter(issue => issue.layer === id && issue.level === 'error').map(describeIssue),
           warnings: entry.issues.filter(issue => issue.layer === id && issue.level === 'warning').map(describeIssue),

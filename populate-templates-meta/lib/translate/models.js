@@ -15,10 +15,13 @@ export function translatorsOf(draft) {
   return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([model, languages]) => ({ model, languages }))
 }
 
-/** The models of the texts in one language, without texts a person corrected and without the given layers. */
+/** The models of the texts in one language, without texts a person corrected or that came from another poster, and without the given layers. */
 export function modelsOf(entry, except = []) {
-  return [...new Set(Object.entries(entry?.layers ?? {}).filter(([id, layer]) => layer.model && !layer.edited && !except.includes(id)).map(([, layer]) => layer.model))]
+  return [...new Set(Object.entries(entry?.layers ?? {}).filter(([id, layer]) => layer.model && !layer.edited && !layer.reused && !except.includes(id)).map(([, layer]) => layer.model))]
 }
+
+/** Every model with wording in the draft, also wording taken over from another poster: none of them may review it. */
+export const authorsOf = draft => [...new Set(Object.values(draft.languages).flatMap(entry => Object.values(entry.layers)).filter(layer => layer.model && !layer.edited).map(layer => layer.model))]
 
 /**
  * Moves to the next model when one has no quota left, or for some minutes when Google is overloaded. In one run a model either translates or reviews,

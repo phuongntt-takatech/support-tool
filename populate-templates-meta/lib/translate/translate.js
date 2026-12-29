@@ -3,7 +3,8 @@ import { phraseDoubt, readPhrases } from './brief.js'
 import { layersFor } from './context.js'
 import { assignFonts } from './fonts.js'
 import { LANGUAGE_CODES } from './languages.js'
-import { PROMPT_VERSION, reviewRequest, translateRequest } from './prompt.js'
+import { modelsOf } from './models.js'
+import { posterName, PROMPT_VERSION, reviewRequest, translateRequest, translateTogetherRequest } from './prompt.js'
 import { needsRetry, unstack, verifyLayer } from './verify.js'
 
 // One answer holds about 65,000 tokens. A text costs its length plus the JSON and the thinking around it.
@@ -13,6 +14,9 @@ const MOST_GROUPS = 3
 // A strong model hangs for minutes and then fails when it has to write all 43 languages at once.
 const MOST_LANGUAGES = 22
 const MOST_SPLITS = 2
+// Answers of this size are known to arrive. Posters are only put together up to here.
+const TOGETHER_LOAD = 7500
+export const MOST_POSTERS = 6
 const REVIEW_REPEATS = 2
 const HINTS = {
   missing: 'the layer is missing',
@@ -40,25 +44,61 @@ function splitTargets(targets, parts) {
   return groups
 }
 
-/** Two requests for a normal poster, three when it has a lot of text. The review writes little, so it may take all languages. */
-export function groupTargets(targets, context, mostLanguages = MOST_LANGUAGES) {
+function loadOf(targets, context) {
   const lengths = new Map(context.layers.map(layer => [layer.id, layer.text.length]))
-  const load = Object.values(targets).flat().reduce((sum, id) => sum + (lengths.get(id) ?? 0) + TEXT_LOAD, 0)
-  const parts = Math.max(Math.ceil(load / REQUEST_LOAD), Math.ceil(Object.keys(targets).length / mostLanguages))
-  return splitTargets(targets, Math.min(MOST_GROUPS, parts))
+  return Object.values(targets).flat().reduce((sum, id) => sum + (lengths.get(id) ?? 0) + TEXT_LOAD, 0)
 }
 
-/** An answer that was cut off or is not JSON is asked again in halves. */
-async function inHalves(group, ask, splits = 0) {
+const partsFor = (load, languages, mostLanguages) => Math.min(MOST_GROUPS, Math.max(Math.ceil(load / REQUEST_LOAD), Math.ceil(languages / mostLanguages)))
+
+/** Two requests for a normal poster, three when it has a lot of text. The review writes little, so it may take all languages. */
+export function groupTargets(targets, context, mostLanguages = MOST_LANGUAGES) {
+  return splitTargets(targets, partsFor(loadOf(targets, context), Object.keys(targets).length, mostLanguages))
+}
+
+const allLanguages = posters => Object.fromEntries(posters.flatMap(({ targets }) => Object.keys(targets)).map(language => [language, [true]]))
+
+/** The requests for posters that are translated together. posters: [{ context, targets, ... }] */
+export function groupPosters(posters) {
+  if (posters.length === 1) return groupTargets(posters[0].targets, posters[0].context).map(targets => [{ ...posters[0], targets }])
+  const languages = allLanguages(posters)
+  const load = posters.reduce((sum, { targets, context }) => sum + loadOf(targets, context), 0)
+  return splitTargets(languages, partsFor(load, Object.keys(languages).length, MOST_LANGUAGES)).map(group => posters
+    .map(poster => ({ ...poster, targets: Object.fromEntries(Object.entries(poster.targets).filter(([language]) => group[language])) }))
+    .filter(({ targets }) => Object.keys(targets).length))
+}
+
+const isStarted = draft => Object.values(draft.languages).some(entry => modelsOf(entry).length)
+
+/** The first poster and those after it that fit in the same requests. A poster that one model already began stays alone. */
+export function takeTogether(posters) {
+  const [first, ...others] = posters
+  const taken = [first]
+  if (isStarted(first.draft)) return taken
+  for (const poster of others.filter(({ draft }) => !isStarted(draft))) {
+    if (taken.length === MOST_POSTERS) break
+    const all = [...taken, poster]
+    const load = all.reduce((sum, { targets, context }) => sum + loadOf(targets, context), 0)
+    if (load <= TOGETHER_LOAD * Math.ceil(Object.keys(allLanguages(all)).length / MOST_LANGUAGES)) taken.push(poster)
+  }
+  return taken
+}
+
+const isCut = error => error instanceof InvalidJsonError || error instanceof EmptyResponseError
+const halvesOf = group => (Object.keys(group).length < 2 ? null : splitTargets(group, 2))
+
+/** An answer that was cut off or is not JSON is asked again in smaller pieces. */
+async function inPieces(group, ask, piecesOf, splits = 0) {
   try {
     await ask(group)
   } catch (error) {
-    const cut = error instanceof InvalidJsonError || error instanceof EmptyResponseError
-    if (!cut || splits >= MOST_SPLITS || Object.keys(group).length < 2) throw error
+    if (error instanceof QuotaExhaustedError) throw error
+    const pieces = piecesOf(group, error, splits)
+    if (!pieces) throw error
     let failure
-    for (const half of splitTargets(group, 2)) {
+    for (const piece of pieces) {
       try {
-        await inHalves(half, ask, splits + 1)
+        await inPieces(piece, ask, piecesOf, splits + 1)
       } catch (problem) {
         if (problem instanceof QuotaExhaustedError) throw problem
         failure = problem
@@ -67,6 +107,14 @@ async function inHalves(group, ask, splits = 0) {
     if (failure) throw failure
   }
 }
+
+const inHalves = (group, ask) => inPieces(group, ask, (part, error, splits) => (isCut(error) && splits < MOST_SPLITS ? halvesOf(part) : null))
+
+/** One poster that AI refuses must not hold up the others, so posters are taken apart first. */
+const apart = (posters, ask) => inPieces(posters, ask, (part, error, splits) => {
+  if (part.length > 1) return part.map(poster => [poster])
+  return isCut(error) && splits < MOST_SPLITS ? halvesOf(part[0].targets)?.map(targets => [{ ...part[0], targets }]) ?? null : null
+})
 
 function entryFor(draft, language) {
   return draft.languages[language] ??= { layers: {}, issues: [], fontChanges: [] }
@@ -134,46 +182,57 @@ const savedText = draft => (language, id) => {
   return text && draft.source[id]?.stacked ? unstack(text) : text
 }
 
-export async function translateTemplate({ context, preview, targets, draft, gemini, fonts, save, onDone = () => {}, now = () => new Date().toISOString() }) {
-  const answered = {}
-  const ask = async (group, corrections) => {
-    const { json, model } = await gemini.generateJson({ ...translateRequest({ context, preview, targets: group, corrections, textOf: savedText(draft) }), attempts: 1 })
-    applyAnswer({
-      context, draft, targets: group, answer: json, onlyIfBetter: Boolean(corrections), info: { model, prompt: PROMPT_VERSION, at: now() },
-    })
-    updateFonts({ context, draft, fonts })
-    await save(draft)
+/** posters: [{ context, preview, draft, targets }]. onDone(poster draft, languages) is called for what needs no other model. */
+export async function translatePosters({ posters, gemini, fonts, save, onDone = () => {}, now = () => new Date().toISOString() }) {
+  const answered = new Map(posters.map(({ draft }) => [draft, {}]))
+  const ask = async part => {
+    const requests = part.map(({ context, preview, draft, targets, corrections }) => ({ context, preview, targets, corrections, textOf: savedText(draft) }))
+    const { json, model } = await gemini.generateJson({ ...(part.length > 1 ? translateTogetherRequest(requests) : translateRequest(requests[0])), attempts: 1 })
+    for (const [index, { context, draft, targets, corrections }] of part.entries()) {
+      applyAnswer({
+        context, draft, targets, answer: part.length > 1 ? json?.[posterName(index)] : json, onlyIfBetter: Boolean(corrections), info: { model, prompt: PROMPT_VERSION, at: now() },
+      })
+      updateFonts({ context, draft, fonts })
+      await save(draft)
+    }
   }
 
-  const results = await Promise.allSettled(groupTargets(targets, context).map(async group => {
-    const open = new Set(Object.keys(group))
+  const results = await Promise.allSettled(groupPosters(posters).map(async group => {
+    const open = new Map(group.map(({ draft, targets }) => [draft, new Set(Object.keys(targets))]))
     try {
-      await inHalves(group, async part => {
-        const known = findProblems(draft, part)
-        const corrected = Object.keys(known.retry)
-        await ask(part, corrected.length ? known.corrections : undefined)
-        onDone(Object.keys(part))
-        for (const [language, ids] of Object.entries(part)) {
-          open.delete(language)
-          const first = ids.filter(id => !known.retry[language]?.includes(id))
-          if (first.length) answered[language] = first
+      await apart(group, async part => {
+        const known = part.map(({ draft, targets }) => findProblems(draft, targets))
+        await ask(part.map((poster, index) => ({ ...poster, corrections: Object.keys(known[index].retry).length ? known[index].corrections : undefined })))
+        for (const [index, { draft, targets }] of part.entries()) {
+          onDone(draft, Object.keys(targets))
+          for (const [language, ids] of Object.entries(targets)) {
+            open.get(draft).delete(language)
+            const first = ids.filter(id => !known[index].retry[language]?.includes(id))
+            if (first.length) answered.get(draft)[language] = first
+          }
         }
       })
     } catch (error) {
       if (error instanceof QuotaExhaustedError) throw error
-      for (const language of open) draft.failures[language] = error.message.split('\n')[0].slice(0, 300)
-      onDone([...open])
-      await save(draft)
+      for (const [draft, languages] of open) {
+        if (!languages.size) continue
+        for (const language of languages) draft.failures[language] = error.message.split('\n')[0].slice(0, 300)
+        onDone(draft, [...languages])
+        await save(draft)
+      }
     }
   }))
   const stopped = results.find(result => result.status === 'rejected')
   if (stopped) throw stopped.reason
 
-  const { retry, corrections } = findProblems(draft, answered)
-  const resentTexts = Object.values(retry).reduce((sum, ids) => sum + ids.length, 0)
-  if (Object.keys(retry).length) {
+  const again = posters.map(poster => {
+    const { retry, corrections } = findProblems(poster.draft, answered.get(poster.draft))
+    return { ...poster, targets: retry, corrections }
+  }).filter(({ targets }) => Object.keys(targets).length)
+  const resentTexts = again.flatMap(({ targets }) => Object.values(targets)).reduce((sum, ids) => sum + ids.length, 0)
+  if (again.length) {
     try {
-      await inHalves(retry, part => ask(part, corrections))
+      await apart(again, ask)
     } catch (error) {
       if (error instanceof QuotaExhaustedError) throw error
     }

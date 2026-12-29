@@ -18,13 +18,12 @@ import { loadFontSupport } from './lib/translate/fonts.js'
 import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
-import { readRequest, translateRequest } from './lib/translate/prompt.js'
-import { hasWork, planJobs, runPlans, summarize } from './lib/translate/run.js'
+import { readRequest, translateRequest, translateTogetherRequest } from './lib/translate/prompt.js'
+import { hasWork, planJobs, plannedRequests, runPlans, summarize } from './lib/translate/run.js'
 import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
 import { buildSample, describeTemplate, sampleGroup } from './lib/translate/sample.js'
 import { addLayout, createStore, hasLayout } from './lib/translate/store.js'
-import { groupTargets } from './lib/translate/translate.js'
 import { downloadTemplate } from './lib/translate/template.js'
 import { createRunLog, readRuns, readTrial, saveTrial, trialDir, trialSetup } from './lib/translate/trial.js'
 
@@ -175,8 +174,8 @@ async function runTranslate(options) {
 
   if (decorOnly) for (const plan of plans) Object.assign(plan, { targets: {}, review: 0 })
   const work = plans.filter(plan => hasWork(plan)).slice(0, max)
-  const requests = work.reduce((sum, plan) => sum + (Object.keys(plan.targets).length ? groupTargets(plan.targets, plan.context).length : 0), 0)
-  console.log(`Lần này: ${work.length} template, ${work.filter(plan => plan.asksAI).length} yêu cầu đọc hiểu poster, ${requests} yêu cầu dịch, chưa tính gửi lại và kiểm tra chéo.`)
+  const requests = plannedRequests(work)
+  console.log(`Lần này: ${work.length} template, ${work.filter(plan => plan.asksAI).length} yêu cầu đọc hiểu poster, tối đa ${requests.length} yêu cầu dịch (ít hơn khi có câu dùng lại được), chưa tính gửi lại và kiểm tra chéo.`)
   if (!work.length) return
 
   if (dryRun && work.length > MOST_PROMPTS) {
@@ -191,11 +190,12 @@ async function runTranslate(options) {
         const request = readRequest({ context: plan.context, poster: null, judge: undecided(plan.context, plan.draft).filter(id => !surelyContent(plan.context).has(id)) })
         await writeFile(join(folder, `${plan.draft.zipKey}.doc-hieu.txt`), `${request.systemInstruction}\n\n${JSON.stringify(JSON.parse(request.parts[0].text), null, 2)}\n`)
       }
-      for (const [index, group] of groupTargets(plan.targets, plan.context).entries()) {
-        const request = translateRequest({ context: plan.context, preview: null, targets: group })
-        const body = JSON.stringify(JSON.parse(request.parts[0].text), null, 2)
-        await writeFile(join(folder, `${plan.draft.zipKey}.${index + 1}.txt`), `${request.systemInstruction}\n\n${body}\n`)
-      }
+    }
+    for (const [index, group] of requests.entries()) {
+      const posters = group.map(({ context, targets }) => ({ context, preview: null, targets }))
+      const request = posters.length > 1 ? translateTogetherRequest(posters) : translateRequest(posters[0])
+      const body = request.parts.map(part => JSON.stringify(JSON.parse(part.text), null, 2)).join('\n\n')
+      await writeFile(join(folder, `${group[0].draft.zipKey}.dich-${index + 1}.txt`), `${request.systemInstruction}\n\n${body}\n`)
     }
     console.log(`Chưa gọi Gemini. Nội dung sẽ gửi: ${folder}`)
     return
@@ -204,12 +204,13 @@ async function runTranslate(options) {
   const models = setup ? { ...config, models: [setup.model], reviewModels: [setup.reviewModel] } : config
   if (setup) await saveTrial(root, setup)
   console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.models.join(' → ')}.\nModel đọc hiểu và kiểm tra: ${models.reviewModels.join(' → ')}.`)
-  const { stopped, missing, busy, waiting, notReached, stats, drafts } = await runPlans({
+  const { stopped, missing, busy, waiting, notReached, reusedTexts, stats, drafts } = await runPlans({
     plans: work, config: models, store: createStore(join(root, 'draft')), decorOnly,
     onUsage: await createRunLog(root, { models: models.models, reviewModels: models.reviewModels, templates: work.length }),
   })
   const total = summarize(drafts)
   console.log(`\nĐã dịch ${total.layers} chữ. Bị chặn: ${total.blocked}. Cảnh báo: ${total.warnings}. AI nghi có lỗi: ${total.suspicious}. Chưa kiểm tra chéo: ${total.unreviewed}. Đổi font: ${total.fonts}. Chữ trang trí giữ nguyên: ${total.decor}.`)
+  if (reusedTexts) console.log(`Dùng lại ${reusedTexts} chữ đã dịch và kiểm tra ở poster khác cùng category, không tốn lượt dịch.`)
   if (total.phrases) console.log(`${total.phrases} cụm từ đọc liền bị AI nghi sai. Xem trong báo cáo, hoặc chạy lại lệnh này với --retry-failed để dịch lại các cụm đó.`)
   for (const [model, usage] of Object.entries(stats)) console.log(`${model}: ${usage.requests} yêu cầu, ${usage.promptTokens} token vào, ${usage.outputTokens + usage.thoughtsTokens} token ra`)
   for (const draft of drafts) {

@@ -100,6 +100,7 @@ function rowView(row) {
     el('div', { class: 'cell' }, el('h3', {}, 'Lỗi và cảnh báo'),
       row.errors.map(text => el('p', { class: 'note error-text' }, `Chặn: ${text}`)),
       row.warnings.map(text => el('p', { class: 'note' }, text)),
+      row.reused && el('p', { class: 'note muted' }, `Dùng lại từ ${row.reused}`),
       row.doubt && el('p', { class: 'note warn-text' }, `AI kiểm tra: ${row.doubt}`),
       !problems(row) && el('div', { class: 'muted' }, 'Không có')),
     el('div', { class: 'cell' }, el('h3', {}, 'Font'), fontCell(row)))
