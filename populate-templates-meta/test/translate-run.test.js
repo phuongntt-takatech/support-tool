@@ -412,6 +412,25 @@ test('languages the reviewer left out are asked once more', () => withStore(asyn
   assert.equal(drafts[0].languages.vi.layers.Text_0.review.ok, true)
 }))
 
+test('languages the reviewer never answers stay open for the next run', () => withStore(async store => {
+  const gemini = fakeGemini()
+  const lazy = { factory: options => { const client = gemini.factory(options); return { ...client, generateJson: async request => {
+    const answer = await client.generateJson(request)
+    if (options.models[0] === 'R') for (const language of ['vi', 'de', 'fr']) delete answer.json[language]
+    return answer
+  } } } }
+  const { drafts } = await run(store, await plansFor(store, ['Great party']), lazy)
+  assert.deepEqual(gemini.calls.filter(call => call.model === 'R').map(call => call.languages.length), [43, 2, 1, 1, 1, 1])
+  assert.equal(summarize(drafts).unreviewed, 3)
+  const [plan] = await plansFor(store, ['Great party'])
+  assert.deepEqual([plan.status, plan.review], ['done', 3])
+  const old = plan.draft
+  for (const language of ['vi', 'de', 'fr']) old.languages[language].layers.Text_0.review = { back: '', ok: null, issue: 'AI kiểm tra không trả lời', model: 'R' }
+  await store.save(old)
+  assert.equal((await plansFor(store, ['Great party']))[0].review, 3)
+  assert.equal(summarize((await run(store, await plansFor(store, ['Great party']), fakeGemini())).drafts).unreviewed, 0)
+}))
+
 const overloaded = () => Object.assign(new Error('This model is currently experiencing high demand'), { status: 503 })
 
 test('an overloaded model rests and the next one takes over', () => withStore(async store => {

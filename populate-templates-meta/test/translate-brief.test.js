@@ -108,6 +108,7 @@ test('a layer that AI judged only inside its phrase is not in doubt', async () =
   draft.languages.vi = { layers: { Text_0: { text: 'Tiệc' }, Text_1: { text: 'MỪNG' }, Text_2: { text: 'Đám cưới' } }, issues: [], fontChanges: [] }
   const answer = async json => {
     for (const layer of Object.values(draft.languages.vi.layers)) delete layer.review
+    delete draft.languages.vi.phrases
     await reviewTemplate({ context, draft, gemini: { generateJson: async () => ({ json, model: 'R' }) }, save: async () => {} })
     const page = templateData(draft, { image: null, fontFiles: {} }).languages.vi
     return [page.stats.suspicious, page.rows.map(row => row.state)]

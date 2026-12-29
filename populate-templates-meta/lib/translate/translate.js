@@ -13,6 +13,7 @@ const MOST_GROUPS = 3
 // A strong model hangs for minutes and then fails when it has to write all 43 languages at once.
 const MOST_LANGUAGES = 22
 const MOST_SPLITS = 2
+const REVIEW_REPEATS = 2
 const HINTS = {
   missing: 'the layer is missing',
   empty: 'the translation is empty',
@@ -183,7 +184,9 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
 export function pendingReview(draft) {
   const pending = {}
   for (const [language, entry] of Object.entries(draft.languages)) {
-    const ids = Object.keys(entry.layers).filter(id => !entry.layers[id].review && !entry.layers[id].edited)
+    const open = Object.keys(entry.layers).filter(id => !entry.layers[id].edited)
+    const unanswered = open.every(id => (entry.layers[id].review?.ok ?? null) === null)
+    const ids = open.filter(id => unanswered || !entry.layers[id].review)
     for (const phrase of readPhrases(draft, language)) {
       if (!phrase.review && !phrase.edited) ids.push(...phrase.layers.filter(id => !ids.includes(id)))
     }
@@ -193,7 +196,8 @@ export function pendingReview(draft) {
 }
 
 export async function reviewTemplate({ context, draft, gemini, save }) {
-  const review = async (group, again = true) => {
+  const unanswered = []
+  const review = async (group, repeats = REVIEW_REPEATS) => {
     const translations = Object.fromEntries(Object.entries(group).map(([language, ids]) => [
       language, Object.fromEntries(ids.map(id => {
         const { text } = draft.languages[language].layers[id]
@@ -210,7 +214,7 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
       }),
       attempts: 1,
     })
-    const skipped = again ? Object.keys(group).filter(language => !Object.keys(json?.[language] ?? {}).length) : []
+    const skipped = Object.keys(group).filter(language => !Object.keys(json?.[language] ?? {}).length)
     const readAnswer = review => (review && typeof review.back === 'string'
       ? { back: review.back, ok: review.ok !== false, issue: review.ok === false ? String(review.issue ?? '') : '', model }
       : { back: '', ok: null, issue: 'AI kiểm tra không trả lời', model })
@@ -226,10 +230,16 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
       for (const { id, text } of phrases[language]) (draft.languages[language].phrases ??= {})[id] = { text, ...readAnswer(json?.[language]?.[id]) }
     }
     await save(draft)
-    if (skipped.length) await inHalves(Object.fromEntries(skipped.map(language => [language, group[language]])), part => review(part, false))
+    if (!skipped.length) return
+    if (!repeats) return void unanswered.push(...skipped)
+    const rest = Object.fromEntries(skipped.map(language => [language, group[language]]))
+    for (const half of splitTargets(rest, 2)) await inHalves(half, part => review(part, repeats - 1))
   }
   const results = await Promise.allSettled(groupTargets(pendingReview(draft), context, Infinity).map(group => inHalves(group, part => review(part))))
   const quota = results.find(result => result.reason instanceof QuotaExhaustedError)
   if (quota) throw quota.reason
-  return results.filter(result => result.status === 'rejected').map(result => result.reason.message.split('\n')[0])
+  return [
+    ...results.filter(result => result.status === 'rejected').map(result => result.reason.message.split('\n')[0]),
+    ...(unanswered.length ? [`AI không trả lời ${unanswered.join(', ')}`] : []),
+  ]
 }
