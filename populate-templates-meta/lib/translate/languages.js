@@ -16,7 +16,6 @@ export const LANGUAGES = {
 }
 
 export const LANGUAGE_CODES = Object.keys(LANGUAGES)
-export const LANGUAGE_GROUPS = [LANGUAGE_CODES.slice(0, 15), LANGUAGE_CODES.slice(15, 29), LANGUAGE_CODES.slice(29)]
 
 export const languageName = code => LANGUAGES[code][0]
 export const scriptsOf = code => LANGUAGES[code].slice(1)

@@ -175,7 +175,7 @@ async function runTranslate(options) {
 
   if (decorOnly) for (const plan of plans) Object.assign(plan, { targets: {}, review: 0 })
   const work = plans.filter(plan => hasWork(plan)).slice(0, max)
-  const requests = work.reduce((sum, plan) => sum + groupTargets(plan.targets).length, 0)
+  const requests = work.reduce((sum, plan) => sum + (Object.keys(plan.targets).length ? groupTargets(plan.targets, plan.context).length : 0), 0)
   console.log(`Lần này: ${work.length} template, ${work.filter(plan => plan.asksAI).length} yêu cầu đọc hiểu poster, ${requests} yêu cầu dịch, chưa tính gửi lại và kiểm tra chéo.`)
   if (!work.length) return
 
@@ -191,7 +191,7 @@ async function runTranslate(options) {
         const request = readRequest({ context: plan.context, poster: null, judge: undecided(plan.context, plan.draft).filter(id => !surelyContent(plan.context).has(id)) })
         await writeFile(join(folder, `${plan.draft.zipKey}.doc-hieu.txt`), `${request.systemInstruction}\n\n${JSON.stringify(JSON.parse(request.parts[0].text), null, 2)}\n`)
       }
-      for (const [index, group] of groupTargets(plan.targets).entries()) {
+      for (const [index, group] of groupTargets(plan.targets, plan.context).entries()) {
         const request = translateRequest({ context: plan.context, preview: null, targets: group })
         const body = JSON.stringify(JSON.parse(request.parts[0].text), null, 2)
         await writeFile(join(folder, `${plan.draft.zipKey}.${index + 1}.txt`), `${request.systemInstruction}\n\n${body}\n`)
@@ -204,7 +204,7 @@ async function runTranslate(options) {
   const models = setup ? { ...config, models: [setup.model], reviewModels: [setup.reviewModel] } : config
   if (setup) await saveTrial(root, setup)
   console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.models.join(' → ')}.\nModel đọc hiểu và kiểm tra: ${models.reviewModels.join(' → ')}.`)
-  const { stopped, missing, waiting, notReached, stats, drafts } = await runPlans({
+  const { stopped, missing, busy, waiting, notReached, stats, drafts } = await runPlans({
     plans: work, config: models, store: createStore(join(root, 'draft')), decorOnly,
     onUsage: await createRunLog(root, { models: models.models, reviewModels: models.reviewModels, templates: work.length }),
   })
@@ -216,11 +216,12 @@ async function runTranslate(options) {
     for (const [language, message] of Object.entries(draft.failures)) console.error(`LỖI ${draft.category}/${draft.zip} ${language}: ${message}`)
   }
   if (missing.length) console.log(`Model không dùng được: ${missing.join(', ')}. Kiểm tra lại tên trong .env.`)
-  const exhausted = stopped.filter(model => !missing.includes(model))
+  const exhausted = stopped.filter(model => !missing.includes(model) && !busy.includes(model))
+  if (busy.length) console.log(`Google quá tải quá lâu: ${busy.join(', ')}. Chạy lại sau để làm tiếp.`)
   if (exhausted.length) console.log(`Hết lượt Gemini hôm nay: ${exhausted.join(', ')}. Phần đã xong được lưu, chạy lại lệnh này (bỏ --redo nếu có) để làm tiếp.`)
   if (waiting.length) console.log(`Không còn model nào để dịch, còn dở ${waiting.length} template:`)
   for (const { category, zip, languages } of waiting) console.log(`  ${category}/${zip}: thiếu ${languages.length} ngôn ngữ`)
-  if (notReached) console.log(`Còn ${notReached} template chưa làm tới vì hết lượt. Khi có lượt mới (thường khoảng 14–15h), chạy lại để làm tiếp.`)
+  if (notReached) console.log(`Còn ${notReached} template chưa làm tới vì không còn model nào. Khi có lượt mới (thường khoảng 14–15h), chạy lại để làm tiếp.`)
   if (total.failedLanguages) process.exitCode = 1
 }
 

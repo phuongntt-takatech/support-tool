@@ -58,11 +58,11 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
   }
 }
 
-export async function runPlans({ plans, config, store, decorOnly = false, log = console.log, onUsage = async () => {}, clock = Date.now, geminiFactory = createGemini }) {
+export async function runPlans({ plans, config, store, decorOnly = false, log = console.log, onUsage = async () => {}, clock = Date.now, sleep, geminiFactory = createGemini }) {
   const work = plans.filter(plan => Object.keys(plan.targets).length || plan.review || plan.decor)
   const progress = createProgress({ total: work.length, log })
   const onEvent = event => { if (event.type === 'retry') progress.retry(event) }
-  const pool = createModelPool({ config, geminiFactory, onEvent, log })
+  const pool = createModelPool({ config, geminiFactory, onEvent, log, clock, sleep })
   const fonts = await loadFontSupport()
   const limit = pLimit(TEMPLATES_AT_ONCE)
   const waiting = []
@@ -74,7 +74,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   /** Runs one step, moving to the next review model as long as there is one. False when all are out of quota. */
   async function withReviewer(draft, step) {
     for (;;) {
-      const reviewer = pool.pick('review', { except: translatorsOf(draft).map(item => item.model) })
+      const reviewer = await pool.pick('review', { except: translatorsOf(draft).map(item => item.model) })
       if (!reviewer) return false
       try {
         await step(reviewer.gemini)
@@ -86,13 +86,13 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   }
 
   /** What the next model has to do: a language is never left with the wording of two models. */
-  function nextStep(draft, left) {
+  async function nextStep(draft, left) {
     const main = translatorsOf(draft).map(item => item.model)
     const steps = new Map()
     for (const [language, ids] of Object.entries(left)) {
       const entry = draft.languages[language]
       const own = modelsOf(entry, ids)
-      const translator = pool.pick('translate', { prefer: [...own, ...main] })
+      const translator = await pool.pick('translate', { prefer: [...own, ...main] })
       if (!translator) return null
       const all = own.some(model => model !== translator.model)
         ? [...new Set([...ids, ...Object.keys(entry.layers).filter(id => !entry.layers[id].edited)])] : ids
@@ -105,7 +105,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
   async function translate({ context, preview, draft, targets, plan }) {
     const left = { ...targets }
     while (Object.keys(left).length) {
-      const step = nextStep(draft, left)
+      const step = await nextStep(draft, left)
       if (!step) {
         waiting.push({ category: plan.category, zip: plan.zip, languages: Object.keys(left) })
         return false
@@ -163,7 +163,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
     progress.end()
     await reportUsage()
   }
-  return { stopped: pool.stopped(), missing: pool.stopped('missing'), waiting, notReached, stats: pool.stats(), drafts: work.map(plan => plan.draft) }
+  return { stopped: pool.stopped(), missing: pool.stopped('missing'), busy: pool.stopped('busy'), waiting, notReached, stats: pool.stats(), drafts: work.map(plan => plan.draft) }
 }
 
 export function summarize(drafts) {

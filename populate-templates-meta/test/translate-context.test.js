@@ -6,7 +6,7 @@ import names from '../lib/translate/data/names.json' with { type: 'json' }
 import { classifyLayers } from '../lib/translate/classify.js'
 import { buildContext, languageRules, layersFor, matchGlossary } from '../lib/translate/context.js'
 import { findMonths, findTimes, findWeekdays, formatTime } from '../lib/translate/datetime.js'
-import { graphemes, LANGUAGE_CODES, LANGUAGE_GROUPS } from '../lib/translate/languages.js'
+import { graphemes, LANGUAGE_CODES } from '../lib/translate/languages.js'
 
 const show = (text, language) => findTimes(text).times.map(time => formatTime(time, datetime.languages[language]).text)
 const context = (...texts) => buildContext({
@@ -15,7 +15,6 @@ const context = (...texts) => buildContext({
 
 test('the approved tables cover all 43 languages', () => {
   assert.equal(LANGUAGE_CODES.length, 43)
-  assert.deepEqual(LANGUAGE_GROUPS.map(group => group.length), [15, 14, 14])
   const expected = [...LANGUAGE_CODES].sort()
   assert.deepEqual(Object.keys(datetime.languages).sort(), expected)
   assert.deepEqual(Object.keys(names.languages).sort(), expected)

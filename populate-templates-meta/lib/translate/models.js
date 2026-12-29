@@ -1,4 +1,7 @@
-import { QuotaExhaustedError } from '../gemini.js'
+import { classifyError, QuotaExhaustedError } from '../gemini.js'
+
+const ATTEMPTS = 3
+const REST_MINUTES = [2, 4, 8, 15, 15]
 
 const isMissing = error => Number(error?.status) === 404 || /NOT_FOUND|"code"\s*:\s*404/.test(String(error?.message))
 
@@ -17,24 +20,44 @@ export function modelsOf(entry, except = []) {
 }
 
 /**
- * Moves to the next model when one has no quota left. In one run a model either translates or reviews,
+ * Moves to the next model when one has no quota left, or for some minutes when Google is overloaded. In one run a model either translates or reviews,
  * so AI never judges its own work and the request rate of a model is not used twice.
  */
-export function createModelPool({ config, geminiFactory, onEvent, log }) {
+export function createModelPool({ config, geminiFactory, onEvent, log, clock = Date.now, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
   const chains = { translate: config.models ?? [config.model], review: config.reviewModels ?? [config.reviewModel] }
   const clients = new Map()
   const stopped = new Map()
+  const resting = new Map()
+  let announced = 0
+
+  function rest(model) {
+    const { until = 0, times = 0 } = resting.get(model) ?? {}
+    if (until > clock() || stopped.has(model)) return
+    if (times >= REST_MINUTES.length) {
+      stopped.set(model, 'busy')
+      log(`  ${model}: Google quá tải quá lâu, không dùng nữa trong lần chạy này`)
+      return
+    }
+    resting.set(model, { until: clock() + REST_MINUTES[times] * 60000, times: times + 1 })
+    log(`  ${model}: Google đang quá tải, cho nghỉ ${REST_MINUTES[times]} phút`)
+  }
 
   function clientFor(role, model) {
     if (!clients.has(model)) {
-      const gemini = geminiFactory({ apiKey: config.apiKey, models: [model], rpm: config.rpm, onEvent })
+      const gemini = geminiFactory({ apiKey: config.apiKey, models: [model], rpm: config.rpm, maxAttempts: ATTEMPTS, onEvent })
       clients.set(model, {
         role,
         stats: gemini.stats,
         generateJson: async request => {
           try {
-            return await gemini.generateJson(request)
+            const answer = await gemini.generateJson(request)
+            resting.delete(model)
+            return answer
           } catch (error) {
+            if (!(error instanceof QuotaExhaustedError) && ['transient', 'rate-limit'].includes(classifyError(error).kind)) {
+              rest(model)
+              throw new QuotaExhaustedError([model], error)
+            }
             const missing = isMissing(error)
             if (!missing && !(error instanceof QuotaExhaustedError)) throw error
             if (!stopped.has(model)) {
@@ -51,10 +74,21 @@ export function createModelPool({ config, geminiFactory, onEvent, log }) {
 
   const free = (role, model) => !stopped.has(model) && (clients.get(model)?.role ?? role) === role
 
-  /** Returns { model, gemini } or null when no model is left for this role. The preferred models go first. */
-  function pick(role, { prefer = [], except = [] } = {}) {
-    const model = [...prefer.filter(item => chains[role].includes(item)), ...chains[role]].find(item => free(role, item) && !except.includes(item))
-    return model ? { model, gemini: clientFor(role, model) } : null
+  /** Returns { model, gemini } or null when no model is left for this role. The preferred models go first. Waits when all are resting. */
+  async function pick(role, { prefer = [], except = [] } = {}) {
+    for (;;) {
+      const usable = [...prefer.filter(item => chains[role].includes(item)), ...chains[role]].filter(item => free(role, item) && !except.includes(item))
+      if (!usable.length) return null
+      const untilOf = item => resting.get(item)?.until ?? 0
+      const model = usable.find(item => untilOf(item) <= clock())
+      if (model) return { model, gemini: clientFor(role, model) }
+      const until = Math.min(...usable.map(untilOf))
+      if (announced < until) {
+        announced = until
+        log(`  Mọi model còn lượt đều đang quá tải, thử lại sau ${Math.ceil((until - clock()) / 60000)} phút`)
+      }
+      await sleep(until - clock())
+    }
   }
 
   function usage(role) {

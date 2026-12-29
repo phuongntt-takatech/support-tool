@@ -220,9 +220,9 @@ export function createGemini({
     }
   }
 
-  async function generateJson(request) {
+  async function generateJson({ attempts = jsonAttempts, ...request }) {
     let lastError
-    for (let attempt = 0; attempt < jsonAttempts; attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       try {
         const result = await generate({ ...request, responseMimeType: 'application/json' })
         return { ...result, json: extractJson(result.text) }

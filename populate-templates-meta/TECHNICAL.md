@@ -197,7 +197,9 @@ node translate.js export
 - Tool chỉ dừng khi không còn model nào cho việc đó. Báo cáo ghi từng ngôn ngữ do model nào dịch.
 - Bản thử `--trial` không tự chuyển model, mặc định dịch bằng `gemini-3.8-flash`.
 - Khoá API, `GEMINI_RPM` và lượt của từng model dùng chung với tool Search.
-- Mỗi template tốn 3 yêu cầu dịch, tối đa 1 yêu cầu gửi lại và khoảng 3 yêu cầu kiểm tra chéo.
+- Mỗi template ít chữ tốn 1 yêu cầu đọc hiểu, 1 yêu cầu dịch cả 43 ngôn ngữ, 1 yêu cầu kiểm tra chéo và tối đa 1 yêu cầu gửi lại. Template nhiều chữ chia thành 2–3 nhóm ngôn ngữ (`REQUEST_LOAD` trong `lib/translate/translate.js`).
+- Câu trả lời bị cụt hoặc hỏng JSON thì tool tự chia đôi nhóm ngôn ngữ và gửi lại, tối đa hai lần chia.
+- Google quá tải thì model đó nghỉ 2–15 phút, model kế tiếp làm thay. Mọi model đều quá tải thì tool chờ. Quá tải liên tục khoảng 45 phút thì bỏ model đó trong lần chạy.
 - Sửa prompt trong `lib/translate/prompt.js` thì tăng `PROMPT_VERSION`.
 - Quy tắc máy kiểm tra: `lib/translate/verify.js`. Bản nháp cũ được kiểm tra lại theo quy tắc mới mỗi lần chạy.
 

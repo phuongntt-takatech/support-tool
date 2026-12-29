@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import AdmZip from 'adm-zip'
-import { QuotaExhaustedError } from '../lib/gemini.js'
+import { InvalidJsonError, QuotaExhaustedError } from '../lib/gemini.js'
 import { classifyLayers } from '../lib/translate/classify.js'
 import { readTranslateConfig } from '../lib/translate/config.js'
 import { buildContext, layersFor } from '../lib/translate/context.js'
@@ -14,6 +14,7 @@ import { translateRequest } from '../lib/translate/prompt.js'
 import { modelsOf, translatorsOf } from '../lib/translate/models.js'
 import { hasWork, planJobs, runPlans, summarize } from '../lib/translate/run.js'
 import { createStore } from '../lib/translate/store.js'
+import { groupTargets } from '../lib/translate/translate.js'
 import { stackText, verifyLayer } from '../lib/translate/verify.js'
 
 const layersOf = texts => texts.map((text, index) => ({ id: `Text_${index}`, fontName: 'BEBAS.ttf', text }))
@@ -119,6 +120,7 @@ function fakeGemini({ fail = () => null, bad = () => false, decor = {}, phrases 
   return { calls, factory }
 }
 
+const LONG = 'Great party '.repeat(50).trim()
 const config = { apiKey: 'k', rpm: 5, model: 'T', reviewModel: 'R' }
 
 async function withStore(action) {
@@ -141,7 +143,7 @@ test('a template is translated, checked and not translated again', () => withSto
   const [plan] = await plansFor(store, ['Great party', '50%'])
   assert.deepEqual([plan.status, Object.keys(plan.targets).length], ['translate', 43])
   const { drafts } = await run(store, [plan], gemini)
-  assert.deepEqual(gemini.calls.map(call => call.model).sort(), ['R', 'R', 'R', 'T', 'T', 'T'])
+  assert.deepEqual(gemini.calls.map(call => call.model).sort(), ['R', 'T'])
   assert.deepEqual([summarize(drafts).layers, summarize(drafts).blocked, summarize(drafts).unreviewed], [43, 0, 0])
 
   const saved = await store.load('Party', 'a_zip')
@@ -183,9 +185,9 @@ test('new layers sent together with corrections still get their own second try',
 test('running out of quota keeps finished work and continues later', () => withStore(async store => {
   const quota = new QuotaExhaustedError(['T'])
   const limited = fakeGemini({ fail: (call, calls) => (call.model === 'T' && calls.filter(item => item.model === 'T').length > 1 ? quota : null) })
-  const first = await run(store, await plansFor(store, ['Great party']), limited)
+  const first = await run(store, await plansFor(store, [LONG]), limited)
   assert.deepEqual(first.stopped, ['T'])
-  const [plan] = await plansFor(store, ['Great party'])
+  const [plan] = await plansFor(store, [LONG])
   assert.equal(Object.keys(plan.targets).length, 28)
   const rest = await run(store, [plan], fakeGemini())
   assert.equal(summarize(rest.drafts).layers, LANGUAGE_CODES.length)
@@ -193,11 +195,11 @@ test('running out of quota keeps finished work and continues later', () => withS
 
 test('other failures are recorded and only retried on request', () => withStore(async store => {
   const failing = fakeGemini({ fail: call => (call.model === 'T' && call.languages.includes('vi') ? new Error('refused') : null) })
-  const result = await run(store, await plansFor(store, ['Great party']), failing)
+  const result = await run(store, await plansFor(store, [LONG]), failing)
   assert.equal(summarize(result.drafts).failedLanguages, 14)
-  const [plan] = await plansFor(store, ['Great party'])
+  const [plan] = await plansFor(store, [LONG])
   assert.deepEqual([plan.status, plan.failed.length], ['failed', 14])
-  assert.equal(Object.keys((await plansFor(store, ['Great party'], { retryFailed: true }))[0].targets).length, 14)
+  assert.equal(Object.keys((await plansFor(store, [LONG], { retryFailed: true }))[0].targets).length, 14)
 }))
 
 test('a finished translation is reviewed later when the reviewer had no quota', () => withStore(async store => {
@@ -307,7 +309,7 @@ const counts = draft => translatorsOf(draft).map(({ model, languages }) => [mode
 
 test('the next model finishes a half translated template at once', () => withStore(async store => {
   const gemini = quotaAfter('A', 1)
-  const { drafts: [draft], waiting } = await runChain(store, await plansFor(store, ['Great party', 'Join us']), gemini)
+  const { drafts: [draft], waiting } = await runChain(store, await plansFor(store, [LONG, 'Join us']), gemini)
   assert.deepEqual([waiting, summarize([draft]).layers, summarize([draft]).unreviewed], [[], 86, 0])
   assert.deepEqual(modelsIn(draft).sort(), ['A', 'B'])
   assert.ok(Object.values(draft.languages).every(entry => modelsOf(entry).length === 1))
@@ -316,11 +318,11 @@ test('the next model finishes a half translated template at once', () => withSto
 
 test('it stops only when no model is left, and the next run does the rest', () => withStore(async store => {
   const limited = fakeGemini({ fail: (call, calls) => (call.model !== 'R' && calls.filter(item => item.model !== 'R').length > 1 ? quotaOf(call.model) : null) })
-  const first = await runChain(store, await plansFor(store, ['Great party']), limited)
+  const first = await runChain(store, await plansFor(store, [LONG]), limited)
   const missing = 43 - Object.keys(first.drafts[0].languages).length
   assert.ok(missing > 0)
   assert.deepEqual(first.waiting.map(item => item.languages.length), [missing])
-  const second = await runChain(store, await plansFor(store, ['Great party']), fakeGemini())
+  const second = await runChain(store, await plansFor(store, [LONG]), fakeGemini())
   assert.deepEqual([summarize(second.drafts).layers, second.waiting, modelsIn(second.drafts[0])], [43, [], ['A']])
 }))
 
@@ -355,8 +357,8 @@ test('running out of quota while correcting does not count as waiting', () => wi
 
 test('a template started by a model that was removed from the list is finished by another one', () => withStore(async store => {
   const limited = fakeGemini({ fail: (call, calls) => (call.model === 'A' && calls.filter(item => item.model === 'A').length > 1 ? quotaOf('A') : null) })
-  await runChain(store, await plansFor(store, ['Great party']), limited, { ...chain, models: ['A'] })
-  const { drafts } = await runChain(store, await plansFor(store, ['Great party']), fakeGemini(), { ...chain, models: ['B'] })
+  await runChain(store, await plansFor(store, [LONG]), limited, { ...chain, models: ['A'] })
+  const { drafts } = await runChain(store, await plansFor(store, [LONG]), fakeGemini(), { ...chain, models: ['B'] })
   assert.deepEqual(modelsIn(drafts[0]).sort(), ['A', 'B'])
 }))
 
@@ -368,6 +370,63 @@ test('the review moves on too and never uses the model that translated', () => w
   const alone = fakeGemini()
   const only = await plansFor(store, ['Great party'], { redo: true })
   assert.equal(summarize((await runChain(store, only, alone, { ...chain, models: ['A'], reviewModels: ['A'] })).drafts).unreviewed, 43)
+}))
+
+test('a poster with little text needs one request, a long one up to three', () => {
+  const groups = (...texts) => {
+    const context = contextOf(...texts)
+    return groupTargets(Object.fromEntries(LANGUAGE_CODES.map(language => [language, context.layers.map(layer => layer.id)])), context).map(group => Object.keys(group).length)
+  }
+  assert.deepEqual(groups('Great party', 'Join us'), [43])
+  assert.deepEqual(groups('Great party '.repeat(30)), [22, 21])
+  assert.deepEqual(groups(LONG), [15, 14, 14])
+  assert.deepEqual(groups(LONG.repeat(9)), [15, 14, 14])
+})
+
+test('an answer that was cut off is asked again in halves', () => withStore(async store => {
+  const cut = fakeGemini({ fail: call => (call.languages.length > 22 ? new InvalidJsonError('cut') : null) })
+  const { drafts } = await run(store, await plansFor(store, ['Great party']), cut)
+  assert.deepEqual(cut.calls.filter(call => call.model === 'T').map(call => call.languages.length), [43, 22, 21])
+  assert.deepEqual(cut.calls.filter(call => call.model === 'R').map(call => call.languages.length), [43, 22, 21])
+  assert.deepEqual([summarize(drafts).layers, summarize(drafts).unreviewed, drafts[0].failures], [43, 0, {}])
+
+  const refused = fakeGemini({ fail: call => (call.model === 'T' && call.languages.includes('vi') ? new InvalidJsonError('no') : null) })
+  const { drafts: [draft] } = await run(store, await plansFor(store, ['Great party'], { redo: true }), refused)
+  assert.ok(draft.failures.vi && Object.keys(draft.failures).length <= 11)
+  assert.equal(Object.keys(draft.languages).length + Object.keys(draft.failures).length, 43)
+}))
+
+test('languages the reviewer left out are asked once more', () => withStore(async store => {
+  const gemini = fakeGemini()
+  const lazy = { factory: options => { const client = gemini.factory(options); return { ...client, generateJson: async request => {
+    const answer = await client.generateJson(request)
+    if (options.models[0] === 'R' && gemini.calls.at(-1).languages.length === 43) delete answer.json.vi
+    return answer
+  } } } }
+  const { drafts } = await run(store, await plansFor(store, ['Great party']), lazy)
+  assert.deepEqual(gemini.calls.filter(call => call.model === 'R').map(call => call.languages.length), [43, 1])
+  assert.equal(drafts[0].languages.vi.layers.Text_0.review.ok, true)
+}))
+
+const overloaded = () => Object.assign(new Error('This model is currently experiencing high demand'), { status: 503 })
+
+test('an overloaded model rests and the next one takes over', () => withStore(async store => {
+  const gemini = fakeGemini({ fail: call => (call.model === 'A' ? overloaded() : null) })
+  const { drafts, stopped, waiting } = await runChain(store, await plansFor(store, ['Great party']), gemini)
+  assert.deepEqual([modelsIn(drafts[0]), stopped, waiting, drafts[0].failures], [['B'], [], [], {}])
+}))
+
+test('when every model is overloaded it waits, and gives up only after a long time', () => withStore(async store => {
+  let now = 0
+  const time = { clock: () => now, sleep: async ms => { now += ms } }
+  const busyUntil = minutes => fakeGemini({ fail: call => (call.model === 'T' && now < minutes * 60000 ? overloaded() : null) })
+  const go = async (minutes, options) => runPlans({ plans: await plansFor(store, ['Great party'], options), config, store, geminiFactory: busyUntil(minutes).factory, log: () => {}, ...time })
+  const short = await go(5)
+  assert.deepEqual([summarize(short.drafts).layers, short.stopped], [43, []])
+  assert.ok(now >= 5 * 60000 && now < 20 * 60000)
+  now = 0
+  const long = await go(600, { redo: true })
+  assert.deepEqual([long.busy, long.waiting.length], [['T'], 1])
 }))
 
 test('templates are left alone when no model is left', () => withStore(async store => {

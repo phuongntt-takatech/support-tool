@@ -1,12 +1,16 @@
-import { QuotaExhaustedError } from '../gemini.js'
+import { EmptyResponseError, InvalidJsonError, QuotaExhaustedError } from '../gemini.js'
 import { phraseDoubt, readPhrases } from './brief.js'
 import { layersFor } from './context.js'
 import { assignFonts } from './fonts.js'
-import { LANGUAGE_GROUPS } from './languages.js'
+import { LANGUAGE_CODES } from './languages.js'
 import { PROMPT_VERSION, reviewRequest, translateRequest } from './prompt.js'
 import { needsRetry, unstack, verifyLayer } from './verify.js'
 
-const SMALL_REQUEST = 30
+// One answer holds about 65,000 tokens. A text costs its length plus the JSON and the thinking around it.
+const REQUEST_LOAD = 10000
+const TEXT_LOAD = 20
+const MOST_GROUPS = 3
+const MOST_SPLITS = 2
 const HINTS = {
   missing: 'the layer is missing',
   empty: 'the translation is empty',
@@ -21,12 +25,43 @@ const HINTS = {
 
 const severity = issues => issues.filter(needsRetry).reduce((sum, issue) => sum + (issue.level === 'error' ? 10 : 1), 0)
 
-export function groupTargets(targets) {
-  const size = Object.values(targets).reduce((sum, ids) => sum + ids.length, 0)
-  if (size && size <= SMALL_REQUEST) return [targets]
-  return LANGUAGE_GROUPS
-    .map(group => Object.fromEntries(group.filter(language => targets[language]?.length).map(language => [language, targets[language]])))
-    .filter(group => Object.keys(group).length)
+function splitTargets(targets, parts) {
+  const languages = LANGUAGE_CODES.filter(language => targets[language]?.length)
+  const count = Math.min(parts, languages.length)
+  const groups = []
+  for (let index = 0, start = 0; index < count; index++) {
+    const size = Math.ceil((languages.length - start) / (count - index))
+    groups.push(Object.fromEntries(languages.slice(start, start + size).map(language => [language, targets[language]])))
+    start += size
+  }
+  return groups
+}
+
+/** All languages go in one request, unless the poster has a lot of text. */
+export function groupTargets(targets, context) {
+  const lengths = new Map(context.layers.map(layer => [layer.id, layer.text.length]))
+  const load = Object.values(targets).flat().reduce((sum, id) => sum + (lengths.get(id) ?? 0) + TEXT_LOAD, 0)
+  return splitTargets(targets, Math.min(MOST_GROUPS, Math.ceil(load / REQUEST_LOAD)))
+}
+
+/** An answer that was cut off or is not JSON is asked again in halves. */
+async function inHalves(group, ask, splits = 0) {
+  try {
+    await ask(group)
+  } catch (error) {
+    const cut = error instanceof InvalidJsonError || error instanceof EmptyResponseError
+    if (!cut || splits >= MOST_SPLITS || Object.keys(group).length < 2) throw error
+    let failure
+    for (const half of splitTargets(group, 2)) {
+      try {
+        await inHalves(half, ask, splits + 1)
+      } catch (problem) {
+        if (problem instanceof QuotaExhaustedError) throw problem
+        failure = problem
+      }
+    }
+    if (failure) throw failure
+  }
 }
 
 function entryFor(draft, language) {
@@ -98,7 +133,7 @@ const savedText = draft => (language, id) => {
 export async function translateTemplate({ context, preview, targets, draft, gemini, fonts, save, onDone = () => {}, now = () => new Date().toISOString() }) {
   const answered = {}
   const ask = async (group, corrections) => {
-    const { json, model } = await gemini.generateJson(translateRequest({ context, preview, targets: group, corrections, textOf: savedText(draft) }))
+    const { json, model } = await gemini.generateJson({ ...translateRequest({ context, preview, targets: group, corrections, textOf: savedText(draft) }), attempts: 1 })
     applyAnswer({
       context, draft, targets: group, answer: json, onlyIfBetter: Boolean(corrections), info: { model, prompt: PROMPT_VERSION, at: now() },
     })
@@ -106,20 +141,24 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
     await save(draft)
   }
 
-  const results = await Promise.allSettled(groupTargets(targets).map(async group => {
+  const results = await Promise.allSettled(groupTargets(targets, context).map(async group => {
+    const open = new Set(Object.keys(group))
     try {
-      const known = findProblems(draft, group)
-      const corrected = Object.keys(known.retry)
-      await ask(group, corrected.length ? known.corrections : undefined)
-      onDone(Object.keys(group))
-      for (const [language, ids] of Object.entries(group)) {
-        const first = ids.filter(id => !known.retry[language]?.includes(id))
-        if (first.length) answered[language] = first
-      }
+      await inHalves(group, async part => {
+        const known = findProblems(draft, part)
+        const corrected = Object.keys(known.retry)
+        await ask(part, corrected.length ? known.corrections : undefined)
+        onDone(Object.keys(part))
+        for (const [language, ids] of Object.entries(part)) {
+          open.delete(language)
+          const first = ids.filter(id => !known.retry[language]?.includes(id))
+          if (first.length) answered[language] = first
+        }
+      })
     } catch (error) {
       if (error instanceof QuotaExhaustedError) throw error
-      for (const language of Object.keys(group)) draft.failures[language] = error.message.split('\n')[0].slice(0, 300)
-      onDone(Object.keys(group))
+      for (const language of open) draft.failures[language] = error.message.split('\n')[0].slice(0, 300)
+      onDone([...open])
       await save(draft)
     }
   }))
@@ -130,7 +169,7 @@ export async function translateTemplate({ context, preview, targets, draft, gemi
   const resentTexts = Object.values(retry).reduce((sum, ids) => sum + ids.length, 0)
   if (Object.keys(retry).length) {
     try {
-      await ask(retry, corrections)
+      await inHalves(retry, part => ask(part, corrections))
     } catch (error) {
       if (error instanceof QuotaExhaustedError) throw error
     }
@@ -151,7 +190,7 @@ export function pendingReview(draft) {
 }
 
 export async function reviewTemplate({ context, draft, gemini, save }) {
-  const results = await Promise.allSettled(groupTargets(pendingReview(draft)).map(async group => {
+  const review = async (group, again = true) => {
     const translations = Object.fromEntries(Object.entries(group).map(([language, ids]) => [
       language, Object.fromEntries(ids.map(id => {
         const { text } = draft.languages[language].layers[id]
@@ -162,13 +201,18 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
     const phrases = Object.fromEntries(Object.entries(group).map(([language, ids]) => [
       language, readPhrases(draft, language).filter(phrase => !phrase.edited && phrase.layers.some(id => ids.includes(id))),
     ]))
-    const { json, model } = await gemini.generateJson(reviewRequest({
-      context, translations, phrases: Object.fromEntries(Object.entries(phrases).map(([language, list]) => [language, Object.fromEntries(list.map(({ id, text }) => [id, text]))])),
-    }))
+    const { json, model } = await gemini.generateJson({
+      ...reviewRequest({
+        context, translations, phrases: Object.fromEntries(Object.entries(phrases).map(([language, list]) => [language, Object.fromEntries(list.map(({ id, text }) => [id, text]))])),
+      }),
+      attempts: 1,
+    })
+    const skipped = again ? Object.keys(group).filter(language => !Object.keys(json?.[language] ?? {}).length) : []
     const readAnswer = review => (review && typeof review.back === 'string'
       ? { back: review.back, ok: review.ok !== false, issue: review.ok === false ? String(review.issue ?? '') : '', model }
       : { back: '', ok: null, issue: 'AI kiểm tra không trả lời', model })
     for (const [language, ids] of Object.entries(group)) {
+      if (skipped.includes(language)) continue
       const answers = json?.[language] ?? {}
       const covered = new Set(phrases[language].filter(({ id }) => typeof answers[id]?.back === 'string').flatMap(({ layers }) => layers))
       for (const id of ids) {
@@ -179,7 +223,9 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
       for (const { id, text } of phrases[language]) (draft.languages[language].phrases ??= {})[id] = { text, ...readAnswer(json?.[language]?.[id]) }
     }
     await save(draft)
-  }))
+    if (skipped.length) await inHalves(Object.fromEntries(skipped.map(language => [language, group[language]])), part => review(part, false))
+  }
+  const results = await Promise.allSettled(groupTargets(pendingReview(draft), context).map(group => inHalves(group, part => review(part))))
   const quota = results.find(result => result.reason instanceof QuotaExhaustedError)
   if (quota) throw quota.reason
   return results.filter(result => result.status === 'rejected').map(result => result.reason.message.split('\n')[0])
