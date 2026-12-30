@@ -1,0 +1,1144 @@
+{
+  "status": "approved",
+  "createdAt": "2026-12-25",
+  "approvedAt": "2026-12-28",
+  "rules": [
+    {
+      "case": "DJ, MC kèm tên người",
+      "example": "DJ JOHN & DJ JAMES, DJ PETER",
+      "handling": "Chữ DJ, MC viết theo bảng nhóm A, tên lấy trong bảng tên mẫu. Tiếng Việt: DJ Minh Khôi. Ả Rập: دي جي ريان"
+    },
+    {
+      "case": "DJ, MC kèm từ có nghĩa",
+      "example": "DJ EARTH, DJ PUMPKIN, MC TROLL",
+      "handling": "Dịch nghĩa nếu hợp chủ đề poster (Halloween: DJ Bí Ngô), không hợp thì dùng tên trong bảng"
+    },
+    {
+      "case": "Tên đầy đủ",
+      "example": "Anna Collins, Kevin Smith",
+      "handling": "Tên + họ trong bảng, đúng giới tính, đúng thứ tự họ tên của ngôn ngữ"
+    },
+    {
+      "case": "Chỉ có tên",
+      "example": "Diana, Jack, PAUL",
+      "handling": "Chỉ dùng tên trong bảng, không thêm họ"
+    },
+    {
+      "case": "Cặp đôi",
+      "example": "William & Kate, Brian & Karen",
+      "handling": "Mỗi người một tên, giữ đúng giới tính và thứ tự của bản gốc"
+    },
+    {
+      "case": "Tên nằm trong câu",
+      "example": "Emily is Turning 6, John's Party",
+      "handling": "Thay tên rồi dịch cả câu, chia đuôi tên theo ngữ pháp nếu cần"
+    },
+    {
+      "case": "Tên kèm chức danh",
+      "example": "Lucas Nguyen UX Researcher, Mr. Jack",
+      "handling": "Thay tên, dịch chức danh và cách xưng hô"
+    },
+    {
+      "case": "Tên tài khoản mạng xã hội",
+      "example": "IG. Jonathan's",
+      "handling": "Tên mạng viết theo bảng nhóm A, tên người lấy trong bảng. Tài khoản có @ thì giữ nguyên"
+    },
+    {
+      "case": "Địa chỉ web, email",
+      "example": "www.yourweb.com, yourmail@mail.com",
+      "handling": "Giữ nguyên địa chỉ, dịch chữ đi kèm. Ví dụ WEBSITE www.yourweb.com chỉ dịch chữ WEBSITE"
+    },
+    {
+      "case": "Tên đường, khách sạn, địa điểm, công ty",
+      "example": "88 Nguyen Hue Street, Rose Hall, Company Max",
+      "handling": "Dịch từ chung (đường, khách sạn, công ty), tên riêng viết theo hệ chữ của ngôn ngữ, giữ số nhà. Tiếng Việt: 88 đường Nguyễn Huệ. Ả Rập: phiên âm toàn bộ"
+    },
+    {
+      "case": "Tên giữ chỗ",
+      "example": "DJ NAME, ARTIST NAME, CLUB NAME",
+      "handling": "Không phải tên người: DJ NAME dịch như chữ thường"
+    },
+    {
+      "case": "Tên người nổi tiếng, nhân vật lịch sử, tôn giáo",
+      "example": "George Washington, Santa",
+      "handling": "Không thay. Dùng cách gọi quen thuộc của ngôn ngữ đó"
+    }
+  ],
+  "languages": {
+    "es": {
+      "order": "given-first",
+      "male": [
+        "Mateo",
+        "Sebastián",
+        "Leonardo",
+        "Adrián"
+      ],
+      "female": [
+        "Valentina",
+        "Isabella",
+        "Camila",
+        "Luciana"
+      ],
+      "surnameMale": [
+        "Montero",
+        "Valverde",
+        "Serrano"
+      ],
+      "surnameFemale": [
+        "Montero",
+        "Valverde",
+        "Serrano"
+      ]
+    },
+    "pt-BR": {
+      "order": "given-first",
+      "male": [
+        "Gabriel",
+        "Rafael",
+        "Theo",
+        "Bernardo"
+      ],
+      "female": [
+        "Isabela",
+        "Helena",
+        "Valentina",
+        "Lívia"
+      ],
+      "surnameMale": [
+        "Duarte",
+        "Valença",
+        "Monteiro"
+      ],
+      "surnameFemale": [
+        "Duarte",
+        "Valença",
+        "Monteiro"
+      ]
+    },
+    "ar": {
+      "order": "given-first",
+      "male": [
+        "ريان",
+        "آدم",
+        "زياد",
+        "كريم"
+      ],
+      "female": [
+        "ليان",
+        "جود",
+        "ياسمين",
+        "تالا"
+      ],
+      "surnameMale": [
+        "الراوي",
+        "الشامي",
+        "المنصور"
+      ],
+      "surnameFemale": [
+        "الراوي",
+        "الشامي",
+        "المنصور"
+      ]
+    },
+    "vi": {
+      "order": "surname-first",
+      "male": [
+        "Minh Khôi",
+        "Gia Bảo",
+        "Hoàng Nam",
+        "Tuấn Kiệt"
+      ],
+      "female": [
+        "Khánh Linh",
+        "Bảo Ngọc",
+        "Minh Anh",
+        "Thanh Trúc"
+      ],
+      "surnameMale": [
+        "Nguyễn",
+        "Trần",
+        "Đặng"
+      ],
+      "surnameFemale": [
+        "Nguyễn",
+        "Trần",
+        "Đặng"
+      ]
+    },
+    "am": {
+      "order": "given-first",
+      "male": [
+        "ናትናኤል",
+        "ኢዮብ",
+        "ያሬድ",
+        "ቢኒያም"
+      ],
+      "female": [
+        "ሊዲያ",
+        "ቤዛዊት",
+        "ህሊና",
+        "ኤደን"
+      ],
+      "surnameMale": [
+        "መኮንን",
+        "ተስፋዬ",
+        "ግርማ"
+      ],
+      "surnameFemale": [
+        "መኮንን",
+        "ተስፋዬ",
+        "ግርማ"
+      ]
+    },
+    "bg": {
+      "order": "given-first",
+      "male": [
+        "Александър",
+        "Виктор",
+        "Калоян",
+        "Мартин"
+      ],
+      "female": [
+        "Виктория",
+        "Габриела",
+        "Симона",
+        "Рая"
+      ],
+      "surnameMale": [
+        "Стоянов",
+        "Ангелов",
+        "Велинов"
+      ],
+      "surnameFemale": [
+        "Стоянова",
+        "Ангелова",
+        "Велинова"
+      ]
+    },
+    "bn": {
+      "order": "given-first",
+      "male": [
+        "আরিয়ান",
+        "ঈশান",
+        "সাফওয়ান",
+        "নীলয়"
+      ],
+      "female": [
+        "অনন্যা",
+        "মেঘলা",
+        "তিয়াশা",
+        "নীলাঞ্জনা"
+      ],
+      "surnameMale": [
+        "রহমান",
+        "চৌধুরী",
+        "সেন"
+      ],
+      "surnameFemale": [
+        "রহমান",
+        "চৌধুরী",
+        "সেন"
+      ]
+    },
+    "ca": {
+      "order": "given-first",
+      "male": [
+        "Martí",
+        "Biel",
+        "Oriol",
+        "Roger"
+      ],
+      "female": [
+        "Aina",
+        "Mireia",
+        "Ariadna",
+        "Gisela"
+      ],
+      "surnameMale": [
+        "Ferrer",
+        "Soler",
+        "Casals"
+      ],
+      "surnameFemale": [
+        "Ferrer",
+        "Soler",
+        "Casals"
+      ]
+    },
+    "cs": {
+      "order": "given-first",
+      "male": [
+        "Matyáš",
+        "Adam",
+        "Dominik",
+        "Vojtěch"
+      ],
+      "female": [
+        "Adéla",
+        "Eliška",
+        "Natálie",
+        "Viktorie"
+      ],
+      "surnameMale": [
+        "Král",
+        "Vávra",
+        "Sedláček"
+      ],
+      "surnameFemale": [
+        "Králová",
+        "Vávrová",
+        "Sedláčková"
+      ]
+    },
+    "da": {
+      "order": "given-first",
+      "male": [
+        "Magnus",
+        "Oliver",
+        "August",
+        "Valdemar"
+      ],
+      "female": [
+        "Freja",
+        "Isabella",
+        "Alma",
+        "Liva"
+      ],
+      "surnameMale": [
+        "Lindberg",
+        "Holm",
+        "Winther"
+      ],
+      "surnameFemale": [
+        "Lindberg",
+        "Holm",
+        "Winther"
+      ]
+    },
+    "de": {
+      "order": "given-first",
+      "male": [
+        "Maximilian",
+        "Leon",
+        "Julian",
+        "Elias"
+      ],
+      "female": [
+        "Charlotte",
+        "Emilia",
+        "Valentina",
+        "Helena"
+      ],
+      "surnameMale": [
+        "Brandt",
+        "Winter",
+        "Falk"
+      ],
+      "surnameFemale": [
+        "Brandt",
+        "Winter",
+        "Falk"
+      ]
+    },
+    "el": {
+      "order": "given-first",
+      "male": [
+        "Αλέξανδρος",
+        "Ορέστης",
+        "Ιάσονας",
+        "Φίλιππος"
+      ],
+      "female": [
+        "Αριάδνη",
+        "Δανάη",
+        "Ιφιγένεια",
+        "Νεφέλη"
+      ],
+      "surnameMale": [
+        "Αλεξίου",
+        "Καλλέργης",
+        "Βενιέρης"
+      ],
+      "surnameFemale": [
+        "Αλεξίου",
+        "Καλλέργη",
+        "Βενιέρη"
+      ]
+    },
+    "fa": {
+      "order": "given-first",
+      "male": [
+        "آرین",
+        "رادین",
+        "آرمان",
+        "سینا"
+      ],
+      "female": [
+        "آوا",
+        "پریسا",
+        "درسا",
+        "یاسمن"
+      ],
+      "surnameMale": [
+        "راد",
+        "تهرانی",
+        "بهرامی"
+      ],
+      "surnameFemale": [
+        "راد",
+        "تهرانی",
+        "بهرامی"
+      ]
+    },
+    "fr": {
+      "order": "given-first",
+      "male": [
+        "Raphaël",
+        "Gabriel",
+        "Maxime",
+        "Adrien"
+      ],
+      "female": [
+        "Éléonore",
+        "Juliette",
+        "Clémence",
+        "Margaux"
+      ],
+      "surnameMale": [
+        "Laurent",
+        "Beaumont",
+        "Delacroix"
+      ],
+      "surnameFemale": [
+        "Laurent",
+        "Beaumont",
+        "Delacroix"
+      ]
+    },
+    "he": {
+      "order": "given-first",
+      "male": [
+        "איתן",
+        "אריאל",
+        "יונתן",
+        "עידו"
+      ],
+      "female": [
+        "טליה",
+        "אביגיל",
+        "יעל",
+        "שירה"
+      ],
+      "surnameMale": [
+        "שלו",
+        "גולן",
+        "אלמוג"
+      ],
+      "surnameFemale": [
+        "שלו",
+        "גולן",
+        "אלמוג"
+      ]
+    },
+    "hi": {
+      "order": "given-first",
+      "male": [
+        "आरव",
+        "विहान",
+        "कबीर",
+        "ईशान"
+      ],
+      "female": [
+        "अनन्या",
+        "आराध्या",
+        "काव्या",
+        "मीरा"
+      ],
+      "surnameMale": [
+        "कपूर",
+        "मल्होत्रा",
+        "मेहरा"
+      ],
+      "surnameFemale": [
+        "कपूर",
+        "मल्होत्रा",
+        "मेहरा"
+      ]
+    },
+    "hr": {
+      "order": "given-first",
+      "male": [
+        "Leon",
+        "Matej",
+        "Dominik",
+        "Lovro"
+      ],
+      "female": [
+        "Lara",
+        "Nika",
+        "Dora",
+        "Tena"
+      ],
+      "surnameMale": [
+        "Vidović",
+        "Marušić",
+        "Novak"
+      ],
+      "surnameFemale": [
+        "Vidović",
+        "Marušić",
+        "Novak"
+      ]
+    },
+    "hu": {
+      "order": "surname-first",
+      "male": [
+        "Bálint",
+        "Dominik",
+        "Levente",
+        "Kristóf"
+      ],
+      "female": [
+        "Lilla",
+        "Hanna",
+        "Boglárka",
+        "Viktória"
+      ],
+      "surnameMale": [
+        "Somogyi",
+        "Hegedűs",
+        "Várkonyi"
+      ],
+      "surnameFemale": [
+        "Somogyi",
+        "Hegedűs",
+        "Várkonyi"
+      ]
+    },
+    "id": {
+      "order": "given-first",
+      "male": [
+        "Arka",
+        "Raditya",
+        "Bima",
+        "Arjuna"
+      ],
+      "female": [
+        "Kirana",
+        "Anindya",
+        "Larasati",
+        "Nadira"
+      ],
+      "surnameMale": [
+        "Mahendra",
+        "Wiratama",
+        "Prasetya"
+      ],
+      "surnameFemale": [
+        "Mahendra",
+        "Wiratama",
+        "Prasetya"
+      ]
+    },
+    "it": {
+      "order": "given-first",
+      "male": [
+        "Leonardo",
+        "Lorenzo",
+        "Alessandro",
+        "Gabriele"
+      ],
+      "female": [
+        "Ginevra",
+        "Beatrice",
+        "Aurora",
+        "Ludovica"
+      ],
+      "surnameMale": [
+        "Bellini",
+        "Moretti",
+        "Valentini"
+      ],
+      "surnameFemale": [
+        "Bellini",
+        "Moretti",
+        "Valentini"
+      ]
+    },
+    "ja": {
+      "order": "surname-first",
+      "male": [
+        "蓮",
+        "悠真",
+        "陽翔",
+        "湊"
+      ],
+      "female": [
+        "結衣",
+        "凛",
+        "紬",
+        "葵"
+      ],
+      "surnameMale": [
+        "桜井",
+        "藤原",
+        "神崎"
+      ],
+      "surnameFemale": [
+        "桜井",
+        "藤原",
+        "神崎"
+      ]
+    },
+    "ka": {
+      "order": "given-first",
+      "male": [
+        "ლუკა",
+        "საბა",
+        "სანდრო",
+        "გაბრიელი"
+      ],
+      "female": [
+        "ელენე",
+        "ნიცა",
+        "ბარბარე",
+        "ქეთევანი"
+      ],
+      "surnameMale": [
+        "ლომიძე",
+        "მაისურაძე",
+        "დადიანი"
+      ],
+      "surnameFemale": [
+        "ლომიძე",
+        "მაისურაძე",
+        "დადიანი"
+      ]
+    },
+    "ko": {
+      "order": "surname-first",
+      "male": [
+        "시윤",
+        "이안",
+        "은호",
+        "도윤"
+      ],
+      "female": [
+        "하린",
+        "서아",
+        "지안",
+        "채원"
+      ],
+      "surnameMale": [
+        "한",
+        "서",
+        "윤"
+      ],
+      "surnameFemale": [
+        "한",
+        "서",
+        "윤"
+      ]
+    },
+    "lt": {
+      "order": "given-first",
+      "male": [
+        "Dominykas",
+        "Matas",
+        "Nojus",
+        "Augustas"
+      ],
+      "female": [
+        "Gabija",
+        "Ugnė",
+        "Viltė",
+        "Saulė"
+      ],
+      "surnameMale": [
+        "Vaitkus",
+        "Žukauskas",
+        "Butkus"
+      ],
+      "surnameFemale": [
+        "Vaitkutė",
+        "Žukauskaitė",
+        "Butkutė"
+      ]
+    },
+    "mn": {
+      "order": "surname-first",
+      "male": [
+        "Анар",
+        "Билгүүн",
+        "Тэнгис",
+        "Хангай"
+      ],
+      "female": [
+        "Номин",
+        "Мишээл",
+        "Анударь",
+        "Сондор"
+      ],
+      "surnameMale": [
+        "Баярын",
+        "Эрдэнийн",
+        "Төмөрийн"
+      ],
+      "surnameFemale": [
+        "Баярын",
+        "Эрдэнийн",
+        "Төмөрийн"
+      ]
+    },
+    "mr": {
+      "order": "given-first",
+      "male": [
+        "आरव",
+        "अद्वैत",
+        "वेदांत",
+        "ओंकार"
+      ],
+      "female": [
+        "सई",
+        "ईश्वरी",
+        "मृण्मयी",
+        "रेवा"
+      ],
+      "surnameMale": [
+        "देशमुख",
+        "सरदेसाई",
+        "जोशी"
+      ],
+      "surnameFemale": [
+        "देशमुख",
+        "सरदेसाई",
+        "जोशी"
+      ]
+    },
+    "ms": {
+      "order": "given-first",
+      "male": [
+        "Adam",
+        "Rayyan",
+        "Danish",
+        "Haziq"
+      ],
+      "female": [
+        "Aisyah",
+        "Qistina",
+        "Damia",
+        "Alya"
+      ],
+      "surnameMale": [
+        "bin Iskandar",
+        "bin Zulkifli",
+        "bin Hakim"
+      ],
+      "surnameFemale": [
+        "binti Iskandar",
+        "binti Zulkifli",
+        "binti Hakim"
+      ]
+    },
+    "nl": {
+      "order": "given-first",
+      "male": [
+        "Sem",
+        "Julian",
+        "Floris",
+        "Thijmen"
+      ],
+      "female": [
+        "Fleur",
+        "Elise",
+        "Noor",
+        "Saar"
+      ],
+      "surnameMale": [
+        "Verhoeven",
+        "van Leeuwen",
+        "van Dalen"
+      ],
+      "surnameFemale": [
+        "Verhoeven",
+        "van Leeuwen",
+        "van Dalen"
+      ]
+    },
+    "no": {
+      "order": "given-first",
+      "male": [
+        "Sander",
+        "Aksel",
+        "Elias",
+        "Theodor"
+      ],
+      "female": [
+        "Astrid",
+        "Nora",
+        "Solveig",
+        "Vilde"
+      ],
+      "surnameMale": [
+        "Nordby",
+        "Lunde",
+        "Solheim"
+      ],
+      "surnameFemale": [
+        "Nordby",
+        "Lunde",
+        "Solheim"
+      ]
+    },
+    "pl": {
+      "order": "given-first",
+      "male": [
+        "Aleksander",
+        "Kacper",
+        "Filip",
+        "Oskar"
+      ],
+      "female": [
+        "Aleksandra",
+        "Zuzanna",
+        "Oliwia",
+        "Gabriela"
+      ],
+      "surnameMale": [
+        "Zawadzki",
+        "Lipiński",
+        "Jasiński"
+      ],
+      "surnameFemale": [
+        "Zawadzka",
+        "Lipińska",
+        "Jasińska"
+      ]
+    },
+    "ro": {
+      "order": "given-first",
+      "male": [
+        "Matei",
+        "Sebastian",
+        "Rareș",
+        "Vlad"
+      ],
+      "female": [
+        "Ilinca",
+        "Sofia",
+        "Daria",
+        "Anastasia"
+      ],
+      "surnameMale": [
+        "Munteanu",
+        "Florescu",
+        "Dumbravă"
+      ],
+      "surnameFemale": [
+        "Munteanu",
+        "Florescu",
+        "Dumbravă"
+      ]
+    },
+    "ru": {
+      "order": "given-first",
+      "male": [
+        "Артём",
+        "Марк",
+        "Александр",
+        "Тимофей"
+      ],
+      "female": [
+        "Алиса",
+        "Вероника",
+        "Милана",
+        "Ева"
+      ],
+      "surnameMale": [
+        "Белов",
+        "Орлов",
+        "Соколов"
+      ],
+      "surnameFemale": [
+        "Белова",
+        "Орлова",
+        "Соколова"
+      ]
+    },
+    "sk": {
+      "order": "given-first",
+      "male": [
+        "Matúš",
+        "Samuel",
+        "Oliver",
+        "Šimon"
+      ],
+      "female": [
+        "Ema",
+        "Nina",
+        "Viktória",
+        "Timea"
+      ],
+      "surnameMale": [
+        "Urban",
+        "Kráľ",
+        "Hudák"
+      ],
+      "surnameFemale": [
+        "Urbanová",
+        "Kráľová",
+        "Hudáková"
+      ]
+    },
+    "sl": {
+      "order": "given-first",
+      "male": [
+        "Jakob",
+        "Filip",
+        "Žan",
+        "Maks"
+      ],
+      "female": [
+        "Zala",
+        "Lana",
+        "Neža",
+        "Ajda"
+      ],
+      "surnameMale": [
+        "Kranjc",
+        "Zorman",
+        "Vidmar"
+      ],
+      "surnameFemale": [
+        "Kranjc",
+        "Zorman",
+        "Vidmar"
+      ]
+    },
+    "sr": {
+      "order": "given-first",
+      "male": [
+        "Лука",
+        "Вук",
+        "Филип",
+        "Огњен"
+      ],
+      "female": [
+        "Дуња",
+        "Сара",
+        "Теодора",
+        "Софија"
+      ],
+      "surnameMale": [
+        "Вуковић",
+        "Стојановић",
+        "Лазаревић"
+      ],
+      "surnameFemale": [
+        "Вуковић",
+        "Стојановић",
+        "Лазаревић"
+      ]
+    },
+    "sv": {
+      "order": "given-first",
+      "male": [
+        "Axel",
+        "Elias",
+        "Viktor",
+        "Hugo"
+      ],
+      "female": [
+        "Astrid",
+        "Ebba",
+        "Linnea",
+        "Selma"
+      ],
+      "surnameMale": [
+        "Lindqvist",
+        "Nyström",
+        "Bergström"
+      ],
+      "surnameFemale": [
+        "Lindqvist",
+        "Nyström",
+        "Bergström"
+      ]
+    },
+    "sw": {
+      "order": "given-first",
+      "male": [
+        "Jabari",
+        "Amani",
+        "Zuberi",
+        "Khalfan"
+      ],
+      "female": [
+        "Zuri",
+        "Malaika",
+        "Nia",
+        "Imara"
+      ],
+      "surnameMale": [
+        "Kimaro",
+        "Mushi",
+        "Mollel"
+      ],
+      "surnameFemale": [
+        "Kimaro",
+        "Mushi",
+        "Mollel"
+      ]
+    },
+    "ta": {
+      "order": "given-first",
+      "male": [
+        "ஆதித்யா",
+        "கவின்",
+        "நிலவன்",
+        "இளன்"
+      ],
+      "female": [
+        "யாழினி",
+        "நிலா",
+        "கயல்விழி",
+        "தாமரை"
+      ],
+      "surnameMale": [
+        "இளங்கோ",
+        "மாறன்",
+        "வேலன்"
+      ],
+      "surnameFemale": [
+        "இளங்கோ",
+        "மாறன்",
+        "வேலன்"
+      ]
+    },
+    "te": {
+      "order": "given-first",
+      "male": [
+        "ఆర్యన్",
+        "విహాన్",
+        "ఆదిత్య",
+        "చరణ్"
+      ],
+      "female": [
+        "అనన్య",
+        "సహస్ర",
+        "మేఘన",
+        "కావ్య"
+      ],
+      "surnameMale": [
+        "వర్ధన్",
+        "వర్మ",
+        "కృష్ణ"
+      ],
+      "surnameFemale": [
+        "వర్ధన్",
+        "వర్మ",
+        "కృష్ణ"
+      ]
+    },
+    "th": {
+      "order": "given-first",
+      "male": [
+        "ธนกฤต",
+        "ภูมิพัฒน์",
+        "กวิน",
+        "ปุณณ์"
+      ],
+      "female": [
+        "ณิชา",
+        "ปาลิน",
+        "พิมพ์ลดา",
+        "ขวัญข้าว"
+      ],
+      "surnameMale": [
+        "วรโชติ",
+        "ศิริวัฒน์",
+        "รัตนากร"
+      ],
+      "surnameFemale": [
+        "วรโชติ",
+        "ศิริวัฒน์",
+        "รัตนากร"
+      ]
+    },
+    "tr": {
+      "order": "given-first",
+      "male": [
+        "Aras",
+        "Kaan",
+        "Emir",
+        "Atlas"
+      ],
+      "female": [
+        "Defne",
+        "Ela",
+        "Derin",
+        "Asya"
+      ],
+      "surnameMale": [
+        "Aydın",
+        "Karahan",
+        "Yıldız"
+      ],
+      "surnameFemale": [
+        "Aydın",
+        "Karahan",
+        "Yıldız"
+      ]
+    },
+    "uk": {
+      "order": "given-first",
+      "male": [
+        "Артем",
+        "Матвій",
+        "Данило",
+        "Лев"
+      ],
+      "female": [
+        "Соломія",
+        "Злата",
+        "Аліса",
+        "Вероніка"
+      ],
+      "surnameMale": [
+        "Мельник",
+        "Вишневський",
+        "Левченко"
+      ],
+      "surnameFemale": [
+        "Мельник",
+        "Вишневська",
+        "Левченко"
+      ]
+    },
+    "zh-Hans": {
+      "order": "surname-first",
+      "male": [
+        "子轩",
+        "宇辰",
+        "逸飞",
+        "泽宇"
+      ],
+      "female": [
+        "若曦",
+        "诗涵",
+        "雨桐",
+        "梓萱"
+      ],
+      "surnameMale": [
+        "林",
+        "沈",
+        "顾"
+      ],
+      "surnameFemale": [
+        "林",
+        "沈",
+        "顾"
+      ]
+    }
+  }
+}

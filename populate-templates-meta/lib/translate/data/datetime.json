@@ -1,0 +1,3621 @@
+{
+  "status": "approved",
+  "createdAt": "2026-12-25",
+  "approvedAt": "2026-12-28",
+  "cldr": "48.0",
+  "monthNumberAllowed": [
+    "vi",
+    "ja",
+    "ko",
+    "zh-Hans",
+    "mn"
+  ],
+  "rules": [
+    {
+      "case": "Tháng viết bằng chữ",
+      "example": "DECEMBER, DEC",
+      "handling": "Dùng tên tháng trong bảng. DEC dùng cột tên ngắn"
+    },
+    {
+      "case": "Ngày và tháng",
+      "example": "DECEMBER 25TH, 24th DECEMBER",
+      "handling": "Theo mẫu của ngôn ngữ, bỏ ST, ND, RD, TH"
+    },
+    {
+      "case": "Thứ, ngày, tháng, năm",
+      "example": "SATURDAY, AUGUST 26, 2026",
+      "handling": "Theo mẫu của ngôn ngữ. Không tự sửa thứ hoặc ngày dù lịch thật không khớp"
+    },
+    {
+      "case": "Giờ có AM, PM",
+      "example": "8 PM, 6:00 PM",
+      "handling": "Đổi AM/PM thành buổi trong ngày, giữ số. Các ngôn ngữ quen giờ 24 tiếng thì đổi sang 24 tiếng (20 Uhr, 20 h, 20:00), Amharic và Swahili đổi sang cách đếm giờ bản xứ (8 PM thành 2 giờ tối). Máy tính số giờ mới, AI không tự tính"
+    },
+    {
+      "case": "Giờ 24 tiếng",
+      "example": "22:00, 15:00 - 23:00",
+      "handling": "Giữ nguyên số, ngôn ngữ kiểu 24 tiếng ghi theo mẫu của mình (22 Uhr, 22 h). Nếu gốc ghi thừa PM như 20.00PM thì bỏ PM"
+    },
+    {
+      "case": "Giờ là 1",
+      "example": "1 PM",
+      "handling": "Mẫu START AT, DOORS OPEN AT đổi theo ngữ pháp số ít, ví dụ es: a la 1. Ngôn ngữ kiểu 24 tiếng chỉ gặp khi gốc là 1 AM"
+    },
+    {
+      "case": "Khoảng giờ",
+      "example": "7:30 PM - 11:00 PM, 2:00 - 7:00 PM",
+      "handling": "Giữ đủ hai mốc và dấu nối, thêm buổi theo ngôn ngữ"
+    },
+    {
+      "case": "Ngày chỉ có số",
+      "example": "24.11.2026, 12.25, 04/05",
+      "handling": "Giữ nguyên, không đảo ngày và tháng"
+    },
+    {
+      "case": "Năm",
+      "example": "2026",
+      "handling": "Giữ năm dương lịch. Không đổi sang lịch Ba Tư, Phật lịch, Ethiopia"
+    },
+    {
+      "case": "Ngày giờ nằm ở nhiều layer",
+      "example": "DEC / 25, 8 / PM",
+      "handling": "Mỗi layer dịch riêng tại chỗ, không chuyển chữ sang layer khác"
+    },
+    {
+      "case": "Layer chỉ có ST, ND, RD, TH",
+      "example": "SEPT 07 / th",
+      "handling": "Không dịch được riêng lẻ và không được để rỗng, nên giữ nguyên và gắn cờ"
+    },
+    {
+      "case": "Viết sai trong bản gốc",
+      "example": "31TH, 25st, OCTORBER",
+      "handling": "Hiểu đúng ý và viết đúng ở bản dịch, giữ số"
+    },
+    {
+      "case": "Ngày lễ, dịp mỗi năm",
+      "example": "4TH OF JULY",
+      "handling": "Dịch tên ngày lễ nếu có tên quen dùng, vẫn giữ số"
+    }
+  ],
+  "languages": {
+    "es": {
+      "standalone": [
+        "enero",
+        "febrero",
+        "marzo",
+        "abril",
+        "mayo",
+        "junio",
+        "julio",
+        "agosto",
+        "septiembre",
+        "octubre",
+        "noviembre",
+        "diciembre"
+      ],
+      "inDate": [
+        "enero",
+        "febrero",
+        "marzo",
+        "abril",
+        "mayo",
+        "junio",
+        "julio",
+        "agosto",
+        "septiembre",
+        "octubre",
+        "noviembre",
+        "diciembre"
+      ],
+      "short": [
+        "ene",
+        "feb",
+        "mar",
+        "abr",
+        "may",
+        "jun",
+        "jul",
+        "ago",
+        "sep",
+        "oct",
+        "nov",
+        "dic"
+      ],
+      "weekday": [
+        "lunes",
+        "martes",
+        "miércoles",
+        "jueves",
+        "viernes",
+        "sábado",
+        "domingo"
+      ],
+      "weekdayShort": [
+        "lun",
+        "mar",
+        "mié",
+        "jue",
+        "vie",
+        "sáb",
+        "dom"
+      ],
+      "full": "{d} de {month} de {y}",
+      "dayMonth": "{d} de {month}",
+      "weekdayDate": "{weekday}, {d} de {month}",
+      "monthYear": "{month} de {y}",
+      "time": {
+        "morning": "{t} a. m.",
+        "noon": "{t} p. m.",
+        "afternoon": "{t} p. m.",
+        "lateAfternoon": "{t} p. m.",
+        "earlyEvening": "{t} p. m.",
+        "evening": "{t} p. m.",
+        "night": "{t} p. m.",
+        "midnight": "{t} a. m."
+      },
+      "hourSuffix": "",
+      "clock": "h12",
+      "labels": {
+        "date": "Fecha",
+        "time": "Hora",
+        "location": "Lugar",
+        "startsAt": "Inicia a las {x}",
+        "doorsOpenAt": "Puertas abiertas a las {x}"
+      }
+    },
+    "pt-BR": {
+      "standalone": [
+        "janeiro",
+        "fevereiro",
+        "março",
+        "abril",
+        "maio",
+        "junho",
+        "julho",
+        "agosto",
+        "setembro",
+        "outubro",
+        "novembro",
+        "dezembro"
+      ],
+      "inDate": [
+        "janeiro",
+        "fevereiro",
+        "março",
+        "abril",
+        "maio",
+        "junho",
+        "julho",
+        "agosto",
+        "setembro",
+        "outubro",
+        "novembro",
+        "dezembro"
+      ],
+      "short": [
+        "jan.",
+        "fev.",
+        "mar.",
+        "abr.",
+        "mai.",
+        "jun.",
+        "jul.",
+        "ago.",
+        "set.",
+        "out.",
+        "nov.",
+        "dez."
+      ],
+      "weekday": [
+        "segunda-feira",
+        "terça-feira",
+        "quarta-feira",
+        "quinta-feira",
+        "sexta-feira",
+        "sábado",
+        "domingo"
+      ],
+      "weekdayShort": [
+        "seg.",
+        "ter.",
+        "qua.",
+        "qui.",
+        "sex.",
+        "sáb.",
+        "dom."
+      ],
+      "full": "{d} de {month} de {y}",
+      "dayMonth": "{d} de {month}",
+      "weekdayDate": "{weekday}, {d} de {month}",
+      "monthYear": "{month} de {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}h",
+        "minute": "{h}h{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Data",
+        "time": "Horário",
+        "location": "Local",
+        "startsAt": "Início às {x}",
+        "doorsOpenAt": "Portas abertas às {x}"
+      }
+    },
+    "ar": {
+      "standalone": [
+        "يناير",
+        "فبراير",
+        "مارس",
+        "أبريل",
+        "مايو",
+        "يونيو",
+        "يوليو",
+        "أغسطس",
+        "سبتمبر",
+        "أكتوبر",
+        "نوفمبر",
+        "ديسمبر"
+      ],
+      "inDate": [
+        "يناير",
+        "فبراير",
+        "مارس",
+        "أبريل",
+        "مايو",
+        "يونيو",
+        "يوليو",
+        "أغسطس",
+        "سبتمبر",
+        "أكتوبر",
+        "نوفمبر",
+        "ديسمبر"
+      ],
+      "short": [
+        "يناير",
+        "فبراير",
+        "مارس",
+        "أبريل",
+        "مايو",
+        "يونيو",
+        "يوليو",
+        "أغسطس",
+        "سبتمبر",
+        "أكتوبر",
+        "نوفمبر",
+        "ديسمبر"
+      ],
+      "weekday": [
+        "الاثنين",
+        "الثلاثاء",
+        "الأربعاء",
+        "الخميس",
+        "الجمعة",
+        "السبت",
+        "الأحد"
+      ],
+      "weekdayShort": [
+        "الاثنين",
+        "الثلاثاء",
+        "الأربعاء",
+        "الخميس",
+        "الجمعة",
+        "السبت",
+        "الأحد"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}، {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "{t} صباحًا",
+        "noon": "{t} ظهرًا",
+        "afternoon": "{t} بعد الظهر",
+        "lateAfternoon": "{t} بعد الظهر",
+        "earlyEvening": "{t} مساءً",
+        "evening": "{t} مساءً",
+        "night": "{t} مساءً",
+        "midnight": "{t} ليلًا"
+      },
+      "hourSuffix": "",
+      "clock": "h12",
+      "labels": {
+        "date": "التاريخ",
+        "time": "الوقت",
+        "location": "المكان",
+        "startsAt": "يبدأ الساعة {x}",
+        "doorsOpenAt": "تفتح الأبواب الساعة {x}"
+      }
+    },
+    "vi": {
+      "standalone": [
+        "Tháng 1",
+        "Tháng 2",
+        "Tháng 3",
+        "Tháng 4",
+        "Tháng 5",
+        "Tháng 6",
+        "Tháng 7",
+        "Tháng 8",
+        "Tháng 9",
+        "Tháng 10",
+        "Tháng 11",
+        "Tháng 12"
+      ],
+      "inDate": [
+        "tháng 1",
+        "tháng 2",
+        "tháng 3",
+        "tháng 4",
+        "tháng 5",
+        "tháng 6",
+        "tháng 7",
+        "tháng 8",
+        "tháng 9",
+        "tháng 10",
+        "tháng 11",
+        "tháng 12"
+      ],
+      "short": [
+        "Tháng 1",
+        "Tháng 2",
+        "Tháng 3",
+        "Tháng 4",
+        "Tháng 5",
+        "Tháng 6",
+        "Tháng 7",
+        "Tháng 8",
+        "Tháng 9",
+        "Tháng 10",
+        "Tháng 11",
+        "Tháng 12"
+      ],
+      "weekday": [
+        "Thứ Hai",
+        "Thứ Ba",
+        "Thứ Tư",
+        "Thứ Năm",
+        "Thứ Sáu",
+        "Thứ Bảy",
+        "Chủ Nhật"
+      ],
+      "weekdayShort": [
+        "Thứ Hai",
+        "Thứ Ba",
+        "Thứ Tư",
+        "Thứ Năm",
+        "Thứ Sáu",
+        "Thứ Bảy",
+        "Chủ Nhật"
+      ],
+      "full": "{d} {month}, {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month}, {y}",
+      "time": {
+        "morning": "{t} sáng",
+        "noon": "{t} trưa",
+        "afternoon": "{t} chiều",
+        "lateAfternoon": "{t} chiều",
+        "earlyEvening": "{t} tối",
+        "evening": "{t} tối",
+        "night": "{t} đêm",
+        "midnight": "{t} đêm"
+      },
+      "hourSuffix": " giờ",
+      "clock": "h12",
+      "labels": {
+        "date": "Ngày",
+        "time": "Thời gian",
+        "location": "Địa điểm",
+        "startsAt": "Bắt đầu lúc {x}",
+        "doorsOpenAt": "Mở cửa lúc {x}"
+      }
+    },
+    "am": {
+      "standalone": [
+        "ጃንዋሪ",
+        "ፌብሩዋሪ",
+        "ማርች",
+        "ኤፕሪል",
+        "ሜይ",
+        "ጁን",
+        "ጁላይ",
+        "ኦገስት",
+        "ሴፕቴምበር",
+        "ኦክቶበር",
+        "ኖቬምበር",
+        "ዲሴምበር"
+      ],
+      "inDate": [
+        "ጃንዋሪ",
+        "ፌብሩዋሪ",
+        "ማርች",
+        "ኤፕሪል",
+        "ሜይ",
+        "ጁን",
+        "ጁላይ",
+        "ኦገስት",
+        "ሴፕቴምበር",
+        "ኦክቶበር",
+        "ኖቬምበር",
+        "ዲሴምበር"
+      ],
+      "short": [
+        "ጃን",
+        "ፌብ",
+        "ማርች",
+        "ኤፕሪ",
+        "ሜይ",
+        "ጁን",
+        "ጁላይ",
+        "ኦገስ",
+        "ሴፕቴ",
+        "ኦክቶ",
+        "ኖቬም",
+        "ዲሴም"
+      ],
+      "weekday": [
+        "ሰኞ",
+        "ማክሰኞ",
+        "ረቡዕ",
+        "ሐሙስ",
+        "ዓርብ",
+        "ቅዳሜ",
+        "እሑድ"
+      ],
+      "weekdayShort": [
+        "ሰኞ",
+        "ማክሰ",
+        "ረቡዕ",
+        "ሐሙስ",
+        "ዓርብ",
+        "ቅዳሜ",
+        "እሑድ"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{month} {d}",
+      "weekdayDate": "{weekday}፣ {month} {d}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "ከጠዋቱ {t} ሰዓት",
+        "noon": "ከቀኑ {t} ሰዓት",
+        "afternoon": "ከቀኑ {t} ሰዓት",
+        "lateAfternoon": "ከቀኑ {t} ሰዓት",
+        "earlyEvening": "ከምሽቱ {t} ሰዓት",
+        "evening": "ከምሽቱ {t} ሰዓት",
+        "night": "ከምሽቱ {t} ሰዓት",
+        "midnight": "ከሌሊቱ {t} ሰዓት"
+      },
+      "hourSuffix": "",
+      "clock": "offset6",
+      "labels": {
+        "date": "ቀን",
+        "time": "ሰዓት",
+        "location": "ቦታ",
+        "startsAt": "{x} ይጀምራል",
+        "doorsOpenAt": "በሮች {x} ይከፈታሉ"
+      }
+    },
+    "bg": {
+      "standalone": [
+        "януари",
+        "февруари",
+        "март",
+        "април",
+        "май",
+        "юни",
+        "юли",
+        "август",
+        "септември",
+        "октомври",
+        "ноември",
+        "декември"
+      ],
+      "inDate": [
+        "януари",
+        "февруари",
+        "март",
+        "април",
+        "май",
+        "юни",
+        "юли",
+        "август",
+        "септември",
+        "октомври",
+        "ноември",
+        "декември"
+      ],
+      "short": [
+        "януари",
+        "февруари",
+        "март",
+        "април",
+        "май",
+        "юни",
+        "юли",
+        "август",
+        "септември",
+        "октомври",
+        "ноември",
+        "декември"
+      ],
+      "weekday": [
+        "понеделник",
+        "вторник",
+        "сряда",
+        "четвъртък",
+        "петък",
+        "събота",
+        "неделя"
+      ],
+      "weekdayShort": [
+        "пн",
+        "вт",
+        "ср",
+        "чт",
+        "пт",
+        "сб",
+        "нд"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00 ч.",
+        "minute": "{h}:{m} ч.",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Дата",
+        "time": "Час",
+        "location": "Място",
+        "startsAt": "Начало в {x}",
+        "doorsOpenAt": "Вратите отварят в {x}"
+      }
+    },
+    "bn": {
+      "standalone": [
+        "জানুয়ারি",
+        "ফেব্রুয়ারি",
+        "মার্চ",
+        "এপ্রিল",
+        "মে",
+        "জুন",
+        "জুলাই",
+        "আগস্ট",
+        "সেপ্টেম্বর",
+        "অক্টোবর",
+        "নভেম্বর",
+        "ডিসেম্বর"
+      ],
+      "inDate": [
+        "জানুয়ারি",
+        "ফেব্রুয়ারি",
+        "মার্চ",
+        "এপ্রিল",
+        "মে",
+        "জুন",
+        "জুলাই",
+        "আগস্ট",
+        "সেপ্টেম্বর",
+        "অক্টোবর",
+        "নভেম্বর",
+        "ডিসেম্বর"
+      ],
+      "short": [
+        "জানু",
+        "ফেব",
+        "মার্চ",
+        "এপ্রিল",
+        "মে",
+        "জুন",
+        "জুলাই",
+        "আগস্ট",
+        "সেপ্ট",
+        "অক্টো",
+        "নভেম্বর",
+        "ডিসে"
+      ],
+      "weekday": [
+        "সোমবার",
+        "মঙ্গলবার",
+        "বুধবার",
+        "বৃহস্পতিবার",
+        "শুক্রবার",
+        "শনিবার",
+        "রবিবার"
+      ],
+      "weekdayShort": [
+        "সোম",
+        "মঙ্গল",
+        "বুধ",
+        "বৃহস্পতি",
+        "শুক্র",
+        "শনি",
+        "রবি"
+      ],
+      "full": "{d} {month}, {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday} {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "সকাল {t}",
+        "noon": "দুপুর {t}",
+        "afternoon": "দুপুর {t}",
+        "lateAfternoon": "বিকাল {t}",
+        "earlyEvening": "সন্ধ্যা {t}",
+        "evening": "রাত {t}",
+        "night": "রাত {t}",
+        "midnight": "রাত {t}"
+      },
+      "hourSuffix": "টা",
+      "clock": "h12",
+      "labels": {
+        "date": "তারিখ",
+        "time": "সময়",
+        "location": "স্থান",
+        "startsAt": "শুরু {x}",
+        "doorsOpenAt": "প্রবেশ শুরু {x}"
+      }
+    },
+    "ca": {
+      "standalone": [
+        "gener",
+        "febrer",
+        "març",
+        "abril",
+        "maig",
+        "juny",
+        "juliol",
+        "agost",
+        "setembre",
+        "octubre",
+        "novembre",
+        "desembre"
+      ],
+      "inDate": [
+        "de gener",
+        "de febrer",
+        "de març",
+        "d’abril",
+        "de maig",
+        "de juny",
+        "de juliol",
+        "d’agost",
+        "de setembre",
+        "d’octubre",
+        "de novembre",
+        "de desembre"
+      ],
+      "short": [
+        "gen.",
+        "febr.",
+        "març",
+        "abr.",
+        "maig",
+        "juny",
+        "jul.",
+        "ag.",
+        "set.",
+        "oct.",
+        "nov.",
+        "des."
+      ],
+      "weekday": [
+        "dilluns",
+        "dimarts",
+        "dimecres",
+        "dijous",
+        "divendres",
+        "dissabte",
+        "diumenge"
+      ],
+      "weekdayShort": [
+        "dl.",
+        "dt.",
+        "dc.",
+        "dj.",
+        "dv.",
+        "ds.",
+        "dg."
+      ],
+      "full": "{d} {month} del {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} del {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h} h",
+        "minute": "{h}:{m} h",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Data",
+        "time": "Hora",
+        "location": "Lloc",
+        "startsAt": "Comença a les {x}",
+        "doorsOpenAt": "Portes obertes a les {x}"
+      }
+    },
+    "cs": {
+      "standalone": [
+        "leden",
+        "únor",
+        "březen",
+        "duben",
+        "květen",
+        "červen",
+        "červenec",
+        "srpen",
+        "září",
+        "říjen",
+        "listopad",
+        "prosinec"
+      ],
+      "inDate": [
+        "ledna",
+        "února",
+        "března",
+        "dubna",
+        "května",
+        "června",
+        "července",
+        "srpna",
+        "září",
+        "října",
+        "listopadu",
+        "prosince"
+      ],
+      "short": [
+        "leden",
+        "únor",
+        "březen",
+        "duben",
+        "květen",
+        "červen",
+        "červenec",
+        "srpen",
+        "září",
+        "říjen",
+        "listopad",
+        "prosinec"
+      ],
+      "weekday": [
+        "pondělí",
+        "úterý",
+        "středa",
+        "čtvrtek",
+        "pátek",
+        "sobota",
+        "neděle"
+      ],
+      "weekdayShort": [
+        "po",
+        "út",
+        "st",
+        "čt",
+        "pá",
+        "so",
+        "ne"
+      ],
+      "full": "{d}. {month} {y}",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday} {d}. {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Datum",
+        "time": "Čas",
+        "location": "Místo",
+        "startsAt": "Začátek: {x}",
+        "doorsOpenAt": "Otevření dveří: {x}"
+      }
+    },
+    "da": {
+      "standalone": [
+        "januar",
+        "februar",
+        "marts",
+        "april",
+        "maj",
+        "juni",
+        "juli",
+        "august",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "inDate": [
+        "januar",
+        "februar",
+        "marts",
+        "april",
+        "maj",
+        "juni",
+        "juli",
+        "august",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "short": [
+        "jan.",
+        "feb.",
+        "mar.",
+        "apr.",
+        "maj",
+        "jun.",
+        "jul.",
+        "aug.",
+        "sep.",
+        "okt.",
+        "nov.",
+        "dec."
+      ],
+      "weekday": [
+        "mandag",
+        "tirsdag",
+        "onsdag",
+        "torsdag",
+        "fredag",
+        "lørdag",
+        "søndag"
+      ],
+      "weekdayShort": [
+        "man.",
+        "tirs.",
+        "ons.",
+        "tors.",
+        "fre.",
+        "lør.",
+        "søn."
+      ],
+      "full": "{d}. {month} {y}",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday} {d}. {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "kl. {h}.00",
+        "minute": "kl. {h}.{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Dato",
+        "time": "Tid",
+        "location": "Sted",
+        "startsAt": "Start {x}",
+        "doorsOpenAt": "Dørene åbner {x}"
+      }
+    },
+    "de": {
+      "standalone": [
+        "Januar",
+        "Februar",
+        "März",
+        "April",
+        "Mai",
+        "Juni",
+        "Juli",
+        "August",
+        "September",
+        "Oktober",
+        "November",
+        "Dezember"
+      ],
+      "inDate": [
+        "Januar",
+        "Februar",
+        "März",
+        "April",
+        "Mai",
+        "Juni",
+        "Juli",
+        "August",
+        "September",
+        "Oktober",
+        "November",
+        "Dezember"
+      ],
+      "short": [
+        "Jan",
+        "Feb",
+        "Mär",
+        "Apr",
+        "Mai",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Okt",
+        "Nov",
+        "Dez"
+      ],
+      "weekday": [
+        "Montag",
+        "Dienstag",
+        "Mittwoch",
+        "Donnerstag",
+        "Freitag",
+        "Samstag",
+        "Sonntag"
+      ],
+      "weekdayShort": [
+        "Mo",
+        "Di",
+        "Mi",
+        "Do",
+        "Fr",
+        "Sa",
+        "So"
+      ],
+      "full": "{d}. {month} {y}",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday}, {d}. {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h} Uhr",
+        "minute": "{h}:{m} Uhr",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Datum",
+        "time": "Uhrzeit",
+        "location": "Ort",
+        "startsAt": "Beginn um {x}",
+        "doorsOpenAt": "Einlass ab {x}"
+      }
+    },
+    "el": {
+      "standalone": [
+        "Ιανουάριος",
+        "Φεβρουάριος",
+        "Μάρτιος",
+        "Απρίλιος",
+        "Μάιος",
+        "Ιούνιος",
+        "Ιούλιος",
+        "Αύγουστος",
+        "Σεπτέμβριος",
+        "Οκτώβριος",
+        "Νοέμβριος",
+        "Δεκέμβριος"
+      ],
+      "inDate": [
+        "Ιανουαρίου",
+        "Φεβρουαρίου",
+        "Μαρτίου",
+        "Απριλίου",
+        "Μαΐου",
+        "Ιουνίου",
+        "Ιουλίου",
+        "Αυγούστου",
+        "Σεπτεμβρίου",
+        "Οκτωβρίου",
+        "Νοεμβρίου",
+        "Δεκεμβρίου"
+      ],
+      "short": [
+        "Ιαν",
+        "Φεβ",
+        "Μαρ",
+        "Απρ",
+        "Μαΐ",
+        "Ιουν",
+        "Ιουλ",
+        "Αυγ",
+        "Σεπ",
+        "Οκτ",
+        "Νοε",
+        "Δεκ"
+      ],
+      "weekday": [
+        "Δευτέρα",
+        "Τρίτη",
+        "Τετάρτη",
+        "Πέμπτη",
+        "Παρασκευή",
+        "Σάββατο",
+        "Κυριακή"
+      ],
+      "weekdayShort": [
+        "Δευ",
+        "Τρί",
+        "Τετ",
+        "Πέμ",
+        "Παρ",
+        "Σάβ",
+        "Κυρ"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday} {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Ημερομηνία",
+        "time": "Ώρα",
+        "location": "Τοποθεσία",
+        "startsAt": "Έναρξη στις {x}",
+        "doorsOpenAt": "Οι πόρτες ανοίγουν στις {x}"
+      }
+    },
+    "fa": {
+      "standalone": [
+        "ژانویه",
+        "فوریه",
+        "مارس",
+        "آوریل",
+        "مه",
+        "ژوئن",
+        "ژوئیه",
+        "اوت",
+        "سپتامبر",
+        "اکتبر",
+        "نوامبر",
+        "دسامبر"
+      ],
+      "inDate": [
+        "ژانویهٔ",
+        "فوریهٔ",
+        "مارس",
+        "آوریل",
+        "مهٔ",
+        "ژوئن",
+        "ژوئیهٔ",
+        "اوت",
+        "سپتامبر",
+        "اکتبر",
+        "نوامبر",
+        "دسامبر"
+      ],
+      "short": [
+        "ژانویه",
+        "فوریه",
+        "مارس",
+        "آوریل",
+        "مه",
+        "ژوئن",
+        "ژوئیه",
+        "اوت",
+        "سپتامبر",
+        "اکتبر",
+        "نوامبر",
+        "دسامبر"
+      ],
+      "weekday": [
+        "دوشنبه",
+        "سه‌شنبه",
+        "چهارشنبه",
+        "پنجشنبه",
+        "جمعه",
+        "شنبه",
+        "یکشنبه"
+      ],
+      "weekdayShort": [
+        "دوشنبه",
+        "سه‌شنبه",
+        "چهارشنبه",
+        "پنجشنبه",
+        "جمعه",
+        "شنبه",
+        "یکشنبه"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday} {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "{t} صبح",
+        "noon": "{t} ظهر",
+        "afternoon": "{t} بعدازظهر",
+        "lateAfternoon": "{t} بعدازظهر",
+        "earlyEvening": "{t} عصر",
+        "evening": "{t} شب",
+        "night": "{t} شب",
+        "midnight": "{t} بامداد"
+      },
+      "hourSuffix": "",
+      "clock": "h12",
+      "labels": {
+        "date": "تاریخ",
+        "time": "ساعت",
+        "location": "مکان",
+        "startsAt": "شروع ساعت {x}",
+        "doorsOpenAt": "ورود از ساعت {x}"
+      }
+    },
+    "fr": {
+      "standalone": [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre"
+      ],
+      "inDate": [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre"
+      ],
+      "short": [
+        "janv.",
+        "févr.",
+        "mars",
+        "avr.",
+        "mai",
+        "juin",
+        "juil.",
+        "août",
+        "sept.",
+        "oct.",
+        "nov.",
+        "déc."
+      ],
+      "weekday": [
+        "lundi",
+        "mardi",
+        "mercredi",
+        "jeudi",
+        "vendredi",
+        "samedi",
+        "dimanche"
+      ],
+      "weekdayShort": [
+        "lun.",
+        "mar.",
+        "mer.",
+        "jeu.",
+        "ven.",
+        "sam.",
+        "dim."
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday} {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h} h",
+        "minute": "{h} h {m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Date",
+        "time": "Heure",
+        "location": "Lieu",
+        "startsAt": "Début à {x}",
+        "doorsOpenAt": "Ouverture des portes à {x}"
+      }
+    },
+    "he": {
+      "standalone": [
+        "ינואר",
+        "פברואר",
+        "מרץ",
+        "אפריל",
+        "מאי",
+        "יוני",
+        "יולי",
+        "אוגוסט",
+        "ספטמבר",
+        "אוקטובר",
+        "נובמבר",
+        "דצמבר"
+      ],
+      "inDate": [
+        "ינואר",
+        "פברואר",
+        "מרץ",
+        "אפריל",
+        "מאי",
+        "יוני",
+        "יולי",
+        "אוגוסט",
+        "ספטמבר",
+        "אוקטובר",
+        "נובמבר",
+        "דצמבר"
+      ],
+      "short": [
+        "ינו׳",
+        "פבר׳",
+        "מרץ",
+        "אפר׳",
+        "מאי",
+        "יוני",
+        "יולי",
+        "אוג׳",
+        "ספט׳",
+        "אוק׳",
+        "נוב׳",
+        "דצמ׳"
+      ],
+      "weekday": [
+        "יום שני",
+        "יום שלישי",
+        "יום רביעי",
+        "יום חמישי",
+        "יום שישי",
+        "יום שבת",
+        "יום ראשון"
+      ],
+      "weekdayShort": [
+        "יום ב׳",
+        "יום ג׳",
+        "יום ד׳",
+        "יום ה׳",
+        "יום ו׳",
+        "שבת",
+        "יום א׳"
+      ],
+      "full": "{d} ב{month} {y}",
+      "dayMonth": "{d} ב{month}",
+      "weekdayDate": "{weekday}, {d} ב{month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "תאריך",
+        "time": "שעה",
+        "location": "מיקום",
+        "startsAt": "מתחילים בשעה {x}",
+        "doorsOpenAt": "פתיחת דלתות בשעה {x}"
+      }
+    },
+    "hi": {
+      "standalone": [
+        "जनवरी",
+        "फ़रवरी",
+        "मार्च",
+        "अप्रैल",
+        "मई",
+        "जून",
+        "जुलाई",
+        "अगस्त",
+        "सितंबर",
+        "अक्टूबर",
+        "नवंबर",
+        "दिसंबर"
+      ],
+      "inDate": [
+        "जनवरी",
+        "फ़रवरी",
+        "मार्च",
+        "अप्रैल",
+        "मई",
+        "जून",
+        "जुलाई",
+        "अगस्त",
+        "सितंबर",
+        "अक्टूबर",
+        "नवंबर",
+        "दिसंबर"
+      ],
+      "short": [
+        "जन॰",
+        "फ़र॰",
+        "मार्च",
+        "अप्रैल",
+        "मई",
+        "जून",
+        "जुल॰",
+        "अग॰",
+        "सित॰",
+        "अक्टू॰",
+        "नव॰",
+        "दिस॰"
+      ],
+      "weekday": [
+        "सोमवार",
+        "मंगलवार",
+        "बुधवार",
+        "गुरुवार",
+        "शुक्रवार",
+        "शनिवार",
+        "रविवार"
+      ],
+      "weekdayShort": [
+        "सोम",
+        "मंगल",
+        "बुध",
+        "गुरु",
+        "शुक्र",
+        "शनि",
+        "रवि"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "सुबह {t}",
+        "noon": "दोपहर {t}",
+        "afternoon": "दोपहर {t}",
+        "lateAfternoon": "शाम {t}",
+        "earlyEvening": "शाम {t}",
+        "evening": "रात {t}",
+        "night": "रात {t}",
+        "midnight": "रात {t}"
+      },
+      "hourSuffix": " बजे",
+      "clock": "h12",
+      "labels": {
+        "date": "दिनांक",
+        "time": "समय",
+        "location": "स्थान",
+        "startsAt": "शुरुआत {x}",
+        "doorsOpenAt": "प्रवेश शुरू {x}"
+      }
+    },
+    "hr": {
+      "standalone": [
+        "siječanj",
+        "veljača",
+        "ožujak",
+        "travanj",
+        "svibanj",
+        "lipanj",
+        "srpanj",
+        "kolovoz",
+        "rujan",
+        "listopad",
+        "studeni",
+        "prosinac"
+      ],
+      "inDate": [
+        "siječnja",
+        "veljače",
+        "ožujka",
+        "travnja",
+        "svibnja",
+        "lipnja",
+        "srpnja",
+        "kolovoza",
+        "rujna",
+        "listopada",
+        "studenoga",
+        "prosinca"
+      ],
+      "short": [
+        "siječanj",
+        "veljača",
+        "ožujak",
+        "travanj",
+        "svibanj",
+        "lipanj",
+        "srpanj",
+        "kolovoz",
+        "rujan",
+        "listopad",
+        "studeni",
+        "prosinac"
+      ],
+      "weekday": [
+        "ponedjeljak",
+        "utorak",
+        "srijeda",
+        "četvrtak",
+        "petak",
+        "subota",
+        "nedjelja"
+      ],
+      "weekdayShort": [
+        "pon",
+        "uto",
+        "sri",
+        "čet",
+        "pet",
+        "sub",
+        "ned"
+      ],
+      "full": "{d}. {month} {y}.",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday}, {d}. {month}",
+      "monthYear": "{month} {y}.",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Datum",
+        "time": "Vrijeme",
+        "location": "Mjesto",
+        "startsAt": "Početak u {x}",
+        "doorsOpenAt": "Vrata se otvaraju u {x}"
+      }
+    },
+    "hu": {
+      "standalone": [
+        "január",
+        "február",
+        "március",
+        "április",
+        "május",
+        "június",
+        "július",
+        "augusztus",
+        "szeptember",
+        "október",
+        "november",
+        "december"
+      ],
+      "inDate": [
+        "január",
+        "február",
+        "március",
+        "április",
+        "május",
+        "június",
+        "július",
+        "augusztus",
+        "szeptember",
+        "október",
+        "november",
+        "december"
+      ],
+      "short": [
+        "jan.",
+        "febr.",
+        "márc.",
+        "ápr.",
+        "máj.",
+        "jún.",
+        "júl.",
+        "aug.",
+        "szept.",
+        "okt.",
+        "nov.",
+        "dec."
+      ],
+      "weekday": [
+        "hétfő",
+        "kedd",
+        "szerda",
+        "csütörtök",
+        "péntek",
+        "szombat",
+        "vasárnap"
+      ],
+      "weekdayShort": [
+        "H",
+        "K",
+        "Sze",
+        "Cs",
+        "P",
+        "Szo",
+        "V"
+      ],
+      "full": "{y}. {month} {d}.",
+      "dayMonth": "{month} {d}.",
+      "weekdayDate": "{month} {d}., {weekday}",
+      "monthYear": "{y}. {month}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h} óra",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Dátum",
+        "time": "Időpont",
+        "location": "Helyszín",
+        "startsAt": "Kezdés: {x}",
+        "doorsOpenAt": "Kapunyitás: {x}"
+      }
+    },
+    "id": {
+      "standalone": [
+        "Januari",
+        "Februari",
+        "Maret",
+        "April",
+        "Mei",
+        "Juni",
+        "Juli",
+        "Agustus",
+        "September",
+        "Oktober",
+        "November",
+        "Desember"
+      ],
+      "inDate": [
+        "Januari",
+        "Februari",
+        "Maret",
+        "April",
+        "Mei",
+        "Juni",
+        "Juli",
+        "Agustus",
+        "September",
+        "Oktober",
+        "November",
+        "Desember"
+      ],
+      "short": [
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "Mei",
+        "Jun",
+        "Jul",
+        "Agu",
+        "Sep",
+        "Okt",
+        "Nov",
+        "Des"
+      ],
+      "weekday": [
+        "Senin",
+        "Selasa",
+        "Rabu",
+        "Kamis",
+        "Jumat",
+        "Sabtu",
+        "Minggu"
+      ],
+      "weekdayShort": [
+        "Sen",
+        "Sel",
+        "Rab",
+        "Kam",
+        "Jum",
+        "Sab",
+        "Min"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "pukul {h}.00",
+        "minute": "pukul {h}.{m}",
+        "padHour": true
+      },
+      "labels": {
+        "date": "Tanggal",
+        "time": "Waktu",
+        "location": "Lokasi",
+        "startsAt": "Mulai {x}",
+        "doorsOpenAt": "Pintu dibuka {x}"
+      }
+    },
+    "it": {
+      "standalone": [
+        "gennaio",
+        "febbraio",
+        "marzo",
+        "aprile",
+        "maggio",
+        "giugno",
+        "luglio",
+        "agosto",
+        "settembre",
+        "ottobre",
+        "novembre",
+        "dicembre"
+      ],
+      "inDate": [
+        "gennaio",
+        "febbraio",
+        "marzo",
+        "aprile",
+        "maggio",
+        "giugno",
+        "luglio",
+        "agosto",
+        "settembre",
+        "ottobre",
+        "novembre",
+        "dicembre"
+      ],
+      "short": [
+        "gen",
+        "feb",
+        "mar",
+        "apr",
+        "mag",
+        "giu",
+        "lug",
+        "ago",
+        "set",
+        "ott",
+        "nov",
+        "dic"
+      ],
+      "weekday": [
+        "lunedì",
+        "martedì",
+        "mercoledì",
+        "giovedì",
+        "venerdì",
+        "sabato",
+        "domenica"
+      ],
+      "weekdayShort": [
+        "lun",
+        "mar",
+        "mer",
+        "gio",
+        "ven",
+        "sab",
+        "dom"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday} {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Data",
+        "time": "Ora",
+        "location": "Luogo",
+        "startsAt": "Inizio alle {x}",
+        "doorsOpenAt": "Apertura porte alle {x}"
+      }
+    },
+    "ja": {
+      "standalone": [
+        "1月",
+        "2月",
+        "3月",
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "10月",
+        "11月",
+        "12月"
+      ],
+      "inDate": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "short": [
+        "1月",
+        "2月",
+        "3月",
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "10月",
+        "11月",
+        "12月"
+      ],
+      "weekday": [
+        "月曜日",
+        "火曜日",
+        "水曜日",
+        "木曜日",
+        "金曜日",
+        "土曜日",
+        "日曜日"
+      ],
+      "weekdayShort": [
+        "月",
+        "火",
+        "水",
+        "木",
+        "金",
+        "土",
+        "日"
+      ],
+      "full": "{y}年{month}月{d}日",
+      "dayMonth": "{month}月{d}日",
+      "weekdayDate": "{month}月{d}日{weekday}",
+      "monthYear": "{y}年{month}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "日付",
+        "time": "時間",
+        "location": "場所",
+        "startsAt": "{x}開始",
+        "doorsOpenAt": "{x}開場"
+      }
+    },
+    "ka": {
+      "standalone": [
+        "იანვარი",
+        "თებერვალი",
+        "მარტი",
+        "აპრილი",
+        "მაისი",
+        "ივნისი",
+        "ივლისი",
+        "აგვისტო",
+        "სექტემბერი",
+        "ოქტომბერი",
+        "ნოემბერი",
+        "დეკემბერი"
+      ],
+      "inDate": [
+        "იანვარი",
+        "თებერვალი",
+        "მარტი",
+        "აპრილი",
+        "მაისი",
+        "ივნისი",
+        "ივლისი",
+        "აგვისტო",
+        "სექტემბერი",
+        "ოქტომბერი",
+        "ნოემბერი",
+        "დეკემბერი"
+      ],
+      "short": [
+        "იან",
+        "თებ",
+        "მარ",
+        "აპრ",
+        "მაი",
+        "ივნ",
+        "ივლ",
+        "აგვ",
+        "სექ",
+        "ოქტ",
+        "ნოე",
+        "დეკ"
+      ],
+      "weekday": [
+        "ორშაბათი",
+        "სამშაბათი",
+        "ოთხშაბათი",
+        "ხუთშაბათი",
+        "პარასკევი",
+        "შაბათი",
+        "კვირა"
+      ],
+      "weekdayShort": [
+        "ორშ",
+        "სამ",
+        "ოთხ",
+        "ხუთ",
+        "პარ",
+        "შაბ",
+        "კვი"
+      ],
+      "full": "{d} {month}, {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month}, {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "თარიღი",
+        "time": "დრო",
+        "location": "ადგილი",
+        "startsAt": "დასაწყისი: {x}",
+        "doorsOpenAt": "კარი იღება: {x}"
+      }
+    },
+    "ko": {
+      "standalone": [
+        "1월",
+        "2월",
+        "3월",
+        "4월",
+        "5월",
+        "6월",
+        "7월",
+        "8월",
+        "9월",
+        "10월",
+        "11월",
+        "12월"
+      ],
+      "inDate": [
+        "1월",
+        "2월",
+        "3월",
+        "4월",
+        "5월",
+        "6월",
+        "7월",
+        "8월",
+        "9월",
+        "10월",
+        "11월",
+        "12월"
+      ],
+      "short": [
+        "1월",
+        "2월",
+        "3월",
+        "4월",
+        "5월",
+        "6월",
+        "7월",
+        "8월",
+        "9월",
+        "10월",
+        "11월",
+        "12월"
+      ],
+      "weekday": [
+        "월요일",
+        "화요일",
+        "수요일",
+        "목요일",
+        "금요일",
+        "토요일",
+        "일요일"
+      ],
+      "weekdayShort": [
+        "월",
+        "화",
+        "수",
+        "목",
+        "금",
+        "토",
+        "일"
+      ],
+      "full": "{y}년 {month} {d}일",
+      "dayMonth": "{month} {d}일",
+      "weekdayDate": "{month} {d}일 {weekday}",
+      "monthYear": "{y}년 {month}",
+      "time": {
+        "morning": "오전 {t}",
+        "noon": "오후 {t}",
+        "afternoon": "오후 {t}",
+        "lateAfternoon": "오후 {t}",
+        "earlyEvening": "오후 {t}",
+        "evening": "오후 {t}",
+        "night": "오후 {t}",
+        "midnight": "오전 {t}"
+      },
+      "hourSuffix": "시",
+      "clock": "h12",
+      "labels": {
+        "date": "날짜",
+        "time": "시간",
+        "location": "장소",
+        "startsAt": "{x} 시작",
+        "doorsOpenAt": "{x} 입장"
+      }
+    },
+    "lt": {
+      "standalone": [
+        "sausis",
+        "vasaris",
+        "kovas",
+        "balandis",
+        "gegužė",
+        "birželis",
+        "liepa",
+        "rugpjūtis",
+        "rugsėjis",
+        "spalis",
+        "lapkritis",
+        "gruodis"
+      ],
+      "inDate": [
+        "sausio",
+        "vasario",
+        "kovo",
+        "balandžio",
+        "gegužės",
+        "birželio",
+        "liepos",
+        "rugpjūčio",
+        "rugsėjo",
+        "spalio",
+        "lapkričio",
+        "gruodžio"
+      ],
+      "short": [
+        "sausis",
+        "vasaris",
+        "kovas",
+        "balandis",
+        "gegužė",
+        "birželis",
+        "liepa",
+        "rugpjūtis",
+        "rugsėjis",
+        "spalis",
+        "lapkritis",
+        "gruodis"
+      ],
+      "weekday": [
+        "pirmadienis",
+        "antradienis",
+        "trečiadienis",
+        "ketvirtadienis",
+        "penktadienis",
+        "šeštadienis",
+        "sekmadienis"
+      ],
+      "weekdayShort": [
+        "pr",
+        "an",
+        "tr",
+        "kt",
+        "pn",
+        "št",
+        "sk"
+      ],
+      "full": "{y} m. {month} {d} d.",
+      "dayMonth": "{month} {d} d.",
+      "weekdayDate": "{month} {d} d., {weekday}",
+      "monthYear": "{y} m. {month}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h} val.",
+        "minute": "{h}:{m} val.",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Data",
+        "time": "Laikas",
+        "location": "Vieta",
+        "startsAt": "Pradžia {x}",
+        "doorsOpenAt": "Durys atidaromos {x}"
+      }
+    },
+    "mn": {
+      "standalone": [
+        "1-р сар",
+        "2-р сар",
+        "3-р сар",
+        "4-р сар",
+        "5-р сар",
+        "6-р сар",
+        "7-р сар",
+        "8-р сар",
+        "9-р сар",
+        "10-р сар",
+        "11-р сар",
+        "12-р сар"
+      ],
+      "inDate": [
+        "1-р сарын",
+        "2-р сарын",
+        "3-р сарын",
+        "4-р сарын",
+        "5-р сарын",
+        "6-р сарын",
+        "7-р сарын",
+        "8-р сарын",
+        "9-р сарын",
+        "10-р сарын",
+        "11-р сарын",
+        "12-р сарын"
+      ],
+      "short": [
+        "1-р сар",
+        "2-р сар",
+        "3-р сар",
+        "4-р сар",
+        "5-р сар",
+        "6-р сар",
+        "7-р сар",
+        "8-р сар",
+        "9-р сар",
+        "10-р сар",
+        "11-р сар",
+        "12-р сар"
+      ],
+      "weekday": [
+        "Даваа",
+        "Мягмар",
+        "Лхагва",
+        "Пүрэв",
+        "Баасан",
+        "Бямба",
+        "Ням"
+      ],
+      "weekdayShort": [
+        "Да",
+        "Мя",
+        "Лх",
+        "Пү",
+        "Ба",
+        "Бя",
+        "Ня"
+      ],
+      "full": "{y} оны {month} {d}",
+      "dayMonth": "{month} {d}",
+      "weekdayDate": "{weekday}, {month} {d}",
+      "monthYear": "{y} оны {month}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Огноо",
+        "time": "Цаг",
+        "location": "Байршил",
+        "startsAt": "Эхлэх цаг: {x}",
+        "doorsOpenAt": "Хаалга нээх цаг: {x}"
+      }
+    },
+    "mr": {
+      "standalone": [
+        "जानेवारी",
+        "फेब्रुवारी",
+        "मार्च",
+        "एप्रिल",
+        "मे",
+        "जून",
+        "जुलै",
+        "ऑगस्ट",
+        "सप्टेंबर",
+        "ऑक्टोबर",
+        "नोव्हेंबर",
+        "डिसेंबर"
+      ],
+      "inDate": [
+        "जानेवारी",
+        "फेब्रुवारी",
+        "मार्च",
+        "एप्रिल",
+        "मे",
+        "जून",
+        "जुलै",
+        "ऑगस्ट",
+        "सप्टेंबर",
+        "ऑक्टोबर",
+        "नोव्हेंबर",
+        "डिसेंबर"
+      ],
+      "short": [
+        "जाने",
+        "फेब्रु",
+        "मार्च",
+        "एप्रि",
+        "मे",
+        "जून",
+        "जुलै",
+        "ऑग",
+        "सप्टें",
+        "ऑक्टो",
+        "नोव्हें",
+        "डिसें"
+      ],
+      "weekday": [
+        "सोमवार",
+        "मंगळवार",
+        "बुधवार",
+        "गुरुवार",
+        "शुक्रवार",
+        "शनिवार",
+        "रविवार"
+      ],
+      "weekdayShort": [
+        "सोम",
+        "मंगळ",
+        "बुध",
+        "गुरु",
+        "शुक्र",
+        "शनि",
+        "रवि"
+      ],
+      "full": "{d} {month}, {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "सकाळी {t}",
+        "noon": "दुपारी {t}",
+        "afternoon": "दुपारी {t}",
+        "lateAfternoon": "दुपारी {t}",
+        "earlyEvening": "संध्याकाळी {t}",
+        "evening": "रात्री {t}",
+        "night": "रात्री {t}",
+        "midnight": "रात्री {t}"
+      },
+      "hourSuffix": " वाजता",
+      "clock": "h12",
+      "labels": {
+        "date": "दिनांक",
+        "time": "वेळ",
+        "location": "स्थळ",
+        "startsAt": "सुरुवात {x}",
+        "doorsOpenAt": "प्रवेश सुरू {x}"
+      }
+    },
+    "ms": {
+      "standalone": [
+        "Januari",
+        "Februari",
+        "Mac",
+        "April",
+        "Mei",
+        "Jun",
+        "Julai",
+        "Ogos",
+        "September",
+        "Oktober",
+        "November",
+        "Disember"
+      ],
+      "inDate": [
+        "Januari",
+        "Februari",
+        "Mac",
+        "April",
+        "Mei",
+        "Jun",
+        "Julai",
+        "Ogos",
+        "September",
+        "Oktober",
+        "November",
+        "Disember"
+      ],
+      "short": [
+        "Jan",
+        "Feb",
+        "Mac",
+        "Apr",
+        "Mei",
+        "Jun",
+        "Jul",
+        "Ogo",
+        "Sep",
+        "Okt",
+        "Nov",
+        "Dis"
+      ],
+      "weekday": [
+        "Isnin",
+        "Selasa",
+        "Rabu",
+        "Khamis",
+        "Jumaat",
+        "Sabtu",
+        "Ahad"
+      ],
+      "weekdayShort": [
+        "Isn",
+        "Sel",
+        "Rab",
+        "Kha",
+        "Jum",
+        "Sab",
+        "Ahd"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "{t} pagi",
+        "noon": "{t} tengah hari",
+        "afternoon": "{t} petang",
+        "lateAfternoon": "{t} petang",
+        "earlyEvening": "{t} petang",
+        "evening": "{t} malam",
+        "night": "{t} malam",
+        "midnight": "{t} pagi"
+      },
+      "hourSuffix": "",
+      "clock": "h12",
+      "labels": {
+        "date": "Tarikh",
+        "time": "Masa",
+        "location": "Lokasi",
+        "startsAt": "Bermula {x}",
+        "doorsOpenAt": "Pintu dibuka {x}"
+      }
+    },
+    "nl": {
+      "standalone": [
+        "januari",
+        "februari",
+        "maart",
+        "april",
+        "mei",
+        "juni",
+        "juli",
+        "augustus",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "inDate": [
+        "januari",
+        "februari",
+        "maart",
+        "april",
+        "mei",
+        "juni",
+        "juli",
+        "augustus",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "short": [
+        "jan",
+        "feb",
+        "mrt",
+        "apr",
+        "mei",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "okt",
+        "nov",
+        "dec"
+      ],
+      "weekday": [
+        "maandag",
+        "dinsdag",
+        "woensdag",
+        "donderdag",
+        "vrijdag",
+        "zaterdag",
+        "zondag"
+      ],
+      "weekdayShort": [
+        "ma",
+        "di",
+        "wo",
+        "do",
+        "vr",
+        "za",
+        "zo"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday} {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00 uur",
+        "minute": "{h}:{m} uur",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Datum",
+        "time": "Tijd",
+        "location": "Locatie",
+        "startsAt": "Start om {x}",
+        "doorsOpenAt": "Deuren open om {x}"
+      }
+    },
+    "no": {
+      "standalone": [
+        "januar",
+        "februar",
+        "mars",
+        "april",
+        "mai",
+        "juni",
+        "juli",
+        "august",
+        "september",
+        "oktober",
+        "november",
+        "desember"
+      ],
+      "inDate": [
+        "januar",
+        "februar",
+        "mars",
+        "april",
+        "mai",
+        "juni",
+        "juli",
+        "august",
+        "september",
+        "oktober",
+        "november",
+        "desember"
+      ],
+      "short": [
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "mai",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "okt",
+        "nov",
+        "des"
+      ],
+      "weekday": [
+        "mandag",
+        "tirsdag",
+        "onsdag",
+        "torsdag",
+        "fredag",
+        "lørdag",
+        "søndag"
+      ],
+      "weekdayShort": [
+        "man.",
+        "tir.",
+        "ons.",
+        "tor.",
+        "fre.",
+        "lør.",
+        "søn."
+      ],
+      "full": "{d}. {month} {y}",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday} {d}. {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "kl. {h}.00",
+        "minute": "kl. {h}.{m}",
+        "padHour": true
+      },
+      "labels": {
+        "date": "Dato",
+        "time": "Tid",
+        "location": "Sted",
+        "startsAt": "Start {x}",
+        "doorsOpenAt": "Dørene åpner {x}"
+      }
+    },
+    "pl": {
+      "standalone": [
+        "styczeń",
+        "luty",
+        "marzec",
+        "kwiecień",
+        "maj",
+        "czerwiec",
+        "lipiec",
+        "sierpień",
+        "wrzesień",
+        "październik",
+        "listopad",
+        "grudzień"
+      ],
+      "inDate": [
+        "stycznia",
+        "lutego",
+        "marca",
+        "kwietnia",
+        "maja",
+        "czerwca",
+        "lipca",
+        "sierpnia",
+        "września",
+        "października",
+        "listopada",
+        "grudnia"
+      ],
+      "short": [
+        "sty",
+        "lut",
+        "mar",
+        "kwi",
+        "maj",
+        "cze",
+        "lip",
+        "sie",
+        "wrz",
+        "paź",
+        "lis",
+        "gru"
+      ],
+      "weekday": [
+        "poniedziałek",
+        "wtorek",
+        "środa",
+        "czwartek",
+        "piątek",
+        "sobota",
+        "niedziela"
+      ],
+      "weekdayShort": [
+        "pon.",
+        "wt.",
+        "śr.",
+        "czw.",
+        "pt.",
+        "sob.",
+        "niedz."
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Data",
+        "time": "Godzina",
+        "location": "Miejsce",
+        "startsAt": "Początek o {x}",
+        "doorsOpenAt": "Otwarcie drzwi o {x}"
+      }
+    },
+    "ro": {
+      "standalone": [
+        "ianuarie",
+        "februarie",
+        "martie",
+        "aprilie",
+        "mai",
+        "iunie",
+        "iulie",
+        "august",
+        "septembrie",
+        "octombrie",
+        "noiembrie",
+        "decembrie"
+      ],
+      "inDate": [
+        "ianuarie",
+        "februarie",
+        "martie",
+        "aprilie",
+        "mai",
+        "iunie",
+        "iulie",
+        "august",
+        "septembrie",
+        "octombrie",
+        "noiembrie",
+        "decembrie"
+      ],
+      "short": [
+        "ian.",
+        "feb.",
+        "mar.",
+        "apr.",
+        "mai",
+        "iun.",
+        "iul.",
+        "aug.",
+        "sept.",
+        "oct.",
+        "nov.",
+        "dec."
+      ],
+      "weekday": [
+        "luni",
+        "marți",
+        "miercuri",
+        "joi",
+        "vineri",
+        "sâmbătă",
+        "duminică"
+      ],
+      "weekdayShort": [
+        "lun.",
+        "mar.",
+        "mie.",
+        "joi",
+        "vin.",
+        "sâm.",
+        "dum."
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": true
+      },
+      "labels": {
+        "date": "Data",
+        "time": "Ora",
+        "location": "Locația",
+        "startsAt": "Începe la ora {x}",
+        "doorsOpenAt": "Porțile se deschid la ora {x}"
+      }
+    },
+    "ru": {
+      "standalone": [
+        "январь",
+        "февраль",
+        "март",
+        "апрель",
+        "май",
+        "июнь",
+        "июль",
+        "август",
+        "сентябрь",
+        "октябрь",
+        "ноябрь",
+        "декабрь"
+      ],
+      "inDate": [
+        "января",
+        "февраля",
+        "марта",
+        "апреля",
+        "мая",
+        "июня",
+        "июля",
+        "августа",
+        "сентября",
+        "октября",
+        "ноября",
+        "декабря"
+      ],
+      "short": [
+        "янв.",
+        "февр.",
+        "март",
+        "апр.",
+        "май",
+        "июнь",
+        "июль",
+        "авг.",
+        "сент.",
+        "окт.",
+        "нояб.",
+        "дек."
+      ],
+      "weekday": [
+        "понедельник",
+        "вторник",
+        "среда",
+        "четверг",
+        "пятница",
+        "суббота",
+        "воскресенье"
+      ],
+      "weekdayShort": [
+        "пн",
+        "вт",
+        "ср",
+        "чт",
+        "пт",
+        "сб",
+        "вс"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Дата",
+        "time": "Время",
+        "location": "Место",
+        "startsAt": "Начало в {x}",
+        "doorsOpenAt": "Открытие дверей в {x}"
+      }
+    },
+    "sk": {
+      "standalone": [
+        "január",
+        "február",
+        "marec",
+        "apríl",
+        "máj",
+        "jún",
+        "júl",
+        "august",
+        "september",
+        "október",
+        "november",
+        "december"
+      ],
+      "inDate": [
+        "januára",
+        "februára",
+        "marca",
+        "apríla",
+        "mája",
+        "júna",
+        "júla",
+        "augusta",
+        "septembra",
+        "októbra",
+        "novembra",
+        "decembra"
+      ],
+      "short": [
+        "január",
+        "február",
+        "marec",
+        "apríl",
+        "máj",
+        "jún",
+        "júl",
+        "august",
+        "september",
+        "október",
+        "november",
+        "december"
+      ],
+      "weekday": [
+        "pondelok",
+        "utorok",
+        "streda",
+        "štvrtok",
+        "piatok",
+        "sobota",
+        "nedeľa"
+      ],
+      "weekdayShort": [
+        "po",
+        "ut",
+        "st",
+        "št",
+        "pi",
+        "so",
+        "ne"
+      ],
+      "full": "{d}. {month} {y}",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday} {d}. {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Dátum",
+        "time": "Čas",
+        "location": "Miesto",
+        "startsAt": "Začiatok o {x}",
+        "doorsOpenAt": "Otvorenie dverí o {x}"
+      }
+    },
+    "sl": {
+      "standalone": [
+        "januar",
+        "februar",
+        "marec",
+        "april",
+        "maj",
+        "junij",
+        "julij",
+        "avgust",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "inDate": [
+        "januar",
+        "februar",
+        "marec",
+        "april",
+        "maj",
+        "junij",
+        "julij",
+        "avgust",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "short": [
+        "jan.",
+        "feb.",
+        "mar.",
+        "apr.",
+        "maj",
+        "jun.",
+        "jul.",
+        "avg.",
+        "sep.",
+        "okt.",
+        "nov.",
+        "dec."
+      ],
+      "weekday": [
+        "ponedeljek",
+        "torek",
+        "sreda",
+        "četrtek",
+        "petek",
+        "sobota",
+        "nedelja"
+      ],
+      "weekdayShort": [
+        "pon.",
+        "tor.",
+        "sre.",
+        "čet.",
+        "pet.",
+        "sob.",
+        "ned."
+      ],
+      "full": "{d}. {month} {y}",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday}, {d}. {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Datum",
+        "time": "Čas",
+        "location": "Kraj",
+        "startsAt": "Začetek ob {x}",
+        "doorsOpenAt": "Vrata se odprejo ob {x}"
+      }
+    },
+    "sr": {
+      "standalone": [
+        "јануар",
+        "фебруар",
+        "март",
+        "април",
+        "мај",
+        "јун",
+        "јул",
+        "август",
+        "септембар",
+        "октобар",
+        "новембар",
+        "децембар"
+      ],
+      "inDate": [
+        "јануар",
+        "фебруар",
+        "март",
+        "април",
+        "мај",
+        "јун",
+        "јул",
+        "август",
+        "септембар",
+        "октобар",
+        "новембар",
+        "децембар"
+      ],
+      "short": [
+        "јан",
+        "феб",
+        "мар",
+        "апр",
+        "мај",
+        "јун",
+        "јул",
+        "авг",
+        "сеп",
+        "окт",
+        "нов",
+        "дец"
+      ],
+      "weekday": [
+        "понедељак",
+        "уторак",
+        "среда",
+        "четвртак",
+        "петак",
+        "субота",
+        "недеља"
+      ],
+      "weekdayShort": [
+        "пон",
+        "уто",
+        "сре",
+        "чет",
+        "пет",
+        "суб",
+        "нед"
+      ],
+      "full": "{d}. {month} {y}.",
+      "dayMonth": "{d}. {month}",
+      "weekdayDate": "{weekday}, {d}. {month}",
+      "monthYear": "{month} {y}.",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Датум",
+        "time": "Време",
+        "location": "Место",
+        "startsAt": "Почетак у {x}",
+        "doorsOpenAt": "Врата се отварају у {x}"
+      }
+    },
+    "sv": {
+      "standalone": [
+        "januari",
+        "februari",
+        "mars",
+        "april",
+        "maj",
+        "juni",
+        "juli",
+        "augusti",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "inDate": [
+        "januari",
+        "februari",
+        "mars",
+        "april",
+        "maj",
+        "juni",
+        "juli",
+        "augusti",
+        "september",
+        "oktober",
+        "november",
+        "december"
+      ],
+      "short": [
+        "jan.",
+        "feb.",
+        "mars",
+        "apr.",
+        "maj",
+        "juni",
+        "juli",
+        "aug.",
+        "sep.",
+        "okt.",
+        "nov.",
+        "dec."
+      ],
+      "weekday": [
+        "måndag",
+        "tisdag",
+        "onsdag",
+        "torsdag",
+        "fredag",
+        "lördag",
+        "söndag"
+      ],
+      "weekdayShort": [
+        "mån",
+        "tis",
+        "ons",
+        "tors",
+        "fre",
+        "lör",
+        "sön"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday} {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "kl. {h}.00",
+        "minute": "kl. {h}.{m}",
+        "padHour": true
+      },
+      "labels": {
+        "date": "Datum",
+        "time": "Tid",
+        "location": "Plats",
+        "startsAt": "Start {x}",
+        "doorsOpenAt": "Dörrarna öppnas {x}"
+      }
+    },
+    "sw": {
+      "standalone": [
+        "Januari",
+        "Februari",
+        "Machi",
+        "Aprili",
+        "Mei",
+        "Juni",
+        "Julai",
+        "Agosti",
+        "Septemba",
+        "Oktoba",
+        "Novemba",
+        "Desemba"
+      ],
+      "inDate": [
+        "Januari",
+        "Februari",
+        "Machi",
+        "Aprili",
+        "Mei",
+        "Juni",
+        "Julai",
+        "Agosti",
+        "Septemba",
+        "Oktoba",
+        "Novemba",
+        "Desemba"
+      ],
+      "short": [
+        "Jan",
+        "Feb",
+        "Mac",
+        "Apr",
+        "Mei",
+        "Jun",
+        "Jul",
+        "Ago",
+        "Sep",
+        "Okt",
+        "Nov",
+        "Des"
+      ],
+      "weekday": [
+        "Jumatatu",
+        "Jumanne",
+        "Jumatano",
+        "Alhamisi",
+        "Ijumaa",
+        "Jumamosi",
+        "Jumapili"
+      ],
+      "weekdayShort": [
+        "Jumatatu",
+        "Jumanne",
+        "Jumatano",
+        "Alhamisi",
+        "Ijumaa",
+        "Jumamosi",
+        "Jumapili"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "saa {t} asubuhi",
+        "noon": "saa {t} mchana",
+        "afternoon": "saa {t} mchana",
+        "lateAfternoon": "saa {t} jioni",
+        "earlyEvening": "saa {t} jioni",
+        "evening": "saa {t} usiku",
+        "night": "saa {t} usiku",
+        "midnight": "saa {t} usiku"
+      },
+      "hourSuffix": "",
+      "clock": "offset6",
+      "labels": {
+        "date": "Tarehe",
+        "time": "Muda",
+        "location": "Mahali",
+        "startsAt": "Kuanzia {x}",
+        "doorsOpenAt": "Milango itafunguliwa {x}"
+      }
+    },
+    "ta": {
+      "standalone": [
+        "ஜனவரி",
+        "பிப்ரவரி",
+        "மார்ச்",
+        "ஏப்ரல்",
+        "மே",
+        "ஜூன்",
+        "ஜூலை",
+        "ஆகஸ்ட்",
+        "செப்டம்பர்",
+        "அக்டோபர்",
+        "நவம்பர்",
+        "டிசம்பர்"
+      ],
+      "inDate": [
+        "ஜனவரி",
+        "பிப்ரவரி",
+        "மார்ச்",
+        "ஏப்ரல்",
+        "மே",
+        "ஜூன்",
+        "ஜூலை",
+        "ஆகஸ்ட்",
+        "செப்டம்பர்",
+        "அக்டோபர்",
+        "நவம்பர்",
+        "டிசம்பர்"
+      ],
+      "short": [
+        "ஜன.",
+        "பிப்.",
+        "மார்.",
+        "ஏப்.",
+        "மே",
+        "ஜூன்",
+        "ஜூலை",
+        "ஆக.",
+        "செப்.",
+        "அக்.",
+        "நவ.",
+        "டிச."
+      ],
+      "weekday": [
+        "திங்கள்",
+        "செவ்வாய்",
+        "புதன்",
+        "வியாழன்",
+        "வெள்ளி",
+        "சனி",
+        "ஞாயிறு"
+      ],
+      "weekdayShort": [
+        "திங்.",
+        "செவ்.",
+        "புத.",
+        "வியா.",
+        "வெள்.",
+        "சனி",
+        "ஞாயி."
+      ],
+      "full": "{d} {month}, {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{month} {d}, {weekday}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "காலை {t}",
+        "noon": "நண்பகல் {t}",
+        "afternoon": "பிற்பகல் {t}",
+        "lateAfternoon": "மாலை {t}",
+        "earlyEvening": "மாலை {t}",
+        "evening": "இரவு {t}",
+        "night": "இரவு {t}",
+        "midnight": "நள்ளிரவு {t}"
+      },
+      "hourSuffix": " மணி",
+      "clock": "h12",
+      "labels": {
+        "date": "தேதி",
+        "time": "நேரம்",
+        "location": "இடம்",
+        "startsAt": "தொடக்கம் {x}",
+        "doorsOpenAt": "நுழைவு தொடக்கம் {x}"
+      }
+    },
+    "te": {
+      "standalone": [
+        "జనవరి",
+        "ఫిబ్రవరి",
+        "మార్చి",
+        "ఏప్రిల్",
+        "మే",
+        "జూన్",
+        "జులై",
+        "ఆగస్టు",
+        "సెప్టెంబర్",
+        "అక్టోబర్",
+        "నవంబర్",
+        "డిసెంబర్"
+      ],
+      "inDate": [
+        "జనవరి",
+        "ఫిబ్రవరి",
+        "మార్చి",
+        "ఏప్రిల్",
+        "మే",
+        "జూన్",
+        "జులై",
+        "ఆగస్టు",
+        "సెప్టెంబర్",
+        "అక్టోబర్",
+        "నవంబర్",
+        "డిసెంబర్"
+      ],
+      "short": [
+        "జన",
+        "ఫిబ్ర",
+        "మార్చి",
+        "ఏప్రి",
+        "మే",
+        "జూన్",
+        "జులై",
+        "ఆగ",
+        "సెప్టెం",
+        "అక్టో",
+        "నవం",
+        "డిసెం"
+      ],
+      "weekday": [
+        "సోమవారం",
+        "మంగళవారం",
+        "బుధవారం",
+        "గురువారం",
+        "శుక్రవారం",
+        "శనివారం",
+        "ఆదివారం"
+      ],
+      "weekdayShort": [
+        "సోమ",
+        "మంగళ",
+        "బుధ",
+        "గురు",
+        "శుక్ర",
+        "శని",
+        "ఆది"
+      ],
+      "full": "{d} {month}, {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{d} {month}, {weekday}",
+      "monthYear": "{month} {y}",
+      "time": {
+        "morning": "ఉదయం {t}",
+        "noon": "మధ్యాహ్నం {t}",
+        "afternoon": "మధ్యాహ్నం {t}",
+        "lateAfternoon": "సాయంత్రం {t}",
+        "earlyEvening": "సాయంత్రం {t}",
+        "evening": "రాత్రి {t}",
+        "night": "రాత్రి {t}",
+        "midnight": "రాత్రి {t}"
+      },
+      "hourSuffix": " గంటలకు",
+      "clock": "h12",
+      "labels": {
+        "date": "తేదీ",
+        "time": "సమయం",
+        "location": "వేదిక",
+        "startsAt": "ప్రారంభం {x}",
+        "doorsOpenAt": "ప్రవేశం ప్రారంభం {x}"
+      }
+    },
+    "th": {
+      "standalone": [
+        "มกราคม",
+        "กุมภาพันธ์",
+        "มีนาคม",
+        "เมษายน",
+        "พฤษภาคม",
+        "มิถุนายน",
+        "กรกฎาคม",
+        "สิงหาคม",
+        "กันยายน",
+        "ตุลาคม",
+        "พฤศจิกายน",
+        "ธันวาคม"
+      ],
+      "inDate": [
+        "มกราคม",
+        "กุมภาพันธ์",
+        "มีนาคม",
+        "เมษายน",
+        "พฤษภาคม",
+        "มิถุนายน",
+        "กรกฎาคม",
+        "สิงหาคม",
+        "กันยายน",
+        "ตุลาคม",
+        "พฤศจิกายน",
+        "ธันวาคม"
+      ],
+      "short": [
+        "ม.ค.",
+        "ก.พ.",
+        "มี.ค.",
+        "เม.ย.",
+        "พ.ค.",
+        "มิ.ย.",
+        "ก.ค.",
+        "ส.ค.",
+        "ก.ย.",
+        "ต.ค.",
+        "พ.ย.",
+        "ธ.ค."
+      ],
+      "weekday": [
+        "วันจันทร์",
+        "วันอังคาร",
+        "วันพุธ",
+        "วันพฤหัสบดี",
+        "วันศุกร์",
+        "วันเสาร์",
+        "วันอาทิตย์"
+      ],
+      "weekdayShort": [
+        "จันทร์",
+        "อังคาร",
+        "พุธ",
+        "พฤหัส",
+        "ศุกร์",
+        "เสาร์",
+        "อาทิตย์"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}ที่ {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00 น.",
+        "minute": "{h}:{m} น.",
+        "padHour": true
+      },
+      "labels": {
+        "date": "วันที่",
+        "time": "เวลา",
+        "location": "สถานที่",
+        "startsAt": "เริ่มเวลา {x}",
+        "doorsOpenAt": "ประตูเปิดเวลา {x}"
+      }
+    },
+    "tr": {
+      "standalone": [
+        "Ocak",
+        "Şubat",
+        "Mart",
+        "Nisan",
+        "Mayıs",
+        "Haziran",
+        "Temmuz",
+        "Ağustos",
+        "Eylül",
+        "Ekim",
+        "Kasım",
+        "Aralık"
+      ],
+      "inDate": [
+        "Ocak",
+        "Şubat",
+        "Mart",
+        "Nisan",
+        "Mayıs",
+        "Haziran",
+        "Temmuz",
+        "Ağustos",
+        "Eylül",
+        "Ekim",
+        "Kasım",
+        "Aralık"
+      ],
+      "short": [
+        "Oca",
+        "Şub",
+        "Mar",
+        "Nis",
+        "May",
+        "Haz",
+        "Tem",
+        "Ağu",
+        "Eyl",
+        "Eki",
+        "Kas",
+        "Ara"
+      ],
+      "weekday": [
+        "Pazartesi",
+        "Salı",
+        "Çarşamba",
+        "Perşembe",
+        "Cuma",
+        "Cumartesi",
+        "Pazar"
+      ],
+      "weekdayShort": [
+        "Pzt",
+        "Sal",
+        "Çar",
+        "Per",
+        "Cum",
+        "Cmt",
+        "Paz"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{d} {month} {weekday}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": true
+      },
+      "labels": {
+        "date": "Tarih",
+        "time": "Saat",
+        "location": "Yer",
+        "startsAt": "Başlangıç: {x}",
+        "doorsOpenAt": "Kapı açılışı: {x}"
+      }
+    },
+    "uk": {
+      "standalone": [
+        "січень",
+        "лютий",
+        "березень",
+        "квітень",
+        "травень",
+        "червень",
+        "липень",
+        "серпень",
+        "вересень",
+        "жовтень",
+        "листопад",
+        "грудень"
+      ],
+      "inDate": [
+        "січня",
+        "лютого",
+        "березня",
+        "квітня",
+        "травня",
+        "червня",
+        "липня",
+        "серпня",
+        "вересня",
+        "жовтня",
+        "листопада",
+        "грудня"
+      ],
+      "short": [
+        "січ.",
+        "лют.",
+        "бер.",
+        "квіт.",
+        "трав.",
+        "черв.",
+        "лип.",
+        "серп.",
+        "вер.",
+        "жовт.",
+        "лист.",
+        "груд."
+      ],
+      "weekday": [
+        "понеділок",
+        "вівторок",
+        "середа",
+        "четвер",
+        "п’ятниця",
+        "субота",
+        "неділя"
+      ],
+      "weekdayShort": [
+        "пн",
+        "вт",
+        "ср",
+        "чт",
+        "пт",
+        "сб",
+        "нд"
+      ],
+      "full": "{d} {month} {y}",
+      "dayMonth": "{d} {month}",
+      "weekdayDate": "{weekday}, {d} {month}",
+      "monthYear": "{month} {y}",
+      "time": null,
+      "hourSuffix": "",
+      "clock": "h24",
+      "time24": {
+        "hour": "{h}:00",
+        "minute": "{h}:{m}",
+        "padHour": false
+      },
+      "labels": {
+        "date": "Дата",
+        "time": "Час",
+        "location": "Місце",
+        "startsAt": "Початок о {x}",
+        "doorsOpenAt": "Відкриття дверей о {x}"
+      }
+    },
+    "zh-Hans": {
+      "standalone": [
+        "1月",
+        "2月",
+        "3月",
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "10月",
+        "11月",
+        "12月"
+      ],
+      "inDate": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "short": [
+        "1月",
+        "2月",
+        "3月",
+        "4月",
+        "5月",
+        "6月",
+        "7月",
+        "8月",
+        "9月",
+        "10月",
+        "11月",
+        "12月"
+      ],
+      "weekday": [
+        "星期一",
+        "星期二",
+        "星期三",
+        "星期四",
+        "星期五",
+        "星期六",
+        "星期日"
+      ],
+      "weekdayShort": [
+        "周一",
+        "周二",
+        "周三",
+        "周四",
+        "周五",
+        "周六",
+        "周日"
+      ],
+      "full": "{y}年{month}月{d}日",
+      "dayMonth": "{month}月{d}日",
+      "weekdayDate": "{month}月{d}日{weekday}",
+      "monthYear": "{y}年{month}",
+      "time": {
+        "morning": "上午{t}",
+        "noon": "中午{t}",
+        "afternoon": "下午{t}",
+        "lateAfternoon": "下午{t}",
+        "earlyEvening": "晚上{t}",
+        "evening": "晚上{t}",
+        "night": "晚上{t}",
+        "midnight": "凌晨{t}"
+      },
+      "hourSuffix": "点",
+      "clock": "h12",
+      "labels": {
+        "date": "日期",
+        "time": "时间",
+        "location": "地点",
+        "startsAt": "{x}开始",
+        "doorsOpenAt": "{x}开门"
+      }
+    }
+  }
+}

@@ -1,5 +1,8 @@
 import { readFile } from 'node:fs/promises'
 
+/** The file wins for these: an old key saved in Windows would otherwise hide the one in .env. */
+const FILE_FIRST = ['GEMINI_API_KEY']
+
 export async function loadEnvFile(path, env = process.env) {
   let contents
   try {
@@ -26,6 +29,6 @@ export async function loadEnvFile(path, env = process.env) {
     } else {
       value = value.replace(/\s+#.*$/, '').trim()
     }
-    if (env[key] === undefined) env[key] = value
+    if (env[key] === undefined || (value && FILE_FIRST.includes(key))) env[key] = value
   }
 }

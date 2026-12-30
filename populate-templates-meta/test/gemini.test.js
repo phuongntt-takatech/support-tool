@@ -221,7 +221,8 @@ test('repeated unlabeled rate limits are treated as a daily quota', async () => 
   })
   const result = await gemini.generate(REQUEST)
   assert.equal(result.model, 'b')
-  assert.equal(events[0].reason, 'repeated-rate-limit')
+  assert.deepEqual(events.map(event => event.type), ['retry', 'retry', 'model-switch'])
+  assert.equal(events.at(-1).reason, 'repeated-rate-limit')
 })
 
 test('a successful call resets the repeated rate limit streak', async () => {
@@ -237,7 +238,9 @@ test('a successful call resets the repeated rate limit streak', async () => {
   })
   await gemini.generate(REQUEST)
   await gemini.generate(REQUEST)
-  assert.equal(events.length, 0)
+  assert.equal(events.filter(event => event.type === 'model-switch').length, 0)
+  assert.equal(events[0].reason, 'rate-limit')
+  assert.ok(events[0].waitMs > 0)
 })
 
 test('requests are spaced by the configured requests per minute', async () => {
@@ -372,4 +375,14 @@ test('readGeminiConfig validates rpm and thinking budget', () => {
   assert.equal(readGeminiConfig({ ...base, GEMINI_THINKING_BUDGET: '-1' }).thinkingBudget, -1)
   assert.throws(() => readGeminiConfig({ ...base, GEMINI_THINKING_BUDGET: '-5' }), /GEMINI_THINKING_BUDGET/)
   assert.throws(() => readGeminiConfig({ ...base, GEMINI_THINKING_BUDGET: '1.5' }), /GEMINI_THINKING_BUDGET/)
+})
+
+test('a request without an answer is stopped and not sent again', async () => {
+  const configs = []
+  const gemini = createGemini({ apiKey: 'k', models: ['m'], rpm: 60000, clientFactory: () => ({ models: { generateContent: async ({ config }) => {
+    configs.push(config.httpOptions)
+    throw Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })
+  } } }) })
+  await assert.rejects(gemini.generateJson({ parts: [], timeoutMs: 180000 }), { name: 'RequestTimeoutError' })
+  assert.deepEqual(configs, [{ timeout: 180000 }])
 })

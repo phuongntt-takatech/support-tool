@@ -32,6 +32,12 @@ export async function createDraftRecord(context) {
   }
 }
 
+/** True when Firebase already holds the metadata and every requested translation. */
+export function isUpToDate({ force, baseEntry, languages, translationsTree, collectionKey }) {
+  return !force && Boolean(baseEntry)
+    && languages.every(language => translationsTreeHas(translationsTree, language, collectionKey, baseEntry.encodedKey))
+}
+
 async function createPatchRecord({ gemini, languages, translationsTree, collectionKey, collectionTitle, zipName, baseEntry }) {
   const missing = languages.filter(language => !translationsTreeHas(translationsTree, language, collectionKey, baseEntry.encodedKey))
   if (!missing.length) return null

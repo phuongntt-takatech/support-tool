@@ -1,6 +1,6 @@
 import { QuotaExhaustedError } from './gemini.js'
 
-export async function processPlans({ plans, draft, runOne, limit, saver, stop, onFailure = () => {}, onProgress = () => {} }) {
+export async function processPlans({ plans, draft, runOne, limit, saver, stop, onFailure = () => {}, onStart = () => {}, onProgress = () => {} }) {
   const stats = { generated: 0, patched: 0, skipped: 0, failed: 0, pending: 0 }
   let done = 0
   const finish = (outcome, plan) => onProgress({ done: ++done, total: plans.length, outcome, plan })
@@ -10,6 +10,7 @@ export async function processPlans({ plans, draft, runOne, limit, saver, stop, o
       stats.pending++
       return
     }
+    onStart(plan)
     try {
       const record = await runOne(plan)
       if (!record) {

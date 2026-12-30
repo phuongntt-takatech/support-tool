@@ -78,9 +78,10 @@ const { getDatabase } = await import('firebase-admin/database')
 const { getStorage } = await import('firebase-admin/storage')
 const pLimit = (await import('p-limit')).default
 const { createGemini, readGeminiConfig } = await import('./lib/gemini.js')
-const { createDraftRecord } = await import('./lib/generate.js')
+const { createDraftRecord, isUpToDate } = await import('./lib/generate.js')
 const { listCategories } = await import('./lib/tree.js')
 const { configDifferences, createDraftSaver, describeConfig, partitionPlans } = await import('./lib/draft.js')
+const { createProgress } = await import('./lib/progress.js')
 const { processPlans } = await import('./lib/runner.js')
 const { dedupeNames } = await import('./lib/dedupe.js')
 const { requestRenames } = await import('./lib/aiMeta.js')
@@ -249,11 +250,16 @@ async function checkDraftBeforeGeneration() {
     : `Draft ${draftPath} is unfinished (${existing.records} records). Continue it with --resume, or discard it with --regenerate.`)
 }
 
+let progress = null
+
 async function prepareGemini() {
   const config = readGeminiConfig(process.env, { useFallback: !options.noFallback })
   const gemini = createGemini({
     ...config,
-    onEvent: event => console.warn(`[model] switched ${event.from} -> ${event.to} (${event.reason})`),
+    onEvent: event => {
+      if (event.type === 'retry') progress?.retry(event)
+      else console.warn(`[model] switched ${event.from} -> ${event.to} (${event.reason})`)
+    },
   })
   console.log(`Models: ${config.models.join(' -> ')} (requests per minute: ${config.rpm}, concurrency: ${env.CONCURRENCY})`)
   if (!config.hasFallback) {
@@ -385,14 +391,16 @@ async function generateDraft(gemini) {
     }
   }
 
-  const { toRun, resumed, retried, failures } = options.resume
+  const { toRun: selected, resumed, retried, failures } = options.resume
     ? partitionPlans(plans, draft, { retryFailed: options.retryFailed })
     : { toRun: plans, resumed: 0, retried: 0, failures: draft.failures }
   draft.failures = failures
+  const toRun = selected.filter(plan => !isUpToDate(plan))
+  const upToDate = selected.length - toRun.length
 
   const saver = createDraftSaver({ write: () => writeJsonAtomically(draftPath, draft) })
   await saver.flush()
-  console.log(`Templates listed ${plans.length}; ${options.resume ? `${resumed} already in the draft, ${failures.length} earlier failures ${options.retryFailed ? 'kept' : 'left alone'}${retried ? `, ${retried} retried` : ''}; ` : ''}processing ${toRun.length}.`)
+  console.log(`Templates listed ${plans.length}; ${options.resume ? `${resumed} already in the draft, ${failures.length} earlier failures ${options.retryFailed ? 'kept' : 'left alone'}${retried ? `, ${retried} retried` : ''}; ` : ''}${upToDate} already on Firebase; processing ${toRun.length}.`)
 
   const stop = { reason: null }
   const onInterrupt = async () => {
@@ -407,6 +415,8 @@ async function generateDraft(gemini) {
   }
   process.once('SIGINT', onInterrupt)
 
+  progress = createProgress({ total: toRun.length })
+  progress.begin()
   const outcome = await processPlans({
     plans: toRun,
     draft,
@@ -414,11 +424,11 @@ async function generateDraft(gemini) {
     limit,
     saver,
     stop,
-    onProgress: ({ done, total, outcome, plan }) => {
-      if (outcome === 'generated' || outcome === 'patched') console.log(`[${done}/${total}] ${plan.collectionTitle}/${plan.zipName}`)
-    },
+    onStart: plan => progress.start(plan),
+    onProgress: ({ outcome, plan }) => progress.finish(outcome, plan),
     onFailure: failure => console.error(`[${failure.collectionTitle || failure.collectionKey || 'template'}/${failure.zip || 'unknown'}] FAILED: ${failure.error}`),
   })
+  progress.end()
   process.off('SIGINT', onInterrupt)
 
   console.log('---')
@@ -437,7 +447,7 @@ async function generateDraft(gemini) {
   draft.records.sort((a, b) => `${a.collectionKey}/${a.zip}`.localeCompare(`${b.collectionKey}/${b.zip}`))
   draft.complete = true
   await saver.flush()
-  console.log(`Generated ${outcome.generated}, patched ${outcome.patched}, skipped ${outcome.skipped}, failed ${outcome.failed}${resumed ? `, resumed ${resumed}` : ''}, total ${plans.length}`)
+  console.log(`Generated ${outcome.generated}, patched ${outcome.patched}, skipped ${outcome.skipped + upToDate}, failed ${outcome.failed}${resumed ? `, resumed ${resumed}` : ''}, total ${plans.length}`)
   if (draft.failures.length) console.warn(`The draft holds ${draft.failures.length} failed template(s); fix them or run with --retry-failed.`)
   printGeminiUsage(gemini.stats())
   console.log(`Review the draft file before publishing: ${draftPath}`)

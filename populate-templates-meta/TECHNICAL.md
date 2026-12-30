@@ -80,7 +80,7 @@ Gói miễn phí có giới hạn yêu cầu **theo ngày**. Khi hết:
    node populate.js generate --target debug --resume
    ```
 
-   (hoặc `menu.bat` rồi chọn 2). Tool bỏ qua mọi template đã có trong draft, chỉ làm phần còn lại. Mỗi lần chạy tiếp bắt đầu lại từ model chính.
+   (hoặc `menu.bat`, chọn 1 rồi chọn 2). Tool bỏ qua mọi template đã có trong draft, chỉ làm phần còn lại. Mỗi lần chạy tiếp bắt đầu lại từ model chính.
 5. **Không dùng `--regenerate`** khi draft còn dở: nó bỏ draft hiện tại (chuyển vào `output/debug/archive/draft.replaced-<giờ>.json`) và làm lại từ đầu, tốn lại quota.
 
 ## Chạy tiếp và làm lại
@@ -90,7 +90,7 @@ Gói miễn phí có giới hạn yêu cầu **theo ngày**. Khi hết:
 | Draft dở (hết quota, tắt máy, Ctrl+C) | `generate --target debug --resume` |
 | Có template lỗi, muốn thử lại | `generate --target debug --retry-failed` |
 | Đổi model chính, danh sách ngôn ngữ, phiên bản schema hoặc prompt giữa chừng | Tool cảnh báo và hỏi; chạy không có terminal thì thêm `--accept-config-change` |
-| Hết quota và muốn chạy tiếp ngay bằng khoá của project khác | Sửa `GEMINI_API_KEY` trong `.env`, rồi `generate --target debug --resume`. Khoá không nằm trong draft nên không bị coi là đổi cấu hình; phần đã xong được giữ nguyên. Chỉ dùng khoá của project mà bạn được phép dùng |
+| Hết quota và muốn chạy tiếp ngay bằng khoá của project khác | Sửa `GEMINI_API_KEY` trong `.env` (được ưu tiên hơn biến cùng tên trong Windows; khoá cùng project vẫn chung quota), rồi `generate --target debug --resume`. Khoá không nằm trong draft nên không bị coi là đổi cấu hình; phần đã xong được giữ nguyên. Chỉ dùng khoá của project mà bạn được phép dùng |
 | Draft cũ đã publish xong, làm đợt template mới (template đã có thẻ trên Firebase vẫn được bỏ qua); hoặc bỏ draft đang dở | `generate --target debug --regenerate` (draft cũ được giữ ở `output/debug/archive/draft.replaced-<giờ>.json`) |
 | Sinh lại ngay cả template đã có thẻ trên Firebase | thêm `--force`, nên kèm `--collection <tên>` vì nó làm lại mọi template trong phạm vi chạy |
 | Thiếu một số bản dịch (hết quota giữa chừng) | publish phần đã có, rồi chạy `generate` lần nữa: template đã có thẻ chỉ được dịch phần còn thiếu |
@@ -151,6 +151,132 @@ Cách ước tính (thay bằng số của project bạn):
 - TPM 250K mỗi phút rộng hơn nhiều so với một yêu cầu (một ảnh preview, vài trăm chữ, bản dịch 18 ngôn ngữ).
 
 Thứ tự trong chuỗi quyết định ai nhận yêu cầu trước. Đặt model mạnh nhất lên đầu thì mỗi ngày 20 template đầu có chất lượng tốt nhất, phần còn lại rơi xuống model sau (ở ví dụ trên là Flash Lite xử lý phần lớn). Đặt model có RPD lớn lên đầu thì đa số template nhất quán với nhau. Cách nào cũng cùng số ngày. Chất lượng của từng model chỉ biết khi chạy pilot: `report` cho thấy phân bố theo model và cảnh báo category bị trộn model.
+
+## Tool dịch chữ trong template: liệt kê chữ
+
+```powershell
+node translate.js list --collection "New Year"
+```
+
+Dùng `--all` để chạy mọi category (tải toàn bộ zip nên lâu và tốn băng thông). Lệnh chỉ đọc Firebase debug, không gọi Gemini. Màn hình in chữ sẽ dịch và chữ giữ nguyên theo từng lý do; file CSV nằm ở `output/translate/list/`.
+
+- Quy tắc phân loại: `lib/translate/classify.js`.
+- Từ bị cắt thành nhiều layer mà máy không tự nhận ra: thêm vào `lib/translate/data/split-words.json`.
+- Bảng thuật ngữ, tên mẫu, ngày giờ đã duyệt: `lib/translate/data/{glossary,names,datetime}.json`.
+
+Kế hoạch đầy đủ: [TRANSLATE_PLAN.md](TRANSLATE_PLAN.md).
+
+## Tool dịch chữ trong template: dịch và xuất Excel
+
+```powershell
+node translate.js run --collection "New Year"
+node translate.js export
+```
+
+`run` chỉ dịch phần còn thiếu và lưu bản nháp ở `output/translate/draft/<category>/<zip>.json`. Hết lượt Gemini thì chạy lại đúng lệnh cũ để làm tiếp. Hai lệnh này không ghi lên Firebase.
+
+| Tuỳ chọn của `run` | Tác dụng |
+|---|---|
+| `--all` | Mọi category |
+| `--template <zip>` | Chỉ template này, dùng được nhiều lần |
+| `--limit <n>` | Tối đa n template còn phải làm |
+| `--dry-run` | Xem kế hoạch, lưu nội dung sẽ gửi ở `output/translate/prompt/`, không gọi Gemini |
+| `--retry-failed` | Gửi lại phần lỗi hoặc còn chữ chưa dịch |
+| `--started` | Chỉ dịch nốt template đã có bản nháp mà còn thiếu (kể cả ngôn ngữ lần trước lỗi), không làm template mới, không dịch lại chữ bị chặn |
+| `--redo` | Dịch lại từ đầu, thay bản nháp cũ |
+| `--discard-edits` | Đi kèm `--redo`: bỏ cả chữ người đã sửa |
+| `--decor-only` | Chỉ cho AI đọc hiểu poster (cụm từ, nghĩa, chữ trang trí), chưa dịch |
+
+- Trước khi dịch, `TRANSLATE_REVIEW_MODEL` đọc hiểu poster (dịp, giọng điệu, cụm từ tách nhiều layer, nghĩa của chữ) và xét chữ nào là trang trí, 1 yêu cầu mỗi template có từ 2 chữ trở lên. Bản nháp cũ chưa có bước này thì `run` tự xét bổ sung, và `publish` chưa nhận.
+- Bản dịch phải đủ số dòng của bản gốc, trừ khi có ít từ hơn số dòng và mỗi từ đã nằm trên một dòng ("2:00 / PM" thành "14:00"). Số viết cách từng chữ số ("1 2 3") được viết liền.
+- Cụm từ bị AI kiểm tra nghi sai thì `--retry-failed` dịch lại cả cụm.
+- Quy tắc: `lib/translate/brief.js`, `lib/translate/decor.js` và `READ_SYSTEM` trong `lib/translate/prompt.js`. Đổi quyết định trong báo cáo, ở mục "Chữ trang trí".
+
+- Model dịch lấy theo thứ tự `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` của tool Search. `TRANSLATE_MODEL` (nếu có) được thử trước; `TRANSLATE_FALLBACK_MODELS` thay cả danh sách đó.
+- Model có chữ `lite` trong tên không dịch (thử ngày 2026-12-29: sai chính tả nhiều ngôn ngữ), chỉ đọc hiểu poster và kiểm tra chéo. Muốn dịch bằng model lite thì ghi rõ trong `TRANSLATE_MODEL`.
+- Đọc hiểu và kiểm tra dùng `TRANSLATE_REVIEW_MODEL` (nếu có), rồi tới các model lite, không tốn lượt của model dịch. Danh sách không có model lite thì dùng `gemini-3.6-flash` rồi tới các model xếp sau nó.
+- Model hết lượt hoặc không tồn tại thì tool tự chuyển sang model kế tiếp. Trong một lần chạy, mỗi model chỉ dịch hoặc chỉ kiểm tra.
+- Hết lượt giữa chừng thì model kế tiếp dịch nốt ngay các ngôn ngữ còn thiếu. Mỗi ngôn ngữ của một template chỉ do một model dịch: đổi model giữa một ngôn ngữ thì dịch lại trọn ngôn ngữ đó, trừ chữ người đã sửa.
+- Tool chỉ dừng khi không còn model nào cho việc đó. Báo cáo ghi từng ngôn ngữ do model nào dịch.
+- Bản thử `--trial` không tự chuyển model, mặc định dịch bằng `gemini-3.8-flash`.
+- Khoá API, `GEMINI_RPM` và lượt của từng model dùng chung với tool Search.
+- Mỗi template ít chữ, nếu dịch riêng, tốn 1 yêu cầu đọc hiểu, 2 yêu cầu dịch (22 và 21 ngôn ngữ), 1 yêu cầu kiểm tra chéo và tối đa 1 yêu cầu gửi lại. Template nhiều chữ chia thành 3 nhóm. Gửi cả 43 ngôn ngữ một lần thì `gemini-helium` treo vài phút rồi lỗi (thử ngày 2026-12-29). Các mức chia (`REQUEST_LOAD` trong `lib/translate/translate.js`).
+- Dùng lại câu đã dịch (`lib/translate/memory.js`): chữ gốc giống hệt, cùng category, cùng nghĩa thì lấy bản dịch đã qua kiểm tra chéo hoặc do người sửa, không tốn yêu cầu dịch. Cụm từ tách nhiều layer chỉ dùng lại cả cụm. Không dùng lại chữ lẻ phụ thuộc chữ bên cạnh như "OFF", "UP TO" (`isFragment`; bản nháp cũ đã lấy lại các chữ này thì `run` tự dịch lại), chữ có tên mẫu, chữ AM/PM đứng riêng, chữ bị nghi lỗi. Chữ lấy lại vẫn được kiểm tra trên poster mới và báo cáo ghi lấy từ poster nào. `--redo` không lấy từ bản nháp cũ.
+- Vì vậy một ngôn ngữ của poster có thể có câu lấy lại từ model khác. Phần dịch mới vẫn chỉ do một model làm, và model được xem các câu lấy lại để giữ cách xưng hô.
+- Poster ít chữ cùng category được dịch chung, tối đa 6 poster và tối đa mức `TOGETHER_LOAD` mỗi yêu cầu (mức đã chạy được thật). AI bỏ sót poster nào thì hỏi lại poster đó; lỗi cả yêu cầu thì tách ra từng poster.
+- Giả lập trên 1.279 template (2026-12-29): từ 2.577 còn khoảng 1.560 yêu cầu dịch, chưa tính gửi lại.
+- Câu trả lời bị cụt hoặc hỏng JSON thì tool tự chia đôi nhóm ngôn ngữ và gửi lại, tối đa hai lần chia.
+- AI kiểm tra bỏ sót ngôn ngữ nào thì tool hỏi lại tối đa hai lần. Vẫn thiếu thì ngôn ngữ đó còn ở trạng thái chưa kiểm tra và lần chạy sau làm tiếp.
+- Model mạnh chỉ có khoảng 20 lượt mỗi ngày và lần lỗi có vẻ cũng bị trừ lượt (2026-12-29: AI Studio ghi 113 lượt, chỉ có 22 câu trả lời; tài liệu Google không nói rõ). Vì vậy khi Google quá tải, hoặc không trả lời sau 3 phút, tool không gửi lại ngay: model đó nghỉ 5, 10, 20 rồi 40 phút, model khác làm thay, lỗi lần thứ năm liên tiếp thì bỏ trong lần chạy. Model chưa trả lời được câu nào thì mỗi lúc chỉ nhận 1 yêu cầu, sau đó tối đa 2.
+- Model lite (500 lượt mỗi ngày) vẫn thử lại 3 lần, nghỉ 2 rồi 5 phút, và gửi 12 yêu cầu mỗi phút (Google cho 15). Model mạnh theo `GEMINI_RPM`.
+- Poster mới được giao cho model đang rảnh nhất, để các model làm song song vì RPM tính riêng từng model.
+- Theo tài liệu Google (2026-12-29), `gemini-3.8-flash` miễn phí đến hết 2026-12-31. Model không dùng được nữa thì tool tự bỏ qua. Decision và Antigravity không dùng được để dịch: Decision không viết ra chữ, Antigravity chạy bằng API khác.
+- Sửa prompt trong `lib/translate/prompt.js` thì tăng `PROMPT_VERSION`.
+- Chữ có bóng (hai layer cùng chữ, cùng cỡ, đặt gần trùng nhau) chỉ dịch một lần rồi chép sang layer bóng: `lib/translate/echo.js`. Bản nháp cũ có chữ và bóng khác nhau thì bị chặn, `run` (kể cả `--started`) tự dịch lại cả cụm.
+- Quy tắc máy kiểm tra: `lib/translate/verify.js`. Bản nháp cũ được kiểm tra lại theo quy tắc mới mỗi lần chạy.
+
+## Tool dịch chữ trong template: soát và sửa
+
+```powershell
+node translate.js report
+node translate.js import "C:\Users\...\Downloads\ban-sua-....json"
+```
+
+`report` tạo `output/translate/report/index.html` từ bản nháp, tải ảnh còn thiếu từ Firebase debug. Sửa chữ ngay trong trang, bấm "Tải bản sửa", nhập file bằng `import`, rồi chạy lại `report` để xem kết quả. Hai lệnh này không gọi Gemini và không ghi lên Firebase.
+
+- Bản sửa chưa tải được trình duyệt nhớ tạm. Edge và Chrome gom bản sửa của mọi template vào một file.
+- Font vẽ thử lấy từ dự án PosterMaker, mặc định `../../PosterMaker`; đổi bằng `POSTERMAKER_DIR` trong `.env`.
+- Báo cáo không ghép chữ lên poster; tràn khung hay lệch phải xem trên app.
+- Muốn gửi cho người khác thì nén cả thư mục `report`. Trong đó có file font, chỉ gửi trong nội bộ.
+
+## Tool dịch chữ trong template: so sánh model
+
+```powershell
+node translate.js sample
+node translate.js run --trial a --sample compare
+node translate.js run --trial b --sample compare --model gemini-3.5-flash-lite
+node translate.js run --trial c --sample image --no-image
+node translate.js report --trial a
+node translate.js import --trial a "C:\Users\...\Downloads\ban-sua-a-....json"
+node translate.js compare a b
+```
+
+`sample` chọn 20 template khó (chỉ đọc, khoảng 3 phút); `--skip <zip>` thay một template, `--redo` chọn lại từ đầu. `--sample` nhận `compare` (5 template đầu), `image` (2 đầu), `rest` (15 sau), `all`.
+
+- Mỗi bản thử nằm ở `output/translate/trial/<tên>/`: bản nháp, báo cáo, và số yêu cầu, token, thời gian của từng lần chạy (`runs/`).
+- Trong báo cáo, soát hết một ngôn ngữ thì đánh dấu "Đã soát xong ngôn ngữ này", nếu không số liệu người soát bỏ qua ngôn ngữ đó.
+- `compare` nhận một hoặc nhiều bản thử, tạo trang ở `output/translate/compare/`.
+- Giá dùng để ước tính nằm ở `lib/translate/data/prices.json`. Kiểm tra lại giá trước khi quyết định chạy toàn bộ.
+
+## Tool dịch chữ trong template: đẩy lên debug
+
+```powershell
+node translate.js publish --collection "New Year" --dry-run
+node translate.js publish --collection "New Year"
+```
+
+`--dry-run` chỉ đọc và liệt kê đường dẫn sẽ ghi. Lệnh thật hỏi lại, phải gõ `PUBLISH DEBUG`. Dùng `--template <zip>` để đẩy một template, `--replace` để thay bản dịch đã có. `--complete` chỉ đẩy template đủ cả 43 ngôn ngữ và không có chữ bị chặn; không có tuỳ chọn này thì đẩy mọi ngôn ngữ đã xong, kể cả của template còn dở.
+
+- Danh sách đường dẫn và bản sao dữ liệu trước khi ghi nằm ở `output/translate/publish/`.
+- Lớp chặn và lệnh ghi duy nhất: `lib/translate/publish.js`. Test: `test/translate-publish.test.js`.
+- App cần quyền chỉ đọc cho `debug-template-translations` trong Rules, giống `debug-template-meta`.
+
+## Bảng font cho tool dịch
+
+`lib/translate/data/font-support.json` ghi kiểu, gói, ngôn ngữ và các ký tự vẽ được của từng font trong app. File do script sinh ra, không sửa tay. `lib/translate/fonts.js` dùng bảng này để chọn font thay thế.
+
+Khi app có font mới:
+
+1. Xoá `scripts/font-scan/bad.json` nếu có.
+2. Thêm tên file vào cuối `scripts/font-scan/names.json`, thêm chữ cái chỉ kiểu vào cuối bảng `G` trong `scripts/font-scan/report.py`, cùng thứ tự.
+3. Từ thư mục gốc repo PosterMaker, chạy (cần Python và Pillow):
+
+```powershell
+python -X utf8 "<đường dẫn>/populate-templates-meta/scripts/font-scan/export.py"
+python -X utf8 "<đường dẫn>/populate-templates-meta/scripts/font-scan/md.py"
+```
+
+`export.py` ghi lại bảng JSON, `md.py` ghi đè `TEMPLATE_LANGUAGE_FONTS.md` trong PosterMaker. Sau đó sửa số font trong `test/translate-fonts.test.js` và chạy `npm test`.
 
 ## Cấu hình
 

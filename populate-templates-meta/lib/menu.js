@@ -7,9 +7,15 @@ import { copyFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { loadEnvFile } from './env.js'
+import { runTranslateMenu } from './translate/menu.js'
 
 const LINE = '─'.repeat(64)
 const REQUIRED_ENV = ['FIREBASE_SERVICE_ACCOUNT', 'FIREBASE_DB_URL', 'FIREBASE_STORAGE_BUCKET', 'GEMINI_API_KEY', 'GEMINI_MODEL']
+
+const TOOLS = [
+  ['1', 'Tìm kiếm template', 'sinh tên, màu, từ khoá để người dùng tìm thấy template'],
+  ['2', 'Dịch chữ trong template', 'dịch chữ trên poster ra 43 ngôn ngữ'],
+]
 
 const ITEMS = [
   ['1', 'Kiểm tra: còn template nào chưa có metadata'],
@@ -133,13 +139,34 @@ export async function runMenuItem(choice, { state, ask, run, log, openReport, op
   }
 }
 
+/** First screen: pick a tool, then only the items of that tool are shown. */
+export async function runToolMenu({ ask, log, tools }) {
+  for (;;) {
+    log(`\n${LINE}\n  CÔNG CỤ TEMPLATE POSTER MAKER\n${LINE}\n  Bạn muốn làm gì?\n`)
+    for (const [key, name, description] of TOOLS) log(`  ${key}. ${name}: ${description}`)
+    log('  0. Thoát')
+    const choice = await ask('\nChọn: ')
+    if (choice === null || choice === '0') return
+    if (!choice) continue
+    if (!Object.hasOwn(tools, choice)) {
+      log('Không có mục này.')
+      continue
+    }
+    try {
+      await tools[choice]()
+    } catch (error) {
+      log(`\nLỗi: ${error.message}`)
+    }
+  }
+}
+
 function isYes(answer) {
   return ['y', 'yes'].includes((answer ?? '').toLowerCase())
 }
 
 function afterGenerate(code, log) {
   if (code === 0) log('\nXong. Bước tiếp: chọn 3 để soát, rồi 4 để publish.')
-  else if (code === 2) log('\nHết quota Gemini hôm nay, phần đã làm đã được lưu. Sau khoảng 15h ngày có quota mới, mở lại menu và chọn 2.')
+  else if (code === 2) log('\nHết quota Gemini hôm nay, phần đã làm đã được lưu. Sau khoảng 15h ngày có quota mới, mở lại menu, chọn 1. Tìm kiếm template, rồi chọn 2.')
   else if (code === 130) log('\nĐã dừng. Chọn 2 để chạy tiếp.')
   else log('\nChưa xong trọn vẹn: đọc thông báo ở trên. Nếu có dòng FAILED thì chọn 5 để thử lại các template lỗi.')
 }
@@ -188,10 +215,10 @@ export async function runMenu(projectDir) {
   }
 
   // Ctrl+C reaches the child too; the menu must outlive it.
-  const run = args => new Promise((done, fail) => {
+  const run = (args, script = 'populate.js') => new Promise((done, fail) => {
     const ignore = () => {}
     process.on('SIGINT', ignore)
-    const child = spawn(process.execPath, [join(projectDir, 'populate.js'), ...args], { cwd: projectDir, stdio: 'inherit' })
+    const child = spawn(process.execPath, [join(projectDir, script), ...args], { cwd: projectDir, stdio: 'inherit' })
     child.once('error', fail)
     child.once('close', code => {
       process.off('SIGINT', ignore)
@@ -215,33 +242,50 @@ export async function runMenu(projectDir) {
     openInWindows(outputDir)
   }
 
-  for (;;) {
-    const state = draftState(readDraft(join(outputDir, 'draft.json')))
-    log(`\n${LINE}\n  METADATA TÌM KIẾM CHO TEMPLATE POSTER MAKER\n${LINE}`)
-    log('  Có template mới thì làm lần lượt 1 → 2 → 3 → 4.')
-    log(`  Draft: ${describeDraft(state)}\n`)
-    for (const [key, label] of ITEMS) log(`  ${key}. ${label}`)
-    log('  0. Thoát')
-
-    const choice = await askTerminal('\nChọn: ')
-    if (choice === null || choice === '0') return
-    if (!choice) continue
-    log(LINE)
-    try {
-      // Read again on every choice: the user may have just edited .env.
-      const env = { ...process.env }
-      await loadEnvFile(envPath, env)
-      const problems = choice === '6' ? [] : setupProblems(env, path => existsSync(resolve(projectDir, path)))
-      if (problems.length) {
-        log('Chưa cài đặt xong:')
-        for (const problem of problems) log(`  - ${problem}`)
-        log('Xem mục "Cài đặt" trong README.md, sửa xong thì chọn lại (không cần mở lại menu).')
-      } else {
-        await runMenuItem(choice, { state, ask: askTerminal, run, log, openReport, openOutput })
-      }
-    } catch (err) {
-      log(`\nLỗi: ${err.message}`)
-    }
-    if (await askTerminal('\nNhấn Enter để quay lại menu...') === null) return
+  // Read again on every choice: the user may have just edited .env.
+  const isReady = async () => {
+    const env = { ...process.env }
+    await loadEnvFile(envPath, env)
+    const problems = setupProblems(env, path => existsSync(resolve(projectDir, path)))
+    if (!problems.length) return true
+    log('Chưa cài đặt xong:')
+    for (const problem of problems) log(`  - ${problem}`)
+    log('Xem mục "Cài đặt" trong README.md, sửa xong thì chọn lại (không cần mở lại menu).')
+    return false
   }
+
+  const openTranslate = () => runTranslateMenu({
+    isReady,
+    ask: askTerminal,
+    log,
+    run: args => run(args, 'translate.js'),
+    openReport: async makeReport => {
+      if (await makeReport() !== 0) return log('\nBáo cáo có lỗi: đọc thông báo ở trên.')
+      openInWindows(join(projectDir, 'output', 'translate', 'report', 'index.html'))
+    },
+  })
+
+  const openSearch = async () => {
+    for (;;) {
+      const state = draftState(readDraft(join(outputDir, 'draft.json')))
+      log(`\n${LINE}\n  TÌM KIẾM TEMPLATE\n${LINE}`)
+      log('  Có template mới thì làm lần lượt 1 → 2 → 3 → 4.')
+      log(`  Draft: ${describeDraft(state)}\n`)
+      for (const [key, label] of ITEMS) log(`  ${key}. ${label}`)
+      log('  0. Quay lại chọn công cụ')
+
+      const choice = await askTerminal('\nChọn: ')
+      if (choice === null || choice === '0') return
+      if (!choice) continue
+      log(LINE)
+      try {
+        if (choice === '6' || await isReady()) await runMenuItem(choice, { state, ask: askTerminal, run, log, openReport, openOutput })
+      } catch (err) {
+        log(`\nLỗi: ${err.message}`)
+      }
+      if (await askTerminal('\nNhấn Enter để quay lại menu...') === null) return
+    }
+  }
+
+  await runToolMenu({ ask: askTerminal, log, tools: { 1: openSearch, 2: openTranslate } })
 }
