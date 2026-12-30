@@ -1,6 +1,7 @@
 import { modelsOf, translatorsOf } from '../models.js'
 import { doubtedPhrases, isDoubted, isUnchecked, readPhrases } from '../brief.js'
 import { hashText } from '../context.js'
+import { echoOf } from '../echo.js'
 import { LANGUAGE_CODES } from '../languages.js'
 import { DEFAULT_FONT } from '../fonts.js'
 import { describeIssue, FIXES, ISSUES, unstack } from '../verify.js'
@@ -68,7 +69,7 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
   for (const code of LANGUAGE_CODES.filter(language => draft.languages[language])) {
     const entry = draft.languages[code]
     const rows = Object.keys(draft.source)
-      .filter(id => entry.layers[id] || entry.issues.some(issue => issue.layer === id))
+      .filter(id => !echoOf(draft, id) && (entry.layers[id] || entry.issues.some(issue => issue.layer === id)))
       .map(id => {
         const layer = entry.layers[id]
         const change = entry.fontChanges.find(item => item.layers.includes(id))
@@ -102,6 +103,7 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
     sensitive: draft.sensitive,
     blocked: blockedTexts(draft),
     source: draft.source,
+    shadowed: Object.keys(draft.source).map(id => echoOf(draft, id)).filter(Boolean),
     fonts: Object.fromEntries(used.filter(name => fontFiles[name]).map(name => [name, fontFiles[name]])),
     fontsMissing: used.filter(name => !fontFiles[name]),
     languages,

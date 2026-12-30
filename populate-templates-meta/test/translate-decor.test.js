@@ -22,7 +22,7 @@ const translated = item => layersFor(item.context, 'vi').map(layer => layer.id)
 test('size, position, angle and opacity are read from the template', () => {
   const layer = { type: 'Text', name: 'Text_1', text: 'Party', textSize: 50, textAlpha: 51, matrix: [0, -2, 144, 2, 0, 960, 0, 0, 1] }
   const [{ look }] = textLayers({ layers: [layer], posterAtDesignInfo: { editorWidth: 1440, editorHeight: 1920 } })
-  assert.deepEqual(look, { size: 100, left: 0.1, top: 0.5, angle: 90, opacity: 0.2 })
+  assert.deepEqual(look, { size: 100, x: 144, y: 960, left: 0.1, top: 0.5, angle: 90, opacity: 0.2 })
 })
 
 test('text that always informs is never offered as decoration', () => {

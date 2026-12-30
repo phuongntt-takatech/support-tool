@@ -6,6 +6,8 @@ function lookOf({ matrix, textSize, textAlpha }, info) {
   const share = (value, whole) => (whole > 0 ? value / whole : null)
   return {
     size: textSize * Math.hypot(matrix[0], matrix[3]),
+    x: matrix[2],
+    y: matrix[5],
     left: share(matrix[2], info?.editorWidth),
     top: share(matrix[5], info?.editorHeight),
     angle: Math.round(Math.atan2(matrix[3], matrix[0]) * 180 / Math.PI),

@@ -1,5 +1,6 @@
 import { readPhrases } from './brief.js'
 import { GLOSSARY, layersFor } from './context.js'
+import { copyToEchoes, echoOf, withoutEchoes } from './echo.js'
 import names from './data/names.json' with { type: 'json' }
 import { needsRetry, unstack, verifyLayer } from './verify.js'
 
@@ -33,9 +34,9 @@ function hasSampleName(text, language) {
 
 function divide(draft) {
   const translated = id => draft.source[id]?.action === 'translate'
-  const phrases = (draft.brief?.phrases ?? []).map(({ layers }) => layers.filter(translated)).filter(ids => ids.length > 1)
+  const phrases = (draft.brief?.phrases ?? []).map(({ layers }) => withoutEchoes(layers.filter(translated), id => echoOf(draft, id))).filter(ids => ids.length > 1)
   const joined = new Set(phrases.flat())
-  const singles = Object.keys(draft.source).filter(id => translated(id) && !joined.has(id)).map(id => [id])
+  const singles = Object.keys(draft.source).filter(id => translated(id) && !joined.has(id) && !echoOf(draft, id)).map(id => [id])
   return { phrases, singles }
 }
 
@@ -120,6 +121,7 @@ export function createMemory({ loadCategory }) {
           done.add(id)
         })
       }
+      if (done.size) copyToEchoes(draft, language)
       reused += done.size
       const rest = wanted.filter(id => !done.has(id))
       if (rest.length) left[language] = rest

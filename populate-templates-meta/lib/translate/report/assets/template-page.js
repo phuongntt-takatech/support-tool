@@ -94,7 +94,7 @@ function rowView(row) {
   })
   const view = el('section', { class: 'row', id: `row-${row.id}` },
     el('div', { class: 'cell' }, el('h3', {}, 'Chữ gốc ', el('span', { class: 'muted' }, row.id)),
-      el('div', { class: 'draw', style: { fontFamily: familyOf(source.fontName) } }, source.text), source.stacked && badge('Xếp dọc, sửa như từ bình thường')),
+      el('div', { class: 'draw', style: { fontFamily: familyOf(source.fontName) } }, source.text), source.stacked && badge('Xếp dọc, sửa như từ bình thường'), DATA.shadowed.includes(row.id) && badge('Có bóng, tool tự chép sang')),
     el('div', { class: 'cell' }, el('h3', {}, 'Bản dịch ', row.state === 'edited' && badge('Người sửa', 'ok')), input, el('div', { class: 'line' }, undo, lineNote)),
     el('div', { class: 'cell' }, el('h3', {}, 'Dịch ngược'),
       row.back ? el('div', { class: 'back' }, row.back) : el('div', { class: 'muted' }, row.state === 'edited' ? 'Không có, vì người đã sửa' : 'Chưa kiểm tra chéo')),

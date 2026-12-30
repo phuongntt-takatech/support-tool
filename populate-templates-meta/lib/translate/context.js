@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import datetime from './data/datetime.json' with { type: 'json' }
 import glossary from './data/glossary.json' with { type: 'json' }
 import names from './data/names.json' with { type: 'json' }
+import { findEchoes } from './echo.js'
 import { dateRules, findMonths, findTimes, findWeekdays, formatTime, partOfDay } from './datetime.js'
 
 export const GLOSSARY = [
@@ -49,12 +50,13 @@ function sourceText(layer) {
 /** Everything about one template that does not depend on the language. */
 export function buildContext({ category, zip, layers }) {
   const found = matchGlossary(layers)
+  const echoes = findEchoes(layers)
   const prepared = layers.map((layer, index) => {
     const text = sourceText(layer)
     if (layer.action === 'keep') return { ...layer, text, translate: false }
     const { times } = findTimes(text)
     const terms = found.filter(term => term.en.toLowerCase().split(' ').some(word => text.toLowerCase().includes(word)))
-    return { ...layer, text, translate: true, terms, times, meridiem: meridiemHour(layers, index), stacked: layer.labels.includes('vertical') }
+    return { ...layer, text, translate: true, echoOf: echoes[layer.id] ?? null, terms, times, meridiem: meridiemHour(layers, index), stacked: layer.labels.includes('vertical') }
   })
   const all = prepared.map(layer => layer.text).join('\n')
   return {

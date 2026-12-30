@@ -212,6 +212,7 @@ node translate.js export
 - Poster mới được giao cho model đang rảnh nhất, để các model làm song song vì RPM tính riêng từng model.
 - Theo tài liệu Google (2026-12-29), `gemini-3.8-flash` miễn phí đến hết 2026-12-31. Model không dùng được nữa thì tool tự bỏ qua. Decision và Antigravity không dùng được để dịch: Decision không viết ra chữ, Antigravity chạy bằng API khác.
 - Sửa prompt trong `lib/translate/prompt.js` thì tăng `PROMPT_VERSION`.
+- Chữ có bóng (hai layer cùng chữ, cùng cỡ, đặt gần trùng nhau) chỉ dịch một lần rồi chép sang layer bóng: `lib/translate/echo.js`. Bản nháp cũ có chữ và bóng khác nhau thì bị chặn, `run` (kể cả `--started`) tự dịch lại cả cụm.
 - Quy tắc máy kiểm tra: `lib/translate/verify.js`. Bản nháp cũ được kiểm tra lại theo quy tắc mới mỗi lần chạy.
 
 ## Tool dịch chữ trong template: soát và sửa

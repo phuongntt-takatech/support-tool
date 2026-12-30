@@ -10,7 +10,7 @@ import { classifyLayers } from './lib/translate/classify.js'
 import { readTranslateConfig } from './lib/translate/config.js'
 import { buildContext, layersFor } from './lib/translate/context.js'
 import { applyCorrections, parseCorrections } from './lib/translate/corrections.js'
-import { surelyContent, undecided } from './lib/translate/decor.js'
+import { applyDecor, surelyContent, undecided } from './lib/translate/decor.js'
 import { buildWorkbook, exportRows } from './lib/translate/export.js'
 import { connectFirebase, readPublished, readTree, TRANSLATIONS_PATH } from './lib/translate/firebase.js'
 import { evaluateTrials } from './lib/translate/evaluate.js'
@@ -23,7 +23,7 @@ import { hasWork, isUnfinished, planJobs, plannedRequests, runPlans, summarize }
 import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
 import { buildSample, describeTemplate, sampleGroup } from './lib/translate/sample.js'
-import { addLayout, createStore, hasLayout } from './lib/translate/store.js'
+import { addLayout, createStore, hasLayout, recheck } from './lib/translate/store.js'
 import { downloadTemplate } from './lib/translate/template.js'
 import { createRunLog, readRuns, readTrial, saveTrial, trialDir, trialSetup } from './lib/translate/trial.js'
 
@@ -290,7 +290,9 @@ async function prepareReport({ directory, drafts, store }) {
     await loadContexts(incomplete, async (draft, context, preview) => {
       if (preview) await writeFile(imageFile(directory, draft), preview)
       if (!hasLayout(draft)) {
+        applyDecor(context, draft)
         addLayout(draft, context)
+        recheck(draft, context)
         await store.save(draft)
       }
     })

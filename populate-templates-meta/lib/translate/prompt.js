@@ -1,6 +1,7 @@
 import { imagePart, textPart } from '../gemini.js'
 import { phrasesFor } from './brief.js'
 import { languageRules, layersFor, timesFor } from './context.js'
+import { echoInContext } from './echo.js'
 import { graphemes, languageName } from './languages.js'
 
 export const PROMPT_VERSION = 6
@@ -174,13 +175,13 @@ function translateParts({ context, preview, targets, textOf = () => undefined },
     .flatMap(phrase => phrase.layers.filter(id => !ids.includes(id)).map(id => [id, textOf(language, id)])).filter(([, text]) => text))
   const languages = Object.fromEntries(Object.entries(targets).map(([language, ids]) => {
     const fixed = fixedFor(language, ids)
-    const done = Object.fromEntries(layersFor(context, language).filter(({ id }) => !ids.includes(id) && !fixed[id]).map(({ id }) => [id, textOf(language, id)]).filter(([, text]) => text))
+    const done = Object.fromEntries(layersFor(context, language).filter(({ id }) => !ids.includes(id) && !fixed[id] && !echoInContext(context, id)).map(({ id }) => [id, textOf(language, id)]).filter(([, text]) => text))
     return [language, {
       name: languageName(language), ...languageRules(context, language, ids),
       ...(Object.keys(fixed).length ? { fixed } : {}), ...(Object.keys(done).length ? { done } : {}),
     }]
   }))
-  const payload = { ...(name ? { poster: name } : {}), ...describePoster(context), layers: context.layers.map(layer => describeLayer(layer, context.brief?.meanings[layer.id])), languages }
+  const payload = { ...(name ? { poster: name } : {}), ...describePoster(context), layers: context.layers.filter(layer => !echoInContext(context, layer.id)).map(layer => describeLayer(layer, context.brief?.meanings[layer.id])), languages }
   const parts = []
   if (preview) parts.push(imagePart(preview, 'image/webp'))
   parts.push(textPart(JSON.stringify(payload)))
@@ -195,7 +196,7 @@ export function reviewRequest({ context, translations, phrases = {} }) {
       .map(layer => [layer.id, timesFor(layer, language).map(time => `${time.source} => ${time.text}`)]))
     return [language, { name: languageName(language), translations: texts, ...(Object.keys(phrases[language] ?? {}).length ? { phrases: phrases[language] } : {}), ...(Object.keys(times).length ? { times } : {}) }]
   }))
-  const original = context.layers.map(({ id, text, translate, protectedParts }) => ({
+  const original = context.layers.filter(({ id }) => !echoInContext(context, id)).map(({ id, text, translate, protectedParts }) => ({
     id, text, ...(context.brief?.meanings[id] ? { meaning: context.brief.meanings[id] } : {}), ...(translate ? (protectedParts.length ? { protected: protectedParts } : {}) : { translate: false }),
   }))
   return {

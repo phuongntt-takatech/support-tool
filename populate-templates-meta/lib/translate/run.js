@@ -8,6 +8,7 @@ import { doubtedPhrases, isDoubted, isUnchecked } from './brief.js'
 import { applyDecor, needsReading, readPoster, undecided } from './decor.js'
 import { loadFontSupport } from './fonts.js'
 import { addLayout, newDraft, planTemplate, recheck } from './store.js'
+import { echoOf, tornEchoes } from './echo.js'
 import { LANGUAGE_CODES } from './languages.js'
 import { createMemory, wronglyReused } from './memory.js'
 import { authorsOf, createModelPool, modelsOf, translatorsOf } from './models.js'
@@ -24,7 +25,7 @@ export function isUnfinished(draft) {
   const ids = Object.keys(draft.source).filter(id => draft.source[id].action === 'translate')
   if (!ids.length) return false
   return Object.keys(draft.failures).length > 0 || Object.keys(pendingReview(draft)).length > 0
-    || LANGUAGE_CODES.some(language => ids.some(id => !draft.languages[language]?.layers[id]) || wronglyReused(draft, language).length > 0)
+    || LANGUAGE_CODES.some(language => ids.some(id => !draft.languages[language]?.layers[id]) || wronglyReused(draft, language).length > 0 || tornEchoes(draft, language).length > 0)
 }
 
 /** Reads the templates in order and stops as soon as `max` of them need work. */
@@ -137,7 +138,7 @@ export async function runPlans({ plans, config, store, decorOnly = false, log = 
       const translator = await pool.pick('translate', { prefer: [...own, ...main] })
       if (!translator) return null
       const all = own.some(model => model !== translator.model)
-        ? [...new Set([...ids, ...Object.keys(entry.layers).filter(id => !entry.layers[id].edited && !entry.layers[id].reused)])] : ids
+        ? [...new Set([...ids, ...Object.keys(entry.layers).filter(id => !entry.layers[id].edited && !entry.layers[id].reused && !echoOf(draft, id))])] : ids
       if (!steps.has(translator.model)) steps.set(translator.model, { translator, targets: {} })
       steps.get(translator.model).targets[language] = all
     }

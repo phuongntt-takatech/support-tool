@@ -1,8 +1,9 @@
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { hashText, layersFor } from './context.js'
+import { echoInContext, mendEchoes, tornEchoes } from './echo.js'
 import { LANGUAGE_CODES } from './languages.js'
-import { doubtedPhrases } from './brief.js'
+import { doubtedPhrases, readPhrases } from './brief.js'
 import { wronglyReused } from './memory.js'
 import { needsRetry, unstack, verifyLayer } from './verify.js'
 
@@ -73,17 +74,18 @@ function describeSource(layer) {
     reason: layer.reason,
     lines: layer.lines,
     stacked: Boolean(layer.stacked),
+    echoOf: layer.echoOf ?? null,
     hash: hashText(layer.text),
   }
 }
 
 /** Drafts saved by an older version do not say how the source is laid out. */
-export const hasLayout = draft => Object.values(draft.source).every(source => 'stacked' in source)
+export const hasLayout = draft => Object.values(draft.source).every(source => 'stacked' in source && 'echoOf' in source)
 
 export function addLayout(draft, context) {
   for (const layer of context.layers) {
     const source = draft.source[layer.id]
-    if (source?.hash === hashText(layer.text)) Object.assign(source, { action: layer.action, reason: layer.reason, lines: layer.lines, stacked: Boolean(layer.stacked) })
+    if (source?.hash === hashText(layer.text)) Object.assign(source, { action: layer.action, reason: layer.reason, lines: layer.lines, stacked: Boolean(layer.stacked), echoOf: layer.echoOf ?? null })
   }
 }
 
@@ -106,11 +108,17 @@ export function newDraft({ categoryKey, zipKey, context }) {
 /** Checks saved translations again, so drafts follow the current rules. */
 export function recheck(draft, context) {
   for (const [language, entry] of Object.entries(draft.languages)) {
+    mendEchoes(draft, language)
     for (const layer of context.layers.filter(item => item.translate && entry.layers[item.id])) {
+      if (echoInContext(context, layer.id)) {
+        entry.issues = entry.issues.filter(issue => issue.layer !== layer.id)
+        continue
+      }
       const saved = entry.layers[layer.id].text
       const { issues } = verifyLayer(layer, language, layer.stacked ? unstack(saved) : saved)
       entry.issues = [...entry.issues.filter(issue => issue.layer !== layer.id), ...issues]
     }
+    for (const id of tornEchoes(draft, language)) entry.issues.push({ layer: id, level: 'error', code: 'echo', detail: '' })
   }
 }
 
@@ -131,8 +139,11 @@ export function planTemplate({ context, draft, published = {}, redo = false, ret
     const broken = new Set((saved?.issues ?? []).filter(needsRetry).map(issue => issue.layer)
       .filter(id => !saved.layers[id]?.edited))
     if (saved && retryFailed) for (const { layers, edited } of doubtedPhrases(draft, language)) if (!edited) layers.forEach(id => broken.add(id))
-    const again = saved ? wronglyReused(draft, language) : []
+    const torn = saved ? tornEchoes(draft, language) : []
+    const together = torn.flatMap(id => readPhrases(draft, language).find(phrase => phrase.layers.includes(id))?.layers ?? [id]).filter(id => !saved.layers[id].edited)
+    const again = saved ? [...wronglyReused(draft, language), ...together] : []
     const missing = layersFor(context, language).map(layer => layer.id).filter(id => {
+      if (echoInContext(context, id)) return false
       if (redo || again.includes(id)) return true
       if (broken.has(id)) return retryFailed || (retryMissing && !saved.layers[id])
       return !saved?.layers[id] && !published[language]?.[id]

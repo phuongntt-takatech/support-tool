@@ -1,5 +1,6 @@
 import { hashText, layersFor } from './context.js'
 import { findTimes } from './datetime.js'
+import { echoInContext, echoOf, withoutEchoes } from './echo.js'
 import { unstack } from './verify.js'
 
 const NO_SPACES = ['ja', 'zh-Hans', 'th']
@@ -61,7 +62,7 @@ export function applyBrief(context, draft) {
     layer.protectedParts = [...layer.contacts, ...(brief?.addresses?.[layer.id] ?? [])]
   }
   context.phrases = (brief?.phrases ?? [])
-    .map(phrase => ({ ...phrase, layers: phrase.layers.filter(id => layers.get(id)?.translate) }))
+    .map(phrase => ({ ...phrase, layers: withoutEchoes(phrase.layers.filter(id => layers.get(id)?.translate), id => echoInContext(context, id)) }))
     .filter(phrase => phrase.layers.length > 1)
     .map(phrase => ({ ...phrase, id: `phrase:${phrase.layers.join('+')}`, text: phrase.layers.map(id => layers.get(id).text.replace(/\s+/g, ' ')).join(' ') }))
 }
@@ -75,7 +76,7 @@ export function phrasesFor(context, language) {
 export function readPhrases(draft, language) {
   const entry = draft.languages[language]
   return (draft.brief?.phrases ?? []).flatMap(({ layers, meaning }) => {
-    const ids = layers.filter(id => draft.source[id]?.action === 'translate')
+    const ids = withoutEchoes(layers.filter(id => draft.source[id]?.action === 'translate'), id => echoOf(draft, id))
     if (ids.length < 2 || ids.some(id => !entry.layers[id])) return []
     const id = `phrase:${ids.join('+')}`
     const text = ids.map(item => {

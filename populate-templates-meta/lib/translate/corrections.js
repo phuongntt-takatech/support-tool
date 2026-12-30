@@ -1,6 +1,7 @@
 import { phraseDoubt } from './brief.js'
 import { hashText, layersFor } from './context.js'
 import { applyDecor, chooseDecor } from './decor.js'
+import { copyToEchoes, echoOf } from './echo.js'
 import { LANGUAGES } from './languages.js'
 import { updateFonts } from './translate.js'
 import { describeIssue, normalizeText, unstack, verifyLayer } from './verify.js'
@@ -49,6 +50,10 @@ export function applyCorrections({ draft, context, edits, checked = {}, decor = 
         reject('chữ gốc đã đổi, cần dịch lại trước')
         continue
       }
+      if (echoOf(draft, id)) {
+        reject(`chữ này là bóng của ${echoOf(draft, id)}, hãy sửa ${echoOf(draft, id)}`)
+        continue
+      }
       const saved = entry.layers[id]
       const current = saved ? (layer.stacked ? unstack(saved.text) : saved.text) : ''
       if (normalizeText(edit.text) === current) {
@@ -72,6 +77,7 @@ export function applyCorrections({ draft, context, edits, checked = {}, decor = 
       }
       entry.layers[id] = { text, edited: true, at: now(), before: saved?.edited ? saved.before : saved?.text ?? null, was }
       entry.issues = [...entry.issues.filter(issue => issue.layer !== id), ...issues]
+      copyToEchoes(draft, language)
       result.applied++
     }
   }

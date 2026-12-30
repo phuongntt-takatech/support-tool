@@ -1,6 +1,7 @@
 import { EmptyResponseError, InvalidJsonError, QuotaExhaustedError } from '../gemini.js'
 import { phraseDoubt, readPhrases } from './brief.js'
 import { layersFor } from './context.js'
+import { copyToEchoes, echoInContext, echoOf } from './echo.js'
 import { assignFonts } from './fonts.js'
 import { LANGUAGE_CODES } from './languages.js'
 import { modelsOf } from './models.js'
@@ -130,12 +131,13 @@ function applyAnswer({ context, draft, targets, answer, info, onlyIfBetter = fal
   for (const [language, ids] of Object.entries(targets)) {
     const entry = entryFor(draft, language)
     delete entry.checked
-    for (const layer of layersFor(context, language).filter(item => ids.includes(item.id))) {
+    for (const layer of layersFor(context, language).filter(item => ids.includes(item.id) && !echoInContext(context, item.id))) {
       const { text, issues } = verifyLayer(layer, language, answer?.[language]?.[layer.id])
       const before = entry.issues.filter(issue => issue.layer === layer.id)
       if (onlyIfBetter && entry.layers[layer.id] && severity(issues) > severity(before)) continue
       storeLayer(entry, layer.id, text, issues, info)
     }
+    copyToEchoes(draft, language)
     delete draft.failures[language]
   }
 }
@@ -145,7 +147,7 @@ function findProblems(draft, targets) {
   const corrections = {}
   for (const [language, ids] of Object.entries(targets)) {
     const entry = draft.languages[language]
-    for (const issue of (entry?.issues ?? []).filter(item => needsRetry(item) && ids.includes(item.layer))) {
+    for (const issue of (entry?.issues ?? []).filter(item => needsRetry(item) && item.code !== 'echo' && ids.includes(item.layer))) {
       const list = retry[language] ??= []
       if (!list.includes(issue.layer)) list.push(issue.layer)
       const note = (corrections[language] ??= {})[issue.layer] ??= { previous: entry.layers[issue.layer]?.text ?? null, problems: [] }
@@ -243,7 +245,7 @@ export async function translatePosters({ posters, gemini, fonts, save, onDone = 
 export function pendingReview(draft) {
   const pending = {}
   for (const [language, entry] of Object.entries(draft.languages)) {
-    const open = Object.keys(entry.layers).filter(id => !entry.layers[id].edited)
+    const open = Object.keys(entry.layers).filter(id => !entry.layers[id].edited && !echoOf(draft, id))
     const unanswered = open.every(id => (entry.layers[id].review?.ok ?? null) === null)
     const ids = open.filter(id => unanswered || !entry.layers[id].review)
     for (const phrase of readPhrases(draft, language)) {
@@ -287,6 +289,7 @@ export async function reviewTemplate({ context, draft, gemini, save }) {
         draft.languages[language].layers[id].review = review.ok === null && covered.has(id) ? { back: '', ok: true, issue: '', model } : review
       }
       for (const { id, text } of phrases[language]) (draft.languages[language].phrases ??= {})[id] = { text, ...readAnswer(json?.[language]?.[id]) }
+      copyToEchoes(draft, language)
     }
     await save(draft)
     if (!skipped.length) return

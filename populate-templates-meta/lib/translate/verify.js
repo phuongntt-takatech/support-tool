@@ -15,6 +15,7 @@ export const ISSUES = {
   identical: 'Giống hệt bản gốc',
   long: 'Dài hơn bản gốc nhiều',
   horizontal: 'Chữ xếp dọc phải viết ngang',
+  echo: 'Chữ và bóng của nó khác nhau, sẽ đè lên nhau',
   sensitive: 'Chủ đề nhạy cảm, cần đọc kỹ',
 }
 
@@ -27,6 +28,7 @@ export const FIXES = {
   numbers: 'Ghi lại đủ các số của bản gốc, không thêm số mới',
   protected: 'Chép lại y nguyên số điện thoại, web hoặc email của bản gốc',
   script: 'Viết lại bằng đúng hệ chữ của ngôn ngữ này',
+  echo: 'Chạy mục 8 trong menu để dịch lại cả cụm',
 }
 
 const ENGLISH = /(?<!\p{L})(?:street|str|avenue|ave|road|lane|the|with|your|our|and|free)(?!\p{L})/giu
@@ -86,8 +88,11 @@ function allowedLatin(layer, language) {
   return new Set([...latinTerms.get(language), ...latinIn((layer.terms ?? []).filter(term => keptPhrase(term, language)), language)])
 }
 
+/** Words that are normally written in Latin letters in a language with another script. */
+const KEPT_IN_LATIN = { el: /(?<!\p{L})(?:e\s?-?\s?sports?|gaming)(?!\p{L})/giu }
+
 function checkScript(layer, language, text) {
-  const plain = without(text, layer.protectedParts).replace(LOREM, ' ')
+  const plain = without(text, layer.protectedParts).replace(LOREM, ' ').replace(KEPT_IN_LATIN[language] ?? /$^/, ' ')
   const own = new RegExp(`[${scriptsOf(language).map(script => `\\p{Script=${script}}`).join('')}]`, 'u')
   const letters = plain.match(/\p{L}/gu) ?? []
   const foreign = letters.filter(char => !own.test(char) && !/[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(char))
