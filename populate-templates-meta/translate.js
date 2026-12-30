@@ -18,6 +18,7 @@ import { loadFontSupport } from './lib/translate/fonts.js'
 import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
+import { renderPublish } from './lib/translate/publish-view.js'
 import { readRequest, translateRequest, translateTogetherRequest } from './lib/translate/prompt.js'
 import { hasWork, isUnfinished, planJobs, plannedRequests, runPlans, summarize } from './lib/translate/run.js'
 import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
@@ -453,7 +454,9 @@ async function runPublish(options) {
 
     const published = await readCategories(selected.map(draft => draft.categoryKey))
     const limit = pLimit(DOWNLOADS)
-    const plans = await Promise.all(selected.map(draft => limit(async () => {
+    let checked = 0
+    console.log(`Đang kiểm tra ${selected.length} template...`)
+    const entries = await Promise.all(selected.map(draft => limit(async () => {
       const label = `${draft.category}/${draft.zip}`
       const category = categories.find(item => item.key === draft.categoryKey)
       let plan
@@ -470,32 +473,34 @@ async function runPublish(options) {
       }
       plan.blocked = plan.blocked.map(item => ({ ...item, label }))
       plan.held = plan.held.map(reason => ({ label, reason }))
-      if (plan.held.length) console.log(`${label}: để lại`)
-      else console.log(`${label}: thêm ${Object.keys(plan.add).length}, thay ${Object.keys(plan.replace).length}, đã có ${plan.same.length + plan.existing.length}, không đẩy ${plan.blocked.length}`)
-      return plan
+      checked++
+      if (process.stdout.isTTY) process.stdout.write(`\r  ${checked}/${selected.length}`)
+      return { category: draft.category, zip: draft.zip, plan }
     })))
+    if (process.stdout.isTTY) process.stdout.write('\r              \r')
 
-    const plan = mergePlans(plans)
+    const plan = mergePlans(entries.map(entry => entry.plan))
     const updates = { ...plan.add, ...plan.replace }
     assertSafeUpdates(updates, categories)
     const paths = Object.keys(updates)
-    for (const { label, language, reason } of plan.blocked) console.log(`KHÔNG ĐẨY ${label} ${language ?? '(cả template)'}: ${reason}`)
-    for (const { label, reason } of plan.held) console.log(`ĐỂ LẠI ${label}: ${reason}`)
-    if (complete) console.log(`\nChỉ đẩy template đủ ${LANGUAGE_CODES.length} ngôn ngữ, để lại ${plan.held.length} template chưa đủ.`)
-    console.log(`\nThêm mới: ${Object.keys(plan.add).length}. Thay bản cũ: ${Object.keys(plan.replace).length}. Giống hệt, bỏ qua: ${plan.same.length}. Đã có bản khác, giữ nguyên: ${plan.existing.length}. Không đẩy: ${plan.blocked.length}.`)
-    if (plan.existing.length) console.log('Muốn thay các bản đã có thì thêm --replace.')
-    if (plan.warnings || plan.suspicious || plan.unreviewed) console.log(`Trong phần sẽ đẩy: ${plan.warnings} chữ có cảnh báo, ${plan.suspicious} chữ AI nghi có lỗi, ${plan.unreviewed} chữ chưa kiểm tra chéo.`)
-    if (!paths.length) return console.log('Không có gì để đẩy.')
+    console.log(`\n${renderPublish(entries)}`)
 
     const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')
     const folder = join(outputDir, 'publish')
     await mkdir(folder, { recursive: true })
     const listFile = join(folder, `paths-${stamp}.txt`)
-    await writeFile(listFile, `${paths.map(path => `${path in plan.add ? 'THÊM' : 'THAY'} ${TRANSLATIONS_PATH}/${path}`).join('\n')}\n`)
-    console.log(`\nNơi ghi: Realtime Database của ${new URL(process.env.FIREBASE_DB_URL).hostname}`)
-    for (const path of paths.slice(0, 5)) console.log(`  ${TRANSLATIONS_PATH}/${path}`)
-    if (paths.length > 5) console.log(`  ... và ${paths.length - 5} đường dẫn nữa`)
+    await writeFile(listFile, `${[
+      ...plan.held.map(({ label, reason }) => `ĐỂ LẠI ${label}: ${reason}`),
+      ...plan.blocked.map(({ label, language, reason }) => `KHÔNG ĐẨY ${label} ${language ?? '(cả template)'}: ${reason}`),
+      ...paths.map(path => `${path in plan.add ? 'THÊM' : 'THAY'} ${TRANSLATIONS_PATH}/${path}`),
+    ].join('\n')}\n`)
+
+    console.log(`\nBản dịch sẽ ghi (mỗi poster ${LANGUAGE_CODES.length} ngôn ngữ): thêm mới ${Object.keys(plan.add).length}, thay bản cũ ${Object.keys(plan.replace).length}.`)
+    if (plan.existing.length) console.log(`Đã có bản khác trên Firebase, giữ nguyên: ${plan.existing.length}. Muốn thay thì thêm --replace.`)
+    if (plan.suspicious || plan.unreviewed) console.log(`Nên soát trong báo cáo: ${plan.suspicious} chữ AI nghi có lỗi, ${plan.unreviewed} chữ chưa kiểm tra chéo.`)
     console.log(`Danh sách đầy đủ: ${listFile}`)
+    if (!paths.length) return console.log('Không có gì để đẩy.')
+    console.log(`Nơi ghi: DEBUG, ${new URL(process.env.FIREBASE_DB_URL).hostname}/${TRANSLATIONS_PATH}`)
     if (dryRun) return console.log('Chỉ xem trước, chưa ghi gì.')
     if (!await confirmPublish()) return console.log('Đã huỷ, chưa ghi gì.')
 

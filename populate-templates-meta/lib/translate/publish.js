@@ -12,6 +12,7 @@ import { updateFonts } from './translate.js'
 import { describeIssue } from './verify.js'
 
 const ALLOWED_ROOT = 'poster-maker/debug-template-translations'
+const MISSING = 'thiếu bản dịch'
 const MAX_BATCH_BYTES = 2 * 1024 * 1024
 
 /** Paths are relative to debug-template-translations: <language>/<category key>/<zip key>. */
@@ -42,7 +43,12 @@ export function assertSafeUpdates(updates, categories) {
 export function planPublish({ draft, context, published, fonts, replace = false, complete = false }) {
   const plan = planLanguages({ draft, context, published, fonts, replace })
   if (!complete || (!plan.absent.length && !plan.blocked.length)) return plan
-  const reasons = [plan.absent.length && `chưa dịch ${plan.absent.length} ngôn ngữ`, plan.blocked.length && `${plan.blocked.length} chỗ bị chặn`].filter(Boolean)
+  const short = plan.blocked.filter(item => item.reason.startsWith(MISSING)).length
+  const reasons = [
+    plan.absent.length && `chưa dịch ${plan.absent.length} ngôn ngữ`,
+    short && `${short} ngôn ngữ còn thiếu chữ`,
+    plan.blocked.length > short && `${plan.blocked.length - short} ngôn ngữ bị chặn`,
+  ].filter(Boolean)
   return { ...mergePlans([]), blocked: plan.blocked, held: [`chưa đủ ${LANGUAGE_CODES.length} ngôn ngữ (${reasons.join(', ')})`] }
 }
 
@@ -81,7 +87,7 @@ function planLanguages({ draft, context, published, fonts, replace }) {
       else missing.push(id)
     }
     const reasons = [
-      ...(missing.length ? [`thiếu bản dịch ${missing.join(', ')}`] : []),
+      ...(missing.length ? [`${MISSING} ${missing.join(', ')}`] : []),
       ...entry.issues.filter(issue => issue.level === 'error' && entry.layers[issue.layer] && value[issue.layer]).map(issue => `${issue.layer}: ${describeIssue(issue)}`),
       ...Object.entries(value).filter(([, layer]) => layer.font && layer.font !== DEFAULT_FONT && !fonts.has(layer.font)).map(([id, layer]) => `${id}: font không có trong app (${layer.font})`),
     ]
