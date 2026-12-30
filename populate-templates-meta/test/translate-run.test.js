@@ -50,6 +50,9 @@ test('letter-spaced numbers may be written together', () => {
   assert.deepEqual(check('1 2 3 M A I N R O A D', 'ru', '123 МЕЙН РОУД'), [])
   assert.deepEqual(check('1 2 3 M A I N R O A D', 'ru', '1 2 3 МЕЙН РОУД'), [])
   assert.deepEqual(check('1 2 3 M A I N R O A D', 'ru', '124 МЕЙН РОУД'), ['error:numbers'])
+  assert.deepEqual(check('OPEN H0USE', 'vi', 'NHÀ MẪU'), [])
+  assert.deepEqual(check('H0USE', 'vi', 'NG0I NHÀ'), ['error:numbers'])
+  assert.deepEqual(check('UNIT S7K 2B0', 'vi', 'CĂN HỘ S7K'), ['error:numbers'])
   assert.deepEqual(check('Room 1 2', 'ru', 'Зал 12'), ['error:numbers'])
 })
 

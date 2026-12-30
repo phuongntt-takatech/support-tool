@@ -56,10 +56,14 @@ function take(pool, value) {
 /** Letter-spaced numbers read as one: "1 2 3" is 123. */
 const joinDigits = text => text.replace(/(?<![\d.,:] ?)\d(?: \d){2,}(?! ?[\d.,:])/g, run => run.replace(/ /g, ''))
 
+/** "H0USE": a zero typed instead of the letter O is not a number, and must not reach the translation. */
+const mendZeros = text => text.replace(/(?<=\p{L})0(?=\p{L}{2})/gu, 'O')
+
 function checkNumbers(layer, language, text) {
-  const problem = compareNumbers(layer, language, layer.text, text)
-  if (!problem || joinDigits(layer.text) === layer.text) return problem
-  return compareNumbers(layer, language, joinDigits(layer.text), joinDigits(text)) && problem
+  const source = mendZeros(layer.text)
+  const problem = compareNumbers(layer, language, source, text)
+  if (!problem || joinDigits(source) === source) return problem
+  return compareNumbers(layer, language, joinDigits(source), joinDigits(text)) && problem
 }
 
 function compareNumbers(layer, language, source, text) {
