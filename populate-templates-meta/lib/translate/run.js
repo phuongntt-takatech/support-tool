@@ -8,7 +8,8 @@ import { doubtedPhrases, isDoubted, isUnchecked } from './brief.js'
 import { applyDecor, needsReading, readPoster, undecided } from './decor.js'
 import { loadFontSupport } from './fonts.js'
 import { addLayout, newDraft, planTemplate, recheck } from './store.js'
-import { createMemory } from './memory.js'
+import { LANGUAGE_CODES } from './languages.js'
+import { createMemory, wronglyReused } from './memory.js'
 import { authorsOf, createModelPool, modelsOf, translatorsOf } from './models.js'
 import { groupPosters, MOST_POSTERS, pendingReview, reviewTemplate, takeTogether, translatePosters, updateFonts } from './translate.js'
 
@@ -18,8 +19,16 @@ const DOWNLOADS = 6
 /** Reads the templates and decides what each one needs. jobs: [{ categoryKey, category, zip }] */
 export const hasWork = (plan, decorOnly = false) => Boolean(plan.decor || (!decorOnly && (Object.keys(plan.targets).length || plan.review)))
 
+/** A template that was started and still lacks a language, a text or its check. */
+export function isUnfinished(draft) {
+  const ids = Object.keys(draft.source).filter(id => draft.source[id].action === 'translate')
+  if (!ids.length) return false
+  return Object.keys(draft.failures).length > 0 || Object.keys(pendingReview(draft)).length > 0
+    || LANGUAGE_CODES.some(language => ids.some(id => !draft.languages[language]?.layers[id]) || wronglyReused(draft, language).length > 0)
+}
+
 /** Reads the templates in order and stops as soon as `max` of them need work. */
-export async function planJobs({ jobs, load, store, publishedOf, redo, retryFailed, discardEdits, max = Infinity, decorOnly = false, onRead = () => {} }) {
+export async function planJobs({ jobs, load, store, publishedOf, redo, retryFailed, retryMissing, discardEdits, max = Infinity, decorOnly = false, onRead = () => {} }) {
   const limit = pLimit(DOWNLOADS)
   let found = 0
   let read = 0
@@ -44,7 +53,7 @@ export async function planJobs({ jobs, load, store, publishedOf, redo, retryFail
         addLayout(saved, context)
         recheck(saved, context)
       }
-      const plan = planTemplate({ context, draft: saved, published: publishedOf(job.categoryKey, zipKey), redo, retryFailed, discardEdits })
+      const plan = planTemplate({ context, draft: saved, published: publishedOf(job.categoryKey, zipKey), redo, retryFailed, retryMissing, discardEdits })
       const draft = saved && (!redo || plan.status === 'edited') ? saved : newDraft({ categoryKey: job.categoryKey, zipKey, context })
       if (draft !== saved) {
         draft.decor = chosen

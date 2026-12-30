@@ -182,6 +182,7 @@ node translate.js export
 | `--limit <n>` | Tối đa n template còn phải làm |
 | `--dry-run` | Xem kế hoạch, lưu nội dung sẽ gửi ở `output/translate/prompt/`, không gọi Gemini |
 | `--retry-failed` | Gửi lại phần lỗi hoặc còn chữ chưa dịch |
+| `--started` | Chỉ dịch nốt template đã có bản nháp mà còn thiếu (kể cả ngôn ngữ lần trước lỗi), không làm template mới, không dịch lại chữ bị chặn |
 | `--redo` | Dịch lại từ đầu, thay bản nháp cũ |
 | `--discard-edits` | Đi kèm `--redo`: bỏ cả chữ người đã sửa |
 | `--decor-only` | Chỉ cho AI đọc hiểu poster (cụm từ, nghĩa, chữ trang trí), chưa dịch |

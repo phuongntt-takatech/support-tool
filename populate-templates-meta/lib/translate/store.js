@@ -115,7 +115,7 @@ export function recheck(draft, context) {
 }
 
 /** Decides what one template still needs. published: { <language>: { <layer id>: ... } } from Firebase. */
-export function planTemplate({ context, draft, published = {}, redo = false, retryFailed = false, discardEdits = false }) {
+export function planTemplate({ context, draft, published = {}, redo = false, retryFailed = false, retryMissing = false, discardEdits = false }) {
   const changed = redo ? [] : context.layers
     .filter(layer => draft?.source[layer.id] && draft.source[layer.id].hash !== hashText(layer.text))
     .map(layer => layer.id)
@@ -134,11 +134,11 @@ export function planTemplate({ context, draft, published = {}, redo = false, ret
     const again = saved ? wronglyReused(draft, language) : []
     const missing = layersFor(context, language).map(layer => layer.id).filter(id => {
       if (redo || again.includes(id)) return true
-      if (broken.has(id)) return retryFailed
+      if (broken.has(id)) return retryFailed || (retryMissing && !saved.layers[id])
       return !saved?.layers[id] && !published[language]?.[id]
     })
     if (!missing.length) continue
-    if (draft?.failures[language] && !retryFailed && !redo) failed.push(language)
+    if (draft?.failures[language] && !retryFailed && !retryMissing && !redo) failed.push(language)
     else targets[language] = missing
   }
   const status = Object.keys(targets).length ? 'translate' : failed.length ? 'failed' : 'done'

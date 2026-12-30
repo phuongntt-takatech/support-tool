@@ -19,7 +19,7 @@ import { LANGUAGE_CODES } from './lib/translate/languages.js'
 import { renderListConsole, renderListCsv } from './lib/translate/list.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from './lib/translate/publish.js'
 import { readRequest, translateRequest, translateTogetherRequest } from './lib/translate/prompt.js'
-import { hasWork, planJobs, plannedRequests, runPlans, summarize } from './lib/translate/run.js'
+import { hasWork, isUnfinished, planJobs, plannedRequests, runPlans, summarize } from './lib/translate/run.js'
 import { compareData, findImages, writeCompare } from './lib/translate/report/compare.js'
 import { exists, findFontFiles, imageFile, writeReport } from './lib/translate/report/write.js'
 import { buildSample, describeTemplate, sampleGroup } from './lib/translate/sample.js'
@@ -58,6 +58,7 @@ Options:
                        or show what would be written, without writing (publish)
   --replace            also replace translations that are already on Firebase debug (publish)
   --retry-failed       try again what failed or was blocked last time (run)
+  --started            only finish templates that already have a draft, without starting new ones (run)
   --redo               translate again from the start, replacing the draft (run)
   --discard-edits      with --redo: also replace text corrected by a person (run)
   --decor-only         only let AI read the posters (phrases, meaning, decoration), without translating (run)
@@ -118,7 +119,7 @@ const STATUS = {
 
 async function runTranslate(options) {
   const { template: only = [], limit, redo = false, 'retry-failed': retryFailed = false, 'dry-run': dryRun = false, 'discard-edits': discardEdits = false } = options
-  const { trial, sample: part, model } = options
+  const { trial, sample: part, model, started = false } = options
   const decorOnly = options['decor-only'] ?? false
   const noImage = options['no-image'] ?? false
   if (trial === undefined && (part !== undefined || model !== undefined || noImage)) throw new Error('--sample, --model and --no-image only work together with --trial.')
@@ -127,6 +128,7 @@ async function runTranslate(options) {
   const root = rootOf(trial)
   const picked = part === undefined ? null : new Set(sampleGroup(await loadSample(), part).map(item => `${item.categoryKey}/${item.zip}`))
   if (discardEdits && !redo) throw new Error('--discard-edits only works together with --redo.')
+  if (started && (redo || trial !== undefined)) throw new Error('--started does not work together with --redo or --trial.')
   if (options.collection && options.all) throw new Error('Choose either --collection <name> or --all.')
   if (!options.collection && !options.all && !only.length && !picked) throw new Error(trial === undefined ? 'Choose --collection <name>, --template <zip> or --all.' : 'Choose --sample <part> or --template <zip>.')
   const max = limit === undefined ? Infinity : Number(limit)
@@ -136,13 +138,19 @@ async function runTranslate(options) {
   const config = trial === undefined && dryRun ? null : readTranslateConfig()
   const setup = trial === undefined ? null : trialSetup(await readTrial(root), { model, noImage }, config)
 
+  const store = createStore(join(root, 'draft'))
+  const unfinished = started ? new Set((await store.loadAll()).filter(isUnfinished).map(draft => `${draft.categoryKey}/${draft.zip}`)) : null
+
   const plans = await withCategories(options, async ({ db, bucket, categories }) => {
-    const jobs = categories.flatMap(({ key, title, zips }) => zips
+    const listed = categories.flatMap(({ key, title, zips }) => zips
       .filter(zip => (picked ? picked.has(`${key}/${zip}`) : !only.length || only.includes(zip)))
       .map(zip => ({ categoryKey: key, category: title, zip })))
-    const unknown = only.filter(zip => !jobs.some(job => job.zip === zip))
+    const jobs = unfinished ? listed.filter(job => unfinished.has(`${job.categoryKey}/${job.zip}`)) : listed
+    const unknown = only.filter(zip => !listed.some(job => job.zip === zip))
     if (unknown.length) throw new Error(`Template not found in the debug tree: ${unknown.join(', ')}`)
     if (picked && jobs.length < picked.size) console.log(`${picked.size - jobs.length} template trong mẫu không còn trên debug. Chạy "sample --redo" để chọn lại.`)
+    if (started) console.log(`Chỉ dịch nốt template đang dở, không làm template mới: ${jobs.length} template.`)
+    if (!jobs.length) return []
     console.log(`Đang đọc ${max < jobs.length ? `tới khi đủ ${max} template cần làm` : `${jobs.length} template`} từ Firebase, chưa gọi Gemini...`)
     let noted = Date.now()
     const onRead = (done, count) => {
@@ -153,7 +161,7 @@ async function runTranslate(options) {
     const keys = [...new Set(jobs.map(job => job.categoryKey))]
     const published = trial === undefined && Object.fromEntries(await Promise.all(keys.map(async key => [key, await readPublished(db, key, LANGUAGE_CODES)])))
     return planJobs({
-      jobs, store: createStore(join(root, 'draft')), redo, retryFailed, discardEdits, max, decorOnly, onRead,
+      jobs, store, redo, retryFailed, retryMissing: started, discardEdits, max, decorOnly, onRead,
       load: async job => {
         const template = await downloadTemplate(bucket, job.category, job.zip)
         return setup && !setup.image ? { ...template, preview: null, poster: template.preview } : template
@@ -205,7 +213,7 @@ async function runTranslate(options) {
   if (setup) await saveTrial(root, setup)
   console.log(`${setup ? `Bản thử "${trial}"${setup.image ? '' : ', không gửi ảnh'}. ` : ''}Model dịch: ${models.models.join(' → ')}.\nModel đọc hiểu và kiểm tra: ${models.reviewModels.join(' → ')}.`)
   const { stopped, missing, busy, waiting, notReached, reusedTexts, failures, stats, drafts } = await runPlans({
-    plans: work, config: models, store: createStore(join(root, 'draft')), decorOnly,
+    plans: work, config: models, store, decorOnly,
     onUsage: await createRunLog(root, { models: models.models, reviewModels: models.reviewModels, templates: work.length }),
   })
   const total = summarize(drafts)
@@ -502,7 +510,7 @@ async function runPublish(options) {
 
 const COMMANDS = {
   list: { action: runList, options: ['collection', 'all'] },
-  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'redo', 'discard-edits', 'trial', 'sample', 'model', 'no-image', 'decor-only'] },
+  run: { action: runTranslate, options: ['collection', 'all', 'template', 'limit', 'dry-run', 'retry-failed', 'started', 'redo', 'discard-edits', 'trial', 'sample', 'model', 'no-image', 'decor-only'] },
   report: { action: runReport, options: ['trial'] },
   import: { action: runImport, options: ['trial'], files: 'ban-sua.json' },
   sample: { action: runSample, options: ['skip', 'redo'] },
@@ -521,6 +529,7 @@ async function main() {
       limit: { type: 'string' },
       'dry-run': { type: 'boolean' },
       'retry-failed': { type: 'boolean' },
+      started: { type: 'boolean' },
       redo: { type: 'boolean' },
       'discard-edits': { type: 'boolean' },
       replace: { type: 'boolean' },

@@ -12,7 +12,7 @@ import { buildWorkbook, exportRows } from '../lib/translate/export.js'
 import { LANGUAGE_CODES } from '../lib/translate/languages.js'
 import { translateRequest } from '../lib/translate/prompt.js'
 import { createModelPool, modelsOf, translatorsOf } from '../lib/translate/models.js'
-import { hasWork, planJobs, runPlans, summarize } from '../lib/translate/run.js'
+import { hasWork, isUnfinished, planJobs, runPlans, summarize } from '../lib/translate/run.js'
 import { createStore } from '../lib/translate/store.js'
 import { groupTargets } from '../lib/translate/translate.js'
 import { stackText, verifyLayer } from '../lib/translate/verify.js'
@@ -200,6 +200,22 @@ test('other failures are recorded and only retried on request', () => withStore(
   const [plan] = await plansFor(store, [LONG])
   assert.deepEqual([plan.status, plan.failed.length], ['failed', 14])
   assert.equal(Object.keys((await plansFor(store, [LONG], { retryFailed: true }))[0].targets).length, 14)
+}))
+
+test('finishing started templates fills what is missing and leaves blocked text alone', () => withStore(async store => {
+  const failing = fakeGemini({ bad: (language, id) => language === 'de' && id === 'Text_0', fail: call => (call.model === 'T' && call.languages.includes('vi') ? new Error('refused') : null) })
+  const { drafts: [draft] } = await run(store, await plansFor(store, [LONG]), failing)
+  assert.equal(isUnfinished(draft), true)
+  const [plan] = await plansFor(store, [LONG], { retryMissing: true })
+  assert.deepEqual([Object.keys(plan.targets).length, 'vi' in plan.targets, 'de' in plan.targets], [15, true, true])
+  const { drafts: [complete] } = await run(store, [plan], fakeGemini())
+  assert.deepEqual([isUnfinished(complete), complete.failures], [false, {}])
+  complete.languages.es.layers.Text_0.text = 'где'
+  await store.save(complete)
+  assert.deepEqual((await plansFor(store, [LONG], { retryMissing: true }))[0].targets, {})
+  assert.deepEqual((await plansFor(store, [LONG], { retryFailed: true }))[0].targets, { es: ['Text_0'] })
+  delete complete.languages.vi.layers.Text_0
+  assert.equal(isUnfinished(complete), true)
 }))
 
 test('a finished translation is reviewed later when the reviewer had no quota', () => withStore(async store => {

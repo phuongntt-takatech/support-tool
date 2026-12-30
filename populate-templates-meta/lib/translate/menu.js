@@ -8,6 +8,7 @@ const ITEMS = [
   ['5', 'Nhập bản sửa tải từ báo cáo'],
   ['6', 'Xem trước phần sẽ đẩy lên DEBUG (không ghi gì)'],
   ['7', 'Đẩy bản dịch lên DEBUG'],
+  ['8', 'Chỉ dịch nốt template đang dở (không làm template mới)'],
 ]
 
 async function askScope(ask) {
@@ -21,6 +22,10 @@ export async function runTranslateItem(choice, { ask, run, log, openReport }) {
   if (choice === '5') {
     const file = (await ask('Kéo file bản sửa vào đây rồi nhấn Enter: '))?.replace(/^["']|["']$/g, '')
     return file ? run(['import', file]) : log('Huỷ.')
+  }
+  if (choice === '8') {
+    log('Tool chỉ dịch nốt các template đã bắt đầu mà còn thiếu. Bấm Ctrl+C để dừng, phần đã xong được lưu.\n')
+    return run(['run', '--all', '--started'])
   }
   if (!['1', '2', '3', '6', '7'].includes(choice)) return log('Không có mục này.')
 

@@ -103,6 +103,13 @@ test('the translate menu runs nothing until the setup is complete', async () => 
   }
 })
 
+test('the translate menu can finish started templates without asking for a category', async () => {
+  const answers = ['8', '', '0']
+  const calls = []
+  await runTranslateMenu({ ask: async () => answers.shift(), log: () => {}, run: async args => calls.push(args.join(' ')) })
+  assert.deepEqual([calls, answers], [['run --all --started'], []])
+})
+
 test('setupProblems reports missing values, placeholders and a missing key file', () => {
   const env = { FIREBASE_SERVICE_ACCOUNT: './sa.json', FIREBASE_DB_URL: 'https://x', FIREBASE_STORAGE_BUCKET: 'x', GEMINI_API_KEY: 'k', GEMINI_MODEL: 'm' }
   assert.deepEqual(setupProblems(env, () => true), [])
