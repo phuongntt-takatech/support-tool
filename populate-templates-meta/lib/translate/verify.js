@@ -1,4 +1,4 @@
-import { allowsMonthNumber, GLOSSARY, timesFor } from './context.js'
+import { allowsMonthNumber, GLOSSARY, keptPhrase, timesFor } from './context.js'
 import { findMonths, findTimes } from './datetime.js'
 import { canStack, graphemes, scriptsOf, usesLatin } from './languages.js'
 
@@ -57,12 +57,13 @@ function checkNumbers(layer, language, text) {
   return [missing.length && `thiếu ${missing.join(', ')}`, extra.length && `thừa ${extra.join(', ')}`].filter(Boolean).join('; ')
 }
 
+const latinIn = (terms, language) => terms.flatMap(term => term.translations[language].toLowerCase().match(/\p{Script=Latin}+/gu) ?? [])
+
 const latinTerms = new Map()
-function allowedLatin(language) {
-  if (!latinTerms.has(language)) {
-    latinTerms.set(language, new Set(GLOSSARY.flatMap(term => term.translations[language].toLowerCase().match(/\p{Script=Latin}+/gu) ?? [])))
-  }
-  return latinTerms.get(language)
+/** The words of a kept phrase count only on a poster with that phrase: "Happy" alone still has to be translated. */
+function allowedLatin(layer, language) {
+  if (!latinTerms.has(language)) latinTerms.set(language, latinIn(GLOSSARY.filter(term => !keptPhrase(term, language)), language))
+  return new Set([...latinTerms.get(language), ...latinIn((layer.terms ?? []).filter(term => keptPhrase(term, language)), language)])
 }
 
 function checkScript(layer, language, text) {
@@ -76,7 +77,8 @@ function checkScript(layer, language, text) {
     const kept = (plain.match(ENGLISH) ?? []).filter(word => source.has(word.toLowerCase()) && !NATIVE_ABBREVIATION[language]?.includes(word.toLowerCase()))
     return kept.length ? { level: 'warning', code: 'english', detail: kept.join(' ') } : null
   }
-  const words = (plain.match(/(?<![\p{L}\d])\p{Script=Latin}+/gu) ?? []).filter(word => !allowedLatin(language).has(word.toLowerCase()))
+  const allowed = allowedLatin(layer, language)
+  const words = (plain.match(/(?<![\p{L}\d])\p{Script=Latin}+/gu) ?? []).filter(word => !allowed.has(word.toLowerCase()))
   if (!words.length) return null
   if (!letters.some(char => own.test(char))) return { level: 'error', code: 'script', detail: words.join(' ') }
   return { level: 'warning', code: 'latin', detail: words.join(' ') }
@@ -138,7 +140,7 @@ export function verifyLayer(layer, language, raw) {
   if (script) add(script.level, script.code, script.detail)
 
   const words = without(plain, layer.protectedParts).toLowerCase().match(/\p{L}+/gu) ?? []
-  if (plain.toLowerCase() === layer.text.toLowerCase() && usesLatin(language) && !words.every(word => allowedLatin(language).has(word))) {
+  if (plain.toLowerCase() === layer.text.toLowerCase() && usesLatin(language) && !words.every(word => allowedLatin(layer, language).has(word))) {
     add('warning', 'identical')
   }
   return { text, issues }

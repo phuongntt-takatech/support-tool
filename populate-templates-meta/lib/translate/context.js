@@ -27,6 +27,9 @@ export function matchGlossary(layers) {
   return TERM_PATTERNS.filter(({ pattern }) => pattern.test(text)).map(({ entry }) => entry)
 }
 
+/** A phrase such as "Happy Hour" that a language keeps in English. */
+export const keptPhrase = (term, language) => /\s/.test(term.en) && term.translations[language].toLowerCase() === term.en.toLowerCase()
+
 function meridiemHour(layers, index) {
   const half = layers[index].text.trim().match(LONE_MERIDIEM)?.[1]
   if (!half) return null
@@ -45,18 +48,20 @@ function sourceText(layer) {
 
 /** Everything about one template that does not depend on the language. */
 export function buildContext({ category, zip, layers }) {
+  const found = matchGlossary(layers)
   const prepared = layers.map((layer, index) => {
     const text = sourceText(layer)
     if (layer.action === 'keep') return { ...layer, text, translate: false }
     const { times } = findTimes(text)
-    return { ...layer, text, translate: true, times, meridiem: meridiemHour(layers, index), stacked: layer.labels.includes('vertical') }
+    const terms = found.filter(term => term.en.toLowerCase().split(' ').some(word => text.toLowerCase().includes(word)))
+    return { ...layer, text, translate: true, terms, times, meridiem: meridiemHour(layers, index), stacked: layer.labels.includes('vertical') }
   })
   const all = prepared.map(layer => layer.text).join('\n')
   return {
     category,
     zip,
     layers: prepared,
-    glossary: matchGlossary(layers),
+    glossary: found,
     months: findMonths(all),
     weekdays: findWeekdays(all),
     hasDate: prepared.some(layer => layer.translate && layer.labels.includes('datetime')),

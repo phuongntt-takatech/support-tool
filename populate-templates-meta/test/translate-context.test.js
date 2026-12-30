@@ -6,6 +6,7 @@ import names from '../lib/translate/data/names.json' with { type: 'json' }
 import { classifyLayers } from '../lib/translate/classify.js'
 import { buildContext, languageRules, layersFor, matchGlossary } from '../lib/translate/context.js'
 import { findMonths, findTimes, findWeekdays, formatTime } from '../lib/translate/datetime.js'
+import { verifyLayer } from '../lib/translate/verify.js'
 import { graphemes, LANGUAGE_CODES } from '../lib/translate/languages.js'
 
 const show = (text, language) => findTimes(text).times.map(time => formatTime(time, datetime.languages[language]).text)
@@ -66,4 +67,14 @@ test('stacked text is joined before it is sent', () => {
 test('sensitive topics are reported', () => {
   assert.deepEqual(context('ST MICHEAL CHURCH').sensitive, ['church'])
   assert.deepEqual(context('Good food').sensitive, [])
+})
+
+test('a phrase that a language keeps in English is accepted only on a poster with that phrase', () => {
+  const codes = (template, language, id, text) => verifyLayer(template.layers.find(layer => layer.id === id), language, text).issues.map(issue => issue.code)
+  const bar = context('HAPPY', 'HOUR')
+  assert.equal(languageRules(bar, 'pl', ['Text_0']).terms['HAPPY HOUR'], 'Happy Hour')
+  for (const language of ['el', 'bg', 'pl']) assert.deepEqual([codes(bar, language, 'Text_0', 'HAPPY'), codes(bar, language, 'Text_1', 'HOUR')], [[], []], language)
+  assert.deepEqual(codes(bar, 'ru', 'Text_0', 'HAPPY'), ['script'])
+  const birthday = context('HAPPY', 'BIRTHDAY')
+  assert.deepEqual([codes(birthday, 'el', 'Text_0', 'HAPPY'), codes(birthday, 'pl', 'Text_0', 'HAPPY')], [['script'], ['identical']])
 })
