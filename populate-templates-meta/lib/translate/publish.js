@@ -39,8 +39,15 @@ export function assertSafeUpdates(updates, categories) {
 }
 
 /** Decides what one draft may publish. published: { <language>: value on Firebase or undefined } */
-export function planPublish({ draft, context, published, fonts, replace = false }) {
-  const plan = { add: {}, replace: {}, same: [], existing: [], blocked: [], warnings: 0, suspicious: 0, unreviewed: 0 }
+export function planPublish({ draft, context, published, fonts, replace = false, complete = false }) {
+  const plan = planLanguages({ draft, context, published, fonts, replace })
+  if (!complete || (!plan.absent.length && !plan.blocked.length)) return plan
+  const reasons = [plan.absent.length && `chưa dịch ${plan.absent.length} ngôn ngữ`, plan.blocked.length && `${plan.blocked.length} chỗ bị chặn`].filter(Boolean)
+  return { ...mergePlans([]), blocked: plan.blocked, held: [`chưa đủ ${LANGUAGE_CODES.length} ngôn ngữ (${reasons.join(', ')})`] }
+}
+
+function planLanguages({ draft, context, published, fonts, replace }) {
+  const plan = { absent: [], held: [], add: {}, replace: {}, same: [], existing: [], blocked: [], warnings: 0, suspicious: 0, unreviewed: 0 }
   applyDecor(context, draft)
   const { changed } = planTemplate({ context, draft })
   const removed = Object.keys(draft.source).filter(id => !context.layers.some(layer => layer.id === id))
@@ -58,10 +65,13 @@ export function planPublish({ draft, context, published, fonts, replace = false 
 
   for (const language of LANGUAGE_CODES) {
     const entry = draft.languages[language]
-    if (!entry) continue
     const old = published[language]
     const required = layersFor(context, language)
     if (!required.length) continue
+    if (!entry) {
+      if (required.some(({ id }) => !old?.[id]?.text)) plan.absent.push(language)
+      continue
+    }
     const value = {}
     const missing = []
     for (const { id } of required) {
@@ -107,10 +117,12 @@ export function mergePlans(plans) {
     same: [...all.same, ...plan.same],
     existing: [...all.existing, ...plan.existing],
     blocked: [...all.blocked, ...plan.blocked],
+    held: [...all.held, ...plan.held],
+    absent: [...all.absent, ...plan.absent],
     warnings: all.warnings + plan.warnings,
     suspicious: all.suspicious + plan.suspicious,
     unreviewed: all.unreviewed + plan.unreviewed,
-  }), { add: {}, replace: {}, same: [], existing: [], blocked: [], warnings: 0, suspicious: 0, unreviewed: 0 })
+  }), { absent: [], held: [], add: {}, replace: {}, same: [], existing: [], blocked: [], warnings: 0, suspicious: 0, unreviewed: 0 })
 }
 
 /**

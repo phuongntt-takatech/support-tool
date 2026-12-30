@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { classifyLayers } from '../lib/translate/classify.js'
-import { buildContext, hashText } from '../lib/translate/context.js'
+import { buildContext, GLOSSARY, hashText } from '../lib/translate/context.js'
 import { TRANSLATIONS_PATH } from '../lib/translate/firebase.js'
 import { loadFontSupport } from '../lib/translate/fonts.js'
+import { LANGUAGE_CODES } from '../lib/translate/languages.js'
 import { runTranslateItem } from '../lib/translate/menu.js'
 import { assertSafeUpdates, mergePlans, planPublish, publishUpdates } from '../lib/translate/publish.js'
 import { newDraft } from '../lib/translate/store.js'
@@ -175,6 +176,21 @@ test('only finished languages are planned, with text and font only', () => {
   assert.deepEqual(plan.blocked.map(item => item.language).sort(), ['de', 'es'])
 })
 
+test('with complete only a template finished in every language is planned', () => {
+  const translate = (skip = [], wrong = []) => {
+    const { draft, context } = draftOf(['DJ'], {})
+    for (const language of LANGUAGE_CODES.filter(code => !skip.includes(code))) {
+      draft.languages[language] = { layers: { Text_0: { text: wrong.includes(language) ? 'DJ\nDJ' : GLOSSARY.find(term => term.en === 'DJ').translations[language], model: 'T', review: { back: 'x', ok: true } } }, issues: [], fontChanges: [] }
+    }
+    return (options, published = {}) => planPublish({ draft, context, published, fonts, ...options })
+  }
+  const count = plan => [Object.keys(plan.add).length, plan.held.length]
+  assert.deepEqual(count(translate()({ complete: true })), [43, 0])
+  assert.deepEqual([count(translate(['vi'])({})), count(translate(['vi'])({ complete: true }))], [[42, 0], [0, 1]])
+  assert.deepEqual([count(translate([], ['de'])({})), count(translate([], ['de'])({ complete: true }))], [[42, 0], [0, 1]])
+  assert.deepEqual(count(translate(['vi'])({ complete: true }, { vi: { Text_0: { text: 'DJ' } } })), [42, 0])
+})
+
 test('entries already on Firebase are kept unless replacing is asked for', () => {
   const { draft, context } = draftOf(['Great food'], { id: { Text_0: 'Makanan lezat' }, sw: { Text_0: 'Chakula kitamu' } })
   const published = { id: { Text_0: { text: 'Makanan enak' } }, sw: { Text_0: { text: 'Chakula kitamu' } } }
@@ -212,7 +228,9 @@ test('the translate menu runs the matching command', async () => {
   assert.deepEqual(await pick('3', ''), ['run', '--all', '--retry-failed'])
   assert.deepEqual(await pick('4'), ['report'])
   assert.deepEqual(await pick('5', '"C:\\a b\\ban-sua.json"'), ['import', 'C:\\a b\\ban-sua.json'])
-  assert.deepEqual(await pick('6', 'Spa'), ['publish', '--collection', 'Spa', '--dry-run'])
-  assert.deepEqual(await pick('7', 'Spa'), ['publish', '--collection', 'Spa'])
+  assert.deepEqual(await pick('6', 'Spa', ''), ['publish', '--collection', 'Spa', '--complete', '--dry-run'])
+  assert.deepEqual(await pick('7', 'Spa', 'n'), ['publish', '--collection', 'Spa'])
+  assert.deepEqual(await pick('7', '', ''), ['publish', '--all', '--complete'])
+  assert.equal(await pick('7', 'Spa'), undefined)
   assert.equal(await pick('7'), undefined)
 })

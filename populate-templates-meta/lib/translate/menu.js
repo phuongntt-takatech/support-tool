@@ -32,6 +32,11 @@ export async function runTranslateItem(choice, { ask, run, log, openReport }) {
   const scope = await askScope(ask)
   if (!scope) return log('Huỷ.')
   if (choice === '1') return run(['run', ...scope, '--dry-run'])
+  if (choice === '6' || choice === '7') {
+    const answer = await ask('Chỉ đẩy template đã đủ cả 43 ngôn ngữ? (Enter = có, gõ n = đẩy cả template chưa đủ): ')
+    if (answer === null) return log('Huỷ.')
+    if (!/^n/i.test(answer)) scope.push('--complete')
+  }
   if (choice === '6') return run(['publish', ...scope, '--dry-run'])
   if (choice === '7') {
     log('Bản dịch đã có trên DEBUG được giữ nguyên. Khi được hỏi, gõ đúng PUBLISH DEBUG (chữ hoa) rồi Enter.\n')

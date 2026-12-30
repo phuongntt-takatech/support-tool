@@ -253,7 +253,7 @@ node translate.js publish --collection "New Year" --dry-run
 node translate.js publish --collection "New Year"
 ```
 
-`--dry-run` chỉ đọc và liệt kê đường dẫn sẽ ghi. Lệnh thật hỏi lại, phải gõ `PUBLISH DEBUG`. Dùng `--template <zip>` để đẩy một template, `--replace` để thay bản dịch đã có.
+`--dry-run` chỉ đọc và liệt kê đường dẫn sẽ ghi. Lệnh thật hỏi lại, phải gõ `PUBLISH DEBUG`. Dùng `--template <zip>` để đẩy một template, `--replace` để thay bản dịch đã có. `--complete` chỉ đẩy template đủ cả 43 ngôn ngữ và không có chữ bị chặn; không có tuỳ chọn này thì đẩy mọi ngôn ngữ đã xong, kể cả của template còn dở.
 
 - Danh sách đường dẫn và bản sao dữ liệu trước khi ghi nằm ở `output/translate/publish/`.
 - Lớp chặn và lệnh ghi duy nhất: `lib/translate/publish.js`. Test: `test/translate-publish.test.js`.

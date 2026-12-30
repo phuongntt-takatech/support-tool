@@ -57,6 +57,7 @@ Options:
   --dry-run            show the plan and save the prompts, without calling Gemini (run)
                        or show what would be written, without writing (publish)
   --replace            also replace translations that are already on Firebase debug (publish)
+  --complete           only templates that are finished in all 43 languages (publish)
   --retry-failed       try again what failed or was blocked last time (run)
   --started            only finish templates that already have a draft, without starting new ones (run)
   --redo               translate again from the start, replacing the draft (run)
@@ -427,7 +428,7 @@ async function confirmPublish() {
 }
 
 async function runPublish(options) {
-  const { template: only = [], replace = false, 'dry-run': dryRun = false } = options
+  const { template: only = [], replace = false, complete = false, 'dry-run': dryRun = false } = options
   if (options.collection && options.all) throw new Error('Choose either --collection <name> or --all.')
   if (!options.collection && !options.all && !only.length) throw new Error('Choose --collection <name>, --template <zip> or --all.')
   const drafts = await createStore(join(outputDir, 'draft')).loadAll()
@@ -459,14 +460,16 @@ async function runPublish(options) {
         const { layers } = await downloadTemplate(bucket, category.title, draft.zip)
         const context = buildContext({ category: draft.category, zip: draft.zip, layers: classifyLayers(layers) })
         plan = planPublish({
-          draft, context, fonts, replace,
+          draft, context, fonts, replace, complete,
           published: Object.fromEntries(LANGUAGE_CODES.map(language => [language, published[draft.categoryKey][language][draft.zipKey]])),
         })
       } catch (error) {
         plan = { ...mergePlans([]), blocked: [{ language: null, reason: error.message.split('\n')[0] }] }
       }
       plan.blocked = plan.blocked.map(item => ({ ...item, label }))
-      console.log(`${label}: thêm ${Object.keys(plan.add).length}, thay ${Object.keys(plan.replace).length}, đã có ${plan.same.length + plan.existing.length}, không đẩy ${plan.blocked.length}`)
+      plan.held = plan.held.map(reason => ({ label, reason }))
+      if (plan.held.length) console.log(`${label}: để lại`)
+      else console.log(`${label}: thêm ${Object.keys(plan.add).length}, thay ${Object.keys(plan.replace).length}, đã có ${plan.same.length + plan.existing.length}, không đẩy ${plan.blocked.length}`)
       return plan
     })))
 
@@ -475,6 +478,8 @@ async function runPublish(options) {
     assertSafeUpdates(updates, categories)
     const paths = Object.keys(updates)
     for (const { label, language, reason } of plan.blocked) console.log(`KHÔNG ĐẨY ${label} ${language ?? '(cả template)'}: ${reason}`)
+    for (const { label, reason } of plan.held) console.log(`ĐỂ LẠI ${label}: ${reason}`)
+    if (complete) console.log(`\nChỉ đẩy template đủ ${LANGUAGE_CODES.length} ngôn ngữ, để lại ${plan.held.length} template chưa đủ.`)
     console.log(`\nThêm mới: ${Object.keys(plan.add).length}. Thay bản cũ: ${Object.keys(plan.replace).length}. Giống hệt, bỏ qua: ${plan.same.length}. Đã có bản khác, giữ nguyên: ${plan.existing.length}. Không đẩy: ${plan.blocked.length}.`)
     if (plan.existing.length) console.log('Muốn thay các bản đã có thì thêm --replace.')
     if (plan.warnings || plan.suspicious || plan.unreviewed) console.log(`Trong phần sẽ đẩy: ${plan.warnings} chữ có cảnh báo, ${plan.suspicious} chữ AI nghi có lỗi, ${plan.unreviewed} chữ chưa kiểm tra chéo.`)
@@ -515,7 +520,7 @@ const COMMANDS = {
   import: { action: runImport, options: ['trial'], files: 'ban-sua.json' },
   sample: { action: runSample, options: ['skip', 'redo'] },
   compare: { action: runCompare, options: [], files: 'a b' },
-  publish: { action: runPublish, options: ['collection', 'all', 'template', 'dry-run', 'replace'] },
+  publish: { action: runPublish, options: ['collection', 'all', 'template', 'dry-run', 'replace', 'complete'] },
   export: { action: runExport, options: ['template'] },
 }
 
@@ -533,6 +538,7 @@ async function main() {
       redo: { type: 'boolean' },
       'discard-edits': { type: 'boolean' },
       replace: { type: 'boolean' },
+      complete: { type: 'boolean' },
       trial: { type: 'string' },
       sample: { type: 'string' },
       model: { type: 'string' },
