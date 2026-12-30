@@ -51,8 +51,17 @@ function take(pool, value) {
   return true
 }
 
+/** Letter-spaced numbers read as one: "1 2 3" is 123. */
+const joinDigits = text => text.replace(/(?<![\d.,:] ?)\d(?: \d){2,}(?! ?[\d.,:])/g, run => run.replace(/ /g, ''))
+
 function checkNumbers(layer, language, text) {
-  const { rest } = findTimes(without(layer.text, layer.protectedParts))
+  const problem = compareNumbers(layer, language, layer.text, text)
+  if (!problem || joinDigits(layer.text) === layer.text) return problem
+  return compareNumbers(layer, language, joinDigits(layer.text), joinDigits(text)) && problem
+}
+
+function compareNumbers(layer, language, source, text) {
+  const { rest } = findTimes(without(source, layer.protectedParts))
   const required = numbersIn(rest.replace(NUMERIC_MONTH, ' '))
   const optional = allowsMonthNumber(language) || NUMERIC_MONTH.test(layer.text) ? findMonths(layer.text).map(String) : []
   NUMERIC_MONTH.lastIndex = 0
@@ -95,6 +104,19 @@ function checkScript(layer, language, text) {
   return { level: 'warning', code: 'latin', detail: words.join(' ') }
 }
 
+const NO_SPACES = ['ja', 'zh-Hans', 'th']
+
+/** The pieces that can stand on a line of their own. A time such as 14:00 is one piece. */
+function piecesOf(text, language) {
+  const words = text.split(/\s+/).filter(Boolean)
+  if (!NO_SPACES.includes(language)) return words.length
+  const segmenter = new Intl.Segmenter(language, { granularity: 'word' })
+  return words.reduce((sum, word) => sum + (/^[\d:.,%]+$/.test(word) ? 1 : [...segmenter.segment(word)].filter(part => part.isWordLike).length), 0)
+}
+
+/** A translation with fewer words than the original has lines cannot fill them, so each word on its own line is enough. */
+const tooShortToFill = (text, lines, wanted, language) => lines < wanted && lines === piecesOf(text, language)
+
 const widest = (text, language) => Math.max(...text.split('\n').map(line => graphemes(line.trim(), language)
   .reduce((sum, char) => sum + (WIDE.test(char) ? 1.7 : 1), 0)))
 
@@ -134,10 +156,11 @@ export function verifyLayer(layer, language, raw) {
     if (!canStack(language)) add('warning', 'horizontal')
     else if (lines > graphemes(layer.text, 'en').length * MAX_GROWTH) add('warning', 'long', `${lines} dòng`)
   } else {
-    if (lines !== layer.lines) add('error', 'lines', `cần ${layer.lines}, có ${lines}`)
+    const fits = lines === layer.lines || tooShortToFill(plain, lines, layer.lines, language)
+    if (!fits) add('error', 'lines', `cần ${layer.lines}, có ${lines}`)
     const before = widest(layer.text, 'en')
     const after = widest(plain, language)
-    if (lines === layer.lines && after > before * MAX_GROWTH && after - before >= 4) add('warning', 'long', `gấp ${(after / before).toFixed(1)} lần`)
+    if (fits && after > before * MAX_GROWTH && after - before >= 4) add('warning', 'long', `gấp ${(after / before).toFixed(1)} lần`)
   }
 
   const lost = layer.protectedParts.filter(part => !plain.includes(part))

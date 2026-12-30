@@ -188,6 +188,7 @@ node translate.js export
 | `--decor-only` | Chỉ cho AI đọc hiểu poster (cụm từ, nghĩa, chữ trang trí), chưa dịch |
 
 - Trước khi dịch, `TRANSLATE_REVIEW_MODEL` đọc hiểu poster (dịp, giọng điệu, cụm từ tách nhiều layer, nghĩa của chữ) và xét chữ nào là trang trí, 1 yêu cầu mỗi template có từ 2 chữ trở lên. Bản nháp cũ chưa có bước này thì `run` tự xét bổ sung, và `publish` chưa nhận.
+- Bản dịch phải đủ số dòng của bản gốc, trừ khi có ít từ hơn số dòng và mỗi từ đã nằm trên một dòng ("2:00 / PM" thành "14:00"). Số viết cách từng chữ số ("1 2 3") được viết liền.
 - Cụm từ bị AI kiểm tra nghi sai thì `--retry-failed` dịch lại cả cụm.
 - Quy tắc: `lib/translate/brief.js`, `lib/translate/decor.js` và `READ_SYSTEM` trong `lib/translate/prompt.js`. Đổi quyết định trong báo cáo, ở mục "Chữ trang trí".
 

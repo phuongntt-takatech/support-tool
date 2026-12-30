@@ -111,7 +111,8 @@ function rowView(row) {
     view.classList.toggle('changed', changed)
     undo.hidden = !changed
     const lines = input.value.trim().split('\n').length
-    lineNote.textContent = changed && !source.stacked && source.lines && lines !== source.lines ? `Cần ${source.lines} dòng, đang có ${lines}` : ''
+    const short = lines < source.lines && lines === input.value.trim().split(/\s+/).length
+    lineNote.textContent = changed && !source.stacked && source.lines && lines !== source.lines && !short ? `Cần ${source.lines} dòng, đang có ${lines}` : ''
   }
   mark()
   return view

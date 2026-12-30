@@ -37,6 +37,22 @@ test('broken translations are blocked', () => {
   assert.deepEqual(check('Join us tonight', 'vi', 'Присоединяйтесь'), ['error:script'])
 })
 
+test('a translation too short to fill the lines may use fewer', () => {
+  for (const language of ['it', 'pl', 'ja']) assert.deepEqual(check('2:00\nPM', language, '14:00'), [], language)
+  assert.deepEqual(check('UP\nTO', 'pt-BR', 'ATÉ'), [])
+  assert.deepEqual(check('UP\nTO', 'es', 'HASTA UN'), ['error:lines'])
+  assert.deepEqual(check('SUMMER\nSALE', 'ja', '夏のセール'), ['error:lines'])
+  assert.deepEqual(check('MONDAY\nTHRU\nFRIDAY\n5PM', 'hu', 'HÉTFŐTŐL\nPÉNTEKIG\n17 óra'), ['error:lines'])
+  assert.deepEqual(check('Party', 'vi', 'Tiệc\nlớn'), ['error:lines'])
+})
+
+test('letter-spaced numbers may be written together', () => {
+  assert.deepEqual(check('1 2 3 M A I N R O A D', 'ru', '123 МЕЙН РОУД'), [])
+  assert.deepEqual(check('1 2 3 M A I N R O A D', 'ru', '1 2 3 МЕЙН РОУД'), [])
+  assert.deepEqual(check('1 2 3 M A I N R O A D', 'ru', '124 МЕЙН РОУД'), ['error:numbers'])
+  assert.deepEqual(check('Room 1 2', 'ru', 'Зал 12'), ['error:numbers'])
+})
+
 test('suspicious translations get a warning', () => {
   assert.deepEqual(check('Summer Beats', 'ru', 'Летние Beats'), ['warning:latin'])
   assert.deepEqual(check('Summer Beats', 'es', 'Summer Beats'), ['warning:identical'])
