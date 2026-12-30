@@ -49,7 +49,8 @@ const problems = row => row.errors.length + row.warnings.length + (row.doubt ? 1
 const picker = el('select', { onchange: () => choose(picker.value) }, codes.map(code => {
   const item = DATA.languages[code]
   const count = item.rows.filter(problems).length + item.phrases.filter(phrase => phrase.doubt).length
-  return el('option', { value: code }, `${item.name} (${code})${count ? ` · ${count} cần xem` : ''}`)
+  const stopped = item.rows.filter(row => row.errors.length).length
+  return el('option', { value: code }, `${item.name} (${code})${stopped ? ` · ${stopped} BỊ CHẶN` : ''}${count ? ` · ${count} cần xem` : ''}`)
 }))
 const onlyProblems = el('input', { type: 'checkbox', onchange: () => draw() })
 const checked = el('input', { type: 'checkbox', onchange: () => {
@@ -91,7 +92,7 @@ function rowView(row) {
     style: { fontFamily: familyOf(row.font) }, 'aria-label': `Bản dịch ${row.id}`,
     oninput: () => { setEdit(language, row, input.value); mark(); drawPhrases() },
   })
-  const view = el('section', { class: 'row' },
+  const view = el('section', { class: 'row', id: `row-${row.id}` },
     el('div', { class: 'cell' }, el('h3', {}, 'Chữ gốc ', el('span', { class: 'muted' }, row.id)),
       el('div', { class: 'draw', style: { fontFamily: familyOf(source.fontName) } }, source.text), source.stacked && badge('Xếp dọc, sửa như từ bình thường')),
     el('div', { class: 'cell' }, el('h3', {}, 'Bản dịch ', row.state === 'edited' && badge('Người sửa', 'ok')), input, el('div', { class: 'line' }, undo, lineNote)),
@@ -159,6 +160,14 @@ const decorView = el('details', { class: 'decor', open: DATA.decor.some(keptNow)
   }))
 countDecor()
 
+const blockedBox = DATA.blocked.length > 0 && el('section', { class: 'blocked box' },
+  el('b', {}, `Bị chặn ${DATA.blocked.reduce((sum, item) => sum + item.languages.length, 0)} chữ`),
+  el('div', { class: 'small' }, 'Ngôn ngữ có chữ bị chặn sẽ không được đẩy lên, các ngôn ngữ khác vẫn đẩy bình thường. Bấm vào ngôn ngữ để tới chỗ cần sửa.'),
+  DATA.blocked.map(item => el('div', { class: 'reason' },
+    el('div', {}, el('b', {}, item.reason), `: “${shorten(item.text)}” `, el('span', { class: 'muted small' }, item.layer)),
+    item.fix && el('div', { class: 'small' }, `Cách sửa: ${item.fix}`),
+    el('div', { class: 'line' }, item.languages.map(({ code, detail }) => el('button', { class: 'small', title: detail, onclick: () => { choose(code); document.getElementById(`row-${item.layer}`)?.scrollIntoView({ block: 'center' }) } }, `${DATA.languages[code].name}${detail ? `: ${detail}` : ''}`))))))
+
 const kept = Object.entries(DATA.source).filter(([, source]) => source.action === 'keep' && source.reason !== 'decoration')
 document.body.append(
   el('header', {}, el('a', { href: '../index.html' }, '← Danh sách'), el('h1', {}, DATA.category), el('span', { class: 'muted small' }, DATA.zip), el('span', { class: 'grow' }), downloadButton),
@@ -173,7 +182,7 @@ document.body.append(
       DATA.fontsMissing.length > 0 && el('p', { class: 'note muted' }, `Không tìm thấy file font để vẽ thử: ${DATA.fontsMissing.join(', ')}`),
       kept.length > 0 && el('details', {}, el('summary', {}, `Chữ giữ nguyên (${kept.length})`),
         kept.map(([id, source]) => el('p', { class: 'small' }, `${id}: ${source.text || '(trống)'} `, el('span', { class: 'muted' }, KEEP[source.reason] ?? ''))))),
-    el('div', {}, decorView,
+    el('div', {}, blockedBox, decorView,
       el('div', { class: 'toolbar' }, el('button', { onclick: () => step(-1), 'aria-label': 'Ngôn ngữ trước' }, '‹'), picker, el('button', { onclick: () => step(1), 'aria-label': 'Ngôn ngữ sau' }, '›'),
         el('label', {}, onlyProblems, ' Chỉ hiện dòng cần xem'), el('label', {}, checked, ' Đã soát xong ngôn ngữ này'), modelView),
       phraseView,

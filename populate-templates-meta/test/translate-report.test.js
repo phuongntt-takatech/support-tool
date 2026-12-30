@@ -97,6 +97,15 @@ test('the report data shows issues, font changes and what is missing', () => {
   const index = indexData([page], 'now')
   assert.deepEqual([index.templates[0].done, index.templates[0].errors], [1, 1])
   assert.equal(index.languages.find(item => item.code === 'ru').layers, 1)
+  assert.deepEqual(index.templates[0].blocked, [{ text: 'Great party', reason: 'Thiếu bản dịch', languages: ['vi'] }])
+})
+
+test('a blocked text is listed once with its reason, a way to fix it and its languages', () => {
+  const { draft } = sample(['Join us\nat 8 PM'], { vi: { Text_0: 'Tham gia lúc 8 giờ tối' }, pl: { Text_0: 'Dołącz o 20:00' }, de: { Text_0: 'Komm vorbei\num 20 Uhr' } })
+  const [item, ...others] = templateData(draft, { image: null, fontFiles: {} }).blocked
+  assert.deepEqual([others.length, item.layer, item.reason, item.languages.map(({ code }) => code)], [0, 'Text_0', 'Sai số dòng', ['pl', 'vi']])
+  assert.match(item.fix, /số dòng/)
+  assert.equal(item.languages[0].detail, 'cần 2, có 1')
 })
 
 test('template text cannot break out of the page', () => {

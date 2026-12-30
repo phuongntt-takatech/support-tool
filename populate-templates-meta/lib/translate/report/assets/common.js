@@ -64,3 +64,8 @@ function refreshDownload() {
 }
 refreshDownload()
 window.addEventListener('pageshow', refreshDownload)
+
+const shorten = text => {
+  const line = text.replace(/\s*\n\s*/g, ' / ').trim()
+  return line.length > 40 ? `${line.slice(0, 40)}…` : line
+}

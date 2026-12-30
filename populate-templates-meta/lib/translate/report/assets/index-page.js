@@ -22,9 +22,20 @@ const filterButtons = FILTERS.map(([key, label, test]) => el('button', {
   onclick: () => { filter = key; draw() },
 }, `${label} (${DATA.templates.filter(test).length})`))
 
+const SHOWN = 3
+const few = (list, count) => list.slice(0, count).join(', ') + (list.length > count ? ` +${list.length - count}` : '')
+
+function blockedView(item) {
+  return el('div', { class: 'blocked small' },
+    item.blocked.slice(0, SHOWN).map(({ text, reason, languages }) => el('div', { title: languages.join(', ') },
+      el('b', {}, reason), `: “${shorten(text)}” (${few(languages, 4)})`)),
+    item.blocked.length > SHOWN && el('div', {}, `và ${item.blocked.length - SHOWN} chữ khác`))
+}
+
 function tile(item) {
+  const start = filter === 'errors' ? `#${item.blocked[0].languages[0]}` : ''
   const fonts = item.fontSame + item.fontPack + item.fontDefault
-  return el('a', { class: 'tile', href: `templates/${item.id}.html` },
+  return el('a', { class: 'tile', href: `templates/${item.id}.html${start}` },
     item.image ? el('img', { src: item.image, alt: '', loading: 'lazy' }) : el('div', { class: 'no-image' }, 'Không có ảnh'),
     el('strong', {}, item.category),
     el('div', { class: 'muted small' }, item.zip),
@@ -37,7 +48,8 @@ function tile(item) {
       fonts > 0 && badge(`${fonts} đổi font`),
       item.sensitive.length > 0 && badge(`Nhạy cảm: ${item.sensitive.join(', ')}`, 'warn'),
       item.decor > 0 && badge(`${item.decor} chữ trang trí`),
-      item.edited > 0 && badge(`${item.edited} đã sửa`, 'ok')))
+      item.edited > 0 && badge(`${item.edited} đã sửa`, 'ok')),
+    item.blocked.length > 0 && blockedView(item))
 }
 
 function draw() {

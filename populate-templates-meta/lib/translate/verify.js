@@ -18,6 +18,17 @@ export const ISSUES = {
   sensitive: 'Chủ đề nhạy cảm, cần đọc kỹ',
 }
 
+/** What a person can do about an error that blocks publishing. */
+export const FIXES = {
+  missing: 'Gõ bản dịch vào ô trống, hoặc chạy lại mục 3 trong menu',
+  empty: 'Gõ bản dịch vào ô trống, hoặc chạy lại mục 3 trong menu',
+  lines: 'Xuống dòng cho đủ số dòng của bản gốc',
+  digits: 'Đổi các chữ số sang 0–9',
+  numbers: 'Ghi lại đủ các số của bản gốc, không thêm số mới',
+  protected: 'Chép lại y nguyên số điện thoại, web hoặc email của bản gốc',
+  script: 'Viết lại bằng đúng hệ chữ của ngôn ngữ này',
+}
+
 const ENGLISH = /(?<!\p{L})(?:street|str|avenue|ave|road|lane|the|with|your|our|and|free)(?!\p{L})/giu
 
 const NATIVE_ABBREVIATION = { de: ['str'], ro: ['str'] }

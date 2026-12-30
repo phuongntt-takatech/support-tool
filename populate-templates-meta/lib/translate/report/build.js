@@ -3,7 +3,7 @@ import { doubtedPhrases, isDoubted, isUnchecked, readPhrases } from '../brief.js
 import { hashText } from '../context.js'
 import { LANGUAGE_CODES } from '../languages.js'
 import { DEFAULT_FONT } from '../fonts.js'
-import { describeIssue, unstack } from '../verify.js'
+import { describeIssue, FIXES, ISSUES, unstack } from '../verify.js'
 
 const displayNames = new Intl.DisplayNames('vi', { type: 'language' })
 const languageName = code => displayNames.of(code).replace(/^tiếng/i, 'Tiếng')
@@ -42,6 +42,20 @@ function languageStats(entry, doubts = 0) {
     fontPack: changed('pack'),
     fontDefault: changed('default'),
   }
+}
+
+/** The errors that block publishing, one item per text and reason, with the languages that have it. */
+export function blockedTexts(draft) {
+  const found = new Map()
+  for (const language of LANGUAGE_CODES) {
+    for (const { layer, level, code, detail } of draft.languages[language]?.issues ?? []) {
+      if (level !== 'error') continue
+      const key = `${layer} ${code}`
+      const item = found.get(key) ?? found.set(key, { layer, text: draft.source[layer]?.text ?? '', reason: ISSUES[code], fix: FIXES[code] ?? '', languages: [] }).get(key)
+      item.languages.push({ code: language, detail: detail ?? '' })
+    }
+  }
+  return [...found.values()]
 }
 
 const sumStats = list => list.reduce((sum, item) => {
@@ -86,6 +100,7 @@ export function templateData(draft, { image, fontFiles, trial = null }) {
     zip: draft.zip,
     image,
     sensitive: draft.sensitive,
+    blocked: blockedTexts(draft),
     source: draft.source,
     fonts: Object.fromEntries(used.filter(name => fontFiles[name]).map(name => [name, fontFiles[name]])),
     fontsMissing: used.filter(name => !fontFiles[name]),
@@ -112,6 +127,7 @@ export function indexData(pages, createdAt, trial = null) {
     templates: pages.map(page => ({
       id: page.id, category: page.category, zip: page.zip, image: page.image, sensitive: page.sensitive,
       models: page.models,
+      blocked: page.blocked.map(({ text, reason, languages }) => ({ text, reason, languages: languages.map(({ code }) => code) })),
       decor: page.decor.filter(item => item.keep).length,
       done: LANGUAGE_CODES.length - page.notTranslated.length, total: LANGUAGE_CODES.length,
       ...sumStats(Object.values(page.languages).map(language => language.stats)),
