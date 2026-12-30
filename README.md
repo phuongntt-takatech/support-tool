@@ -10,6 +10,7 @@ Repository này tập hợp các công cụ hỗ trợ cho quá trình phát tri
 - [2. Bundletool — build và cài ứng dụng Android](#2-bundletool--build-và-cài-ứng-dụng-android)
 - [3. Video Template data tool — tạo data Video Template cho PosterMaker](#3-video-template-data-tool--tạo-data-video-template-cho-postermaker)
 - [4. Art Sticker Import — thêm art sticker cho PosterMaker](#4-art-sticker-import--thêm-art-sticker-cho-postermaker)
+- [5. Template translation — dịch chữ trong template cho PosterMaker](#5-template-translation--dịch-chữ-trong-template-cho-postermaker)
 
 ## 1. Search tool — tạo metadata tìm kiếm cho PosterMaker
 
@@ -53,3 +54,11 @@ Cài đặt xong thì double-click `video-template-data/menu.bat` để chọn v
 Thư mục công cụ: [`art-sticker-import/`](./art-sticker-import/)
 
 Chép folder sticker vào `art-sticker-import/input/` (tên folder là tên category), double-click `menu.bat`, chạy **Kiểm tra** để soát report rồi **Áp dụng**. Hướng dẫn chi tiết: [`art-sticker-import/README.md`](./art-sticker-import/README.md).
+
+## 5. Template translation — dịch chữ trong template cho PosterMaker
+
+Công cụ dịch chữ trên poster ra **43 ngôn ngữ** bằng Gemini, nằm chung thư mục và menu với Search tool. Tool đọc template từ Firebase debug, dịch theo ngữ cảnh của cả poster, giữ nguyên số điện thoại, web, email, địa chỉ, chọn font vẽ được chữ của từng ngôn ngữ rồi tự kiểm tra kết quả. Có báo cáo HTML để soát và sửa tay trước khi đẩy.
+
+Tool chỉ ghi vào `poster-maker/debug-template-translations` trên Firebase **debug**, luôn hỏi xác nhận trước và mặc định không ghi đè bản dịch đã có. Tool không ghi lên production.
+
+Double-click `populate-templates-meta/menu.bat`, chọn **2. Dịch chữ trong template**. Hướng dẫn: [`populate-templates-meta/README.md`](./populate-templates-meta/README.md#dịch-chữ-trong-template).
