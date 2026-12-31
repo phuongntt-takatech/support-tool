@@ -48,7 +48,7 @@ function metaTarget(treePath, metaRoot) {
 }
 
 const TARGETS = {
-  debug: metaTarget('poster-maker/debug-template-tree', 'poster-maker/debug-template-meta'),
+  debug: metaTarget('poster-maker/debug-template-tree', 'poster-app/debug-template-meta'),
   production: metaTarget('poster-maker/template-tree', 'poster-maker/template-meta'),
 }
 

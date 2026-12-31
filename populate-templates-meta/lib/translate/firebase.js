@@ -19,7 +19,7 @@ export async function connectFirebase(projectDir, env = process.env) {
   return { db: getDatabase(app), bucket: getStorage(app).bucket(), close: () => deleteApp(app) }
 }
 
-export const TRANSLATIONS_PATH = 'poster-maker/debug-template-translations'
+export const TRANSLATIONS_PATH = 'poster-app/debug-template-translations'
 
 /** { <language>: { <zipKey>: { <layer id>: ... } } } of one category. */
 export async function readPublished(db, categoryKey, languages) {

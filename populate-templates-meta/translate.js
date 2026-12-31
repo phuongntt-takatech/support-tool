@@ -71,7 +71,7 @@ Options:
   --skip <zip>         replace this template in the sample, can be repeated (sample)
   --redo               choose the sample again from the start (sample)
 
-Only "publish" writes to Firebase, and only below poster-maker/debug-template-translations.`
+Only "publish" writes to Firebase, and only below poster-app/debug-template-translations.`
 
 async function runList({ collection, all }) {
   if (Boolean(collection) === Boolean(all)) throw new Error('Choose either --collection <name> or --all.')

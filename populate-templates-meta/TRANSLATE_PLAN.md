@@ -7,7 +7,7 @@ Tài liệu này là kế hoạch triển khai trong repo `support-tool`. Thiế
 ## 1. Tool làm gì
 
 - **Đầu vào:** zip template trên Firebase Storage (JSON và ảnh preview), danh sách lấy từ `poster-maker/debug-template-tree`.
-- **Đầu ra:** `poster-maker/debug-template-translations/<ngôn ngữ>/<categoryKey>/<zipKey>/Text_N: { text, font? }`, cho 43 ngôn ngữ.
+- **Đầu ra:** `poster-app/debug-template-translations/<ngôn ngữ>/<categoryKey>/<zipKey>/Text_N: { text, font? }`, cho 43 ngôn ngữ.
 - Chỉ làm việc với Firebase debug. Không ghi production.
 
 | Lệnh | Việc | Ghi Firebase? |
@@ -232,7 +232,7 @@ Lưu ý cho T4: không đổi chữ Georgian sang chữ hoa, vì máy sẽ tạo
 
 ### Đẩy lên Firebase debug (T6)
 
-- Ghi vào Realtime Database, chỉ dưới `poster-maker/debug-template-translations/<ngôn ngữ>/<category>/<zip>`. Không có lệnh production.
+- Ghi vào Realtime Database, chỉ dưới `poster-app/debug-template-translations/<ngôn ngữ>/<category>/<zip>`. Không có lệnh production.
 - Lệnh ghi đi qua tham chiếu tới chính nhánh này với đường dẫn tương đối, nên không với tới nhánh khác. Sai một đường dẫn hoặc một giá trị thì không ghi gì.
 - Bản dịch đã có được giữ nguyên, trừ khi thêm `--replace`. Dữ liệu cũ được lưu về máy trước khi ghi.
 - Ngôn ngữ thiếu layer hoặc còn lỗi chặn thì không đẩy; chữ gốc đã đổi thì không đẩy cả template.
