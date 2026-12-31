@@ -131,7 +131,7 @@ Màu và style là thứ phải **nhìn** mới đánh giá được: mở HTML,
 | `cannot determine orientation` | Template thiếu `info.widthWeigth/heightWeigth` và `posterAtDesignInfo` |
 | `Draft is not valid (...)` | Đọc danh sách vấn đề, sửa trong draft hoặc sinh lại template đó |
 | `Publishing to PRODUCTION is blocked` | Reviewer đặt `ALLOW_PRODUCTION=true` cho lần chạy |
-| Publish xong nhưng app báo `Permission denied` | Thêm quyền đọc hai node `template-meta` và `debug-template-meta` trong tab Rules của Realtime Database |
+| Publish xong nhưng app báo `Permission denied` | Thêm quyền đọc hai node `poster-maker/template-meta` và `poster-app/debug-template-meta` trong tab Rules của Realtime Database |
 
 ## Hạn mức và thời gian chạy
 
@@ -259,7 +259,7 @@ node translate.js publish --collection "New Year"
 
 - Danh sách đường dẫn và bản sao dữ liệu trước khi ghi nằm ở `output/translate/publish/`.
 - Lớp chặn và lệnh ghi duy nhất: `lib/translate/publish.js`. Test: `test/translate-publish.test.js`.
-- App cần quyền chỉ đọc cho `debug-template-translations` trong Rules, giống `debug-template-meta`.
+- App cần quyền chỉ đọc cho `poster-app/debug-template-translations` trong Rules, giống `poster-app/debug-template-meta`.
 
 ## Bảng font cho tool dịch
 
@@ -309,16 +309,20 @@ Hãy **giữ các file trong `archive/`**: chúng là nơi duy nhất còn ghi m
 
 ## Cấu trúc trên Firebase
 
-Cây template hiện có (`template-tree`, `debug-template-tree`, `template-version`, `banner-*`, `thumbnail-*`) **không bị đụng tới**. Tool chỉ thêm **hai node** ở gốc `poster-maker/`:
+Cây template hiện có (`template-tree`, `debug-template-tree`, `template-version`, `banner-*`, `thumbnail-*`) **không bị đụng tới**. Tool ghi vào **hai node**, production ở `poster-maker/` và debug ở `poster-app/`:
 
 ```text
 poster-maker/
-├── template-meta/                 production
-│   ├── versions/                  { base: N, vi: N, es: N, ... }
-│   ├── base/<category>/<zip>/...  thẻ gốc (tiếng Anh)
-│   └── translations/<lang>/<category>/<zip>/...
+└── template-meta/                 production
+    ├── versions/                  { base: N, vi: N, es: N, ... }
+    ├── base/<category>/<zip>/...  thẻ gốc (tiếng Anh)
+    └── translations/<lang>/<category>/<zip>/...
+
+poster-app/
 └── debug-template-meta/           debug, cấu trúc y hệt
 ```
+
+**Không thêm dữ liệu mới vào `poster-maker/`.** Các bản Thumbnail đã phát hành (tới v135) tải toàn bộ node này khi mở app, nên thêm dữ liệu lớn sẽ làm chúng hết bộ nhớ và crash. Dữ liệu mới đặt ở `poster-app/`.
 
 - `<category>` là `encodeKey(title)` và `<zip>` là `encodeKey(tên zip)`: các ký tự Firebase cấm (`. # $ [ ] /` và ký tự điều khiển) đổi thành `_`. Tên nguyên bản nằm trong thẻ (`zip`, `category`) để app ghép với `template-tree` mà không phải tự mã hoá khoá.
 - `versions/base` và `versions/<lang>` tăng 1 sau mỗi lần publish có ghi dữ liệu tương ứng. `template-version` **không bao giờ bị tool đổi**.

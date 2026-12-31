@@ -11,7 +11,7 @@ import { addLayout, planTemplate, recheck } from './store.js'
 import { updateFonts } from './translate.js'
 import { describeIssue } from './verify.js'
 
-const ALLOWED_ROOT = 'poster-maker/debug-template-translations'
+const ALLOWED_ROOT = 'poster-app/debug-template-translations'
 const MISSING = 'thiếu bản dịch'
 const MAX_BATCH_BYTES = 2 * 1024 * 1024
 

@@ -13,7 +13,7 @@ import { newDraft } from '../lib/translate/store.js'
 import { verifyLayer } from '../lib/translate/verify.js'
 
 const fonts = await loadFontSupport()
-const ROOT = 'poster-maker/debug-template-translations'
+const ROOT = 'poster-app/debug-template-translations'
 const categories = [{ key: 'Party', title: 'Party', zips: ['a.zip', 'b.zip'] }]
 const good = { Text_0: { text: 'Tiệc' } }
 
@@ -47,10 +47,12 @@ const existing = () => ({
   'poster-maker': {
     'debug-template-tree': [{ title: 'Party', templates: ['a.zip', 'b.zip'] }],
     'template-tree': [{ title: 'Party', templates: ['a.zip'] }],
-    'debug-template-meta': { base: { Party: { a_zip: { displayName: 'A' } } }, translations: { vi: { Party: { a_zip: { displayName: 'B' } } } } },
     'template-meta': { base: { Party: { a_zip: { displayName: 'P' } } } },
     'template-translations': { vi: { Party: { a_zip: { Text_0: { text: 'production' } } } } },
     'template-version': 7,
+  },
+  'poster-app': {
+    'debug-template-meta': { base: { Party: { a_zip: { displayName: 'A' } } }, translations: { vi: { Party: { a_zip: { displayName: 'B' } } } } },
     'debug-template-translations': { vi: { Party: { b_zip: { Text_0: { text: 'cũ' } } }, Other: { c_zip: { Text_0: { text: 'khác' } } } } },
   },
 })
@@ -70,8 +72,8 @@ test('publishing adds entries and leaves every other node untouched', async () =
   const { written, backups } = await publish(db, planOf({ add: { 'vi/Party/a_zip': good, 'de/Party/a_zip': { Text_0: { text: 'Party', font: 'default' } } } }))
   assert.equal(written, 2)
   const expected = existing()
-  expected['poster-maker']['debug-template-translations'].vi.Party.a_zip = good
-  expected['poster-maker']['debug-template-translations'].de = { Party: { a_zip: { Text_0: { text: 'Party', font: 'default' } } } }
+  expected['poster-app']['debug-template-translations'].vi.Party.a_zip = good
+  expected['poster-app']['debug-template-translations'].de = { Party: { a_zip: { Text_0: { text: 'Party', font: 'default' } } } }
   assert.deepEqual(db.state, expected)
   assert.deepEqual([...new Set(db.calls)], [ROOT])
   assert.deepEqual(backups[0].before, { 'vi/Party/a_zip': null, 'de/Party/a_zip': null })
@@ -122,7 +124,7 @@ test('replacing keeps the old value in the backup', async () => {
   const db = fakeDb(existing())
   const { backups } = await publish(db, planOf({ replace: { 'vi/Party/b_zip': good } }))
   assert.deepEqual(backups[0].before['vi/Party/b_zip'], { Text_0: { text: 'cũ' } })
-  assert.deepEqual(db.state['poster-maker']['debug-template-translations'].vi, { Party: { b_zip: good }, Other: { c_zip: { Text_0: { text: 'khác' } } } })
+  assert.deepEqual(db.state['poster-app']['debug-template-translations'].vi, { Party: { b_zip: good }, Other: { c_zip: { Text_0: { text: 'khác' } } } })
 })
 
 test('a value that reads back differently is reported', async () => {
